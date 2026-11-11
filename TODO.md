@@ -5,7 +5,9 @@ Chaque étape est jouable seule.
 - [x] 1. Prototype : déplacement, récolte (bois, pierre), construction
       (mur, atelier), démolition, repousse des ressources, HUD.
 - [ ] 2. Craft à l'atelier : recettes, premier outil qui accélère la récolte.
-- [ ] 3. Monde plus grand : caméra qui suit, sol en TileMap, plusieurs zones.
+- [x] 3. Vue isométrique : carte de 30 × 30 cases, caméra qui suit, sprites
+      Kenney CC0, personnages animés dans 8 directions.
+- [ ] 3b. Plusieurs zones, sol varié (herbe, eau, chemins).
 - [x] 4. Première invocation : l'autel d'invocation crée une créature qui
       récolte seule (faite avant 2 et 3 pour voir l'automatisation tôt).
 - [ ] 5. Stockage et transport : coffres, invocations qui livrent.

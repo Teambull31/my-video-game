@@ -1,26 +1,40 @@
 class_name Player
 extends CharacterBody2D
 
-@export var speed: float = 220.0
-## Distance du point visé. Rayon du joueur + une case + marge : la case visée
-## ne chevauche donc jamais le joueur.
-@export var reach: float = 46.0
+@export var speed: float = 440.0
+## Portée en cases. Doit dépasser 1 + le dégagement du joueur (main.gd) :
+## la case visée ne chevauche alors jamais le joueur.
+@export var reach: float = 1.3
+@export var sprite: AnimatedSprite2D
 
-var facing: Vector2i = Vector2i.DOWN
+var facing: Vector2i = Iso.GRID_DIRS[2]
+
+var _sector: int = 2
+var _acting: bool = false
+
+
+func _ready() -> void:
+	sprite.animation_finished.connect(func() -> void: _acting = false)
 
 
 func _physics_process(_delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	if input != Vector2.ZERO:
-		if absf(input.x) > absf(input.y):
-			facing = Vector2i(signi(roundi(signf(input.x))), 0)
-		else:
-			facing = Vector2i(0, signi(roundi(signf(input.y))))
-	velocity = input * speed
+	var moving := input != Vector2.ZERO
+	if moving:
+		_sector = Iso.sector(input)
+		facing = Iso.GRID_DIRS[_sector]
+		_acting = false
+	# Vitesse verticale divisée par deux : les diagonales suivent les arêtes des cases.
+	velocity = input * Vector2(1.0, 0.5) * speed
 	move_and_slide()
-	# shortcut: le monde tient sur un écran, à remplacer quand la caméra suivra le joueur.
-	position = position.clamp(Vector2.ZERO, get_viewport_rect().size)
+	if not _acting:
+		sprite.play("%s_%d" % ["run" if moving else "idle", _sector])
 
 
-func target_point() -> Vector2:
-	return position + Vector2(facing) * reach
+func play_action() -> void:
+	_acting = true
+	sprite.play("pickup_%d" % _sector)
+
+
+func target_cell() -> Vector2i:
+	return Vector2i((Iso.world_to_grid(position) + Vector2(facing) * reach).floor())

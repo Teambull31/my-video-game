@@ -2,7 +2,7 @@
 
 ## Concept
 
-RPG solo en 2D vue de dessus. Le joueur récolte, fabrique, construit sa
+RPG solo en 2D isométrique (cases en losange 2:1, comme Dofus). Le joueur récolte, fabrique, construit sa
 maison et son habitat, invoque des créatures et leur confie les tâches.
 L'automatisation grandit au fil du jeu : au début tout est manuel, à la fin
 la base tourne seule.
@@ -12,9 +12,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 
 ## Mécaniques
 
-- **Récolte** : frapper une ressource (arbre, rocher) plusieurs fois pour
+- **Récolte** : frapper une ressource (tas de bois, ruine de pierre) plusieurs fois pour
   obtenir des matériaux. Les ressources repoussent.
-- **Construction** : poser des bâtiments sur une grille de 32 px contre des
+- **Construction** : poser des bâtiments sur la grille isométrique contre des
   matériaux. Démolir rembourse.
 - **Craft** : l'atelier transforme les matériaux en outils et pièces.
 - **Invocations** : créatures invoquées, chacune avec un métier (récolte,
@@ -42,7 +42,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 |---|---|
 | `scenes/main.tscn` | Monde : grille, apparition des ressources, construction |
 | `scenes/player.tscn` | Joueur |
-| `scenes/tree.tscn`, `scenes/rock.tscn` | Ressources récoltables |
+| `scenes/wood_pile.tscn`, `scenes/stone_ruin.tscn` | Ressources récoltables |
 | `scenes/wall.tscn`, `scenes/workbench.tscn` | Bâtiments |
 | `scenes/altar.tscn` | Autel d'invocation : bâtiment qui porte une invocation |
 | `scenes/summon.tscn` | Invocation récolteuse |
@@ -50,7 +50,20 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 
 À venir : ennemi, arène de combat au tour par tour, coffre.
 
-## Placeholders
+## Graphismes
 
-Tous les visuels sont des `Polygon2D` de couleur unie nommés `Placeholder`,
-à remplacer par des sprites.
+Vue isométrique : `scripts/iso.gd` convertit grille et monde. Le monde est
+en pixels natifs des assets (case de 256 × 128), la caméra zoome à 0,5.
+
+Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
+`SpriteFrames` des personnages sont générés par
+`tools/make_sprite_frames.py`.
+
+Visuels provisoires, à remplacer :
+
+- Tas de bois et colonne de pierre à la place d'arbres et de rochers
+  (absents de ces packs).
+- Coffre teinté en violet pour l'autel d'invocation.
+- Mannequin teinté pour l'invocation.
+- Sol uniforme en terre.
+- HUD en texte brut.

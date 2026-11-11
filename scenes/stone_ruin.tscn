@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/resource_node.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/kenney/props/stoneColumn_N.png" id="2"]
+
+[sub_resource type="ConvexPolygonShape2D" id="shape"]
+points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
+
+[node name="StoneRuin" type="StaticBody2D"]
+script = ExtResource("1")
+resource_id = &"pierre"
+hits_required = 5
+yield_amount = 2
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+offset = Vector2(0, -181)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

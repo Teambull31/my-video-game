@@ -11,7 +11,7 @@ func _initialize() -> void:
 	root.add_child(main)
 	await process_frame
 	var inv: Inventory = main.inventory
-	var cell: Vector2i = main._target_cell()
+	var cell: Vector2i = main.player.target_cell()
 
 	main._build()
 	_check(main._occupied.is_empty(), "pas de construction sans matériaux")
@@ -38,7 +38,8 @@ func _initialize() -> void:
 	inv.add(&"pierre", 10)
 	main._build_index = 2
 	main._build()
-	var summon: Summon = main._occupied[cell].get_node("Summon")
+	await process_frame
+	var summon: Summon = main._occupied[cell].summon
 	while main._resource_count == 0:
 		main._spawn_resource()
 	var total_before: int = inv.items[&"bois"] + inv.items[&"pierre"]
@@ -46,6 +47,11 @@ func _initialize() -> void:
 		summon._process(0.1)
 	_check(inv.items[&"bois"] + inv.items[&"pierre"] > total_before, "l'invocation récolte seule")
 	_check(main._resource_count == 0, "l'invocation libère la case récoltée")
+
+	main._interact()
+	await process_frame
+	_check(not is_instance_valid(summon), "démolir l'autel retire l'invocation")
+	_check(Iso.world_to_grid(Iso.cell_center(Vector2i(3, 7))).is_equal_approx(Vector2(3.5, 7.5)), "conversion grille-monde")
 
 	print("ÉCHEC" if _failed else "OK")
 	quit(1 if _failed else 0)
