@@ -35,7 +35,7 @@ mouse_filter = 2
 [node name="ToolLabel" type="Label" parent="Box"]
 
 [node name="HelpLabel" type="Label" parent="Box"]
-text = "ZQSD : bouger   E : récolter / utiliser   F : attaquer   X : démolir
+text = "ZQSD : bouger   E ou clic gauche : récolter   E : utiliser   F : attaquer   X : démolir
 Espace : construire   R : bâtiment suivant   F9 : nouvelle partie   Tab : succès"
 
 [node name="Toast" type="Label" parent="."]

@@ -18,6 +18,8 @@ const PERSIST_GROUP := &"persist"
 @export var max_resources: int = 120
 ## Dégagement du joueur, en cases : rien n'apparaît sur une case qui le chevauche.
 @export var player_clearance: float = 0.25
+## Portée de la récolte au clic, en cases.
+@export var click_reach: float = 2.5
 @export var xp_per_harvest: int = 2
 @export var xp_per_upgrade: int = 5
 ## Nourriture mangée seule quand les PV passent sous la moitié.
@@ -70,6 +72,8 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact"):
 		_interact()
+	elif event.is_action_pressed(&"harvest_click"):
+		_click_harvest(get_global_mouse_position())
 	elif event.is_action_pressed(&"demolish"):
 		_demolish()
 	elif event.is_action_pressed(&"build"):
@@ -154,18 +158,38 @@ func _interact() -> void:
 	var cell := player.target_cell()
 	var target: Node2D = _occupied.get(cell)
 	if target is ResourceNode:
-		player.play_action()
-		var resource := target as ResourceNode
-		var gained := resource.hit(player.harvest_power)
-		if gained > 0:
-			inventory.add(resource.resource_id, gained)
-			player.progression.add_xp(xp_per_harvest)
-			resource_harvested.emit()
+		_harvest(target as ResourceNode)
 	elif target is Workbench:
 		player.play_action()
 		_upgrade_tool(target as Workbench)
 	elif target is Building and (target as Building).is_bed:
 		home_set.emit(target.position)
+
+
+func _harvest(resource: ResourceNode) -> void:
+	player.play_action()
+	var gained := resource.hit(player.harvest_power)
+	if gained > 0:
+		inventory.add(resource.resource_id, gained)
+		player.progression.add_xp(xp_per_harvest)
+		resource_harvested.emit()
+
+
+## Récolte la ressource cliquée si elle est à portée.
+func _click_harvest(world_position: Vector2) -> void:
+	var cell := Vector2i(Iso.world_to_grid(world_position).floor())
+	# Un sprite dépasse d'une case vers le haut : cliquer dessus tombe sur la case de derrière.
+	for candidate: Vector2i in [cell, cell + Vector2i.ONE]:
+		var resource := _occupied.get(candidate) as ResourceNode
+		if resource == null:
+			continue
+		var offset := Iso.world_to_grid(resource.position) - Iso.world_to_grid(player.position)
+		if offset.length() > click_reach:
+			hud.show_toast("Trop loin")
+			return
+		player.face(Iso.sector((resource.position - player.position) * Vector2(1.0, 2.0)))
+		_harvest(resource)
+		return
 
 
 func _upgrade_tool(workbench: Workbench) -> void:

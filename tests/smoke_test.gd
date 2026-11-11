@@ -267,6 +267,31 @@ func _initialize() -> void:
 		main._occupied.erase(crafted_cell)
 	inv.items.clear()
 
+	# Récolte au clic.
+	var clicked: ResourceNode = (load("res://scenes/stone_ruin.tscn") as PackedScene).instantiate()
+	var click_cell := Vector2i(Iso.world_to_grid(hero.position).floor()) + Vector2i(2, 0)
+	clicked.depleted.connect(main._on_depleted.bind(click_cell))
+	main._place(clicked, click_cell)
+	main._resource_count += 1
+	hero.harvest_power = 1
+	main._click_harvest(Iso.cell_center(click_cell))
+	_check(clicked._hits == 1, "un clic sur la ressource la récolte")
+	main._click_harvest(Iso.cell_center(click_cell) - Vector2(0, 128))
+	_check(clicked._hits == 2, "un clic sur le haut du sprite compte aussi")
+	main._click_harvest(Iso.cell_center(click_cell + Vector2i(3, 3)))
+	_check(clicked._hits == 2, "un clic ailleurs ne récolte rien")
+	hero.position = Iso.cell_center(click_cell + Vector2i(6, 0))
+	main._click_harvest(Iso.cell_center(click_cell))
+	_check(clicked._hits == 2, "pas de récolte au clic hors de portée")
+	hero.position = Iso.cell_center(click_cell - Vector2i(1, 0))
+	for i in clicked.hits_required:
+		main._click_harvest(Iso.cell_center(click_cell))
+	_check(inv.items.get(&"pierre", 0) == clicked.yield_amount and not main._occupied.has(click_cell), "la récolte au clic donne les matériaux")
+	hero.progression.xp = 7
+	hero.face(2)
+	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
+	inv.items.clear()
+
 	# Succès.
 	var achievements: Achievements = main.get_node("Achievements")
 	_check(achievements.stats.get(&"harvests", 0) >= 1 and achievements.stats.get(&"builds", 0) >= 4, "le jeu alimente les compteurs de succès")

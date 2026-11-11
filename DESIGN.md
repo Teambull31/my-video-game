@@ -55,6 +55,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 |---|---|---|
 | Se déplacer | ZQSD / flèches | Stick gauche / croix |
 | Récolter / utiliser l'atelier | E | A |
+| Récolter une ressource à portée | Clic gauche | — |
 | Démolir | X | B |
 | Attaquer | F | Y |
 | Changer de mode de combat | T | Back |

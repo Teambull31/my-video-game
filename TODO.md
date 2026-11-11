@@ -28,6 +28,7 @@ Chaque étape est jouable seule.
       point de retour.
 - [x] 11. Succès : 12 objectifs, notification à l'écran, liste avec Tab,
       sauvegardés.
+- [x] 13. Récolte au clic gauche sur une ressource à portée (2,5 cases).
 - [x] 12. Automatisation avancée : scierie (bois → planche), tailleur de
       pierre (pierre → brique), champ de maïs, nourriture mangée seule.
       Porte, lit et autel du gardien demandent des matériaux transformés.

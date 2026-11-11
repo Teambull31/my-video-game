@@ -89,6 +89,11 @@ achievements={
 , Object(InputEventJoypadButton,"device":-1,"button_index":9)
 ]
 }
+harvest_click={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"device":-1,"button_index":1)
+]
+}
 build={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":32)
