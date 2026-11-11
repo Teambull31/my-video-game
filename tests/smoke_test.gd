@@ -49,8 +49,13 @@ func _initialize() -> void:
 		main._spawn_resource()
 	var node: ResourceNode = main._occupied.values()[0]
 	var before: int = inv.items.get(node.resource_id, 0)
+	main.player.facing = Vector2i.ZERO
+	main.player.position = node.position
+	main.player.harvest_power = 1
 	for i in node.hits_required:
-		node.hit()
+		main._interact()
+	main.player.facing = Iso.GRID_DIRS[2]
+	main.player.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 	_check(inv.items[node.resource_id] == before + node.yield_amount, "la récolte donne les matériaux")
 	_check(main._occupied.is_empty() and main._resource_count == 0, "la case récoltée est libérée")
 
@@ -68,6 +73,24 @@ func _initialize() -> void:
 		summon._process(0.1)
 	_check(inv.items.get(&"bois", 0) + inv.items.get(&"pierre", 0) > total_before, "l'invocation récolte seule")
 	_check(main._resource_count == 0, "l'invocation libère la case récoltée")
+
+	# Transport : l'invocation livre au dépôt le plus proche, ici un coffre lointain.
+	inv.add(&"bois", 4)
+	main._build_index = 3
+	main.player.position = Iso.cell_center(Vector2i(2, 2))
+	main._build()
+	var chest: Node2D = main._occupied[main.player.target_cell()]
+	summon.position = chest.position + Vector2(400, 0)
+	summon._carried = {&"pierre": 4} as Dictionary[StringName, int]
+	summon._carried_count = 4
+	var stone_before: int = inv.items.get(&"pierre", 0)
+	summon._process(0.1)
+	_check(inv.items.get(&"pierre", 0) == stone_before, "pas de livraison à distance")
+	for i in 200:
+		summon._process(0.1)
+	_check(inv.items.get(&"pierre", 0) == stone_before + 4, "l'invocation livre au coffre")
+	_check(summon.position.distance_to(chest.position) <= summon.work_range, "elle livre au dépôt le plus proche")
+	main.player.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 
 	main._demolish()
 	await process_frame

@@ -2,7 +2,7 @@ class_name ResourceNode
 extends StaticBody2D
 ## Ressource récoltable : donne ses matériaux après plusieurs coups.
 
-signal harvested(resource_id: StringName, amount: int)
+signal depleted
 
 const GROUP := &"harvestable"
 
@@ -17,12 +17,15 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
-func hit(power: int = 1) -> void:
+## Renvoie la quantité récoltée : le rendement au coup final, 0 sinon.
+func hit(power: int = 1) -> int:
 	# Plusieurs récolteurs peuvent frapper dans la même frame : un seul butin.
 	if _hits >= hits_required:
-		return
+		return 0
 	_hits += power
 	modulate = Color.WHITE.darkened(minf(0.5 * _hits / hits_required, 0.5))
 	if _hits >= hits_required:
-		harvested.emit(resource_id, yield_amount)
+		depleted.emit()
 		queue_free()
+		return yield_amount
+	return 0

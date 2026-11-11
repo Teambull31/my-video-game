@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/altar.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/kenney/props/chestClosed_N.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/kenney/props/stoneWallRound_N.png" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/summon.tscn" id="3"]
 
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
@@ -15,6 +15,7 @@ cost = Dictionary[StringName, int]({
 &"pierre": 6
 })
 summon_scene = ExtResource("3")
+is_storage = true
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2")

@@ -20,6 +20,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   frappe, 4 niveaux). Recettes d'objets à venir.
 - **Invocations** : créatures invoquées, chacune avec un métier (récolte,
   transport, craft, combat). Elles gagnent des niveaux.
+- **Transport** : une invocation porte 4 matériaux, puis les livre au dépôt
+  le plus proche (coffre ou autel). Poser des coffres près des ressources
+  raccourcit les trajets. L'inventaire reste global.
 - **Automatisation** : assigner une invocation à une tâche ou un bâtiment ;
   puis chaînes complètes récolte → stockage → craft.
 - **Combat** : deux modes, au choix du joueur à chaque rencontre.
@@ -46,7 +49,8 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | `scenes/player.tscn` | Joueur |
 | `scenes/wood_pile.tscn`, `scenes/stone_ruin.tscn` | Ressources récoltables |
 | `scenes/wall.tscn`, `scenes/workbench.tscn` | Bâtiments |
-| `scenes/altar.tscn` | Autel d'invocation : bâtiment qui porte une invocation |
+| `scenes/altar.tscn` | Autel d'invocation : crée une invocation, sert de dépôt |
+| `scenes/chest.tscn` | Coffre : dépôt pour les invocations |
 | `scenes/summon.tscn` | Invocation récolteuse |
 | `ui/hud.tscn` | Inventaire et bâtiment sélectionné |
 
@@ -65,7 +69,7 @@ Visuels provisoires, à remplacer :
 
 - Tas de bois et colonne de pierre à la place d'arbres et de rochers
   (absents de ces packs).
-- Coffre teinté en violet pour l'autel d'invocation.
+- Mur rond teinté en violet pour l'autel d'invocation.
 - Mannequin teinté pour l'invocation.
 - Sol uniforme en terre.
 - HUD en texte brut.

@@ -12,7 +12,9 @@ Chaque étape est jouable seule.
 - [ ] 3b. Plusieurs zones, sol varié (herbe, eau, chemins).
 - [x] 4. Première invocation : l'autel d'invocation crée une créature qui
       récolte seule (faite avant 2 et 3 pour voir l'automatisation tôt).
-- [ ] 5. Stockage et transport : coffres, invocations qui livrent.
+- [x] 5. Transport : l'invocation porte son butin et le livre au dépôt le
+      plus proche (coffre ou autel).
+- [ ] 5b. Coffres à contenu propre, invocations transporteuses dédiées.
 - [ ] 6. Sauvegarde et chargement.
 - [ ] 7. Combat en temps réel : ennemis, PV, retour à la maison.
 - [ ] 8. Combat au tour par tour sur grille, et choix du mode à la rencontre.

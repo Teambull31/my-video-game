@@ -59,7 +59,10 @@ func _interact() -> void:
 	var target: Node2D = _occupied.get(cell)
 	if target is ResourceNode:
 		player.play_action()
-		(target as ResourceNode).hit(player.harvest_power)
+		var resource := target as ResourceNode
+		var gained := resource.hit(player.harvest_power)
+		if gained > 0:
+			inventory.add(resource.resource_id, gained)
 	elif target is Workbench:
 		player.play_action()
 		_upgrade_tool(target as Workbench)
@@ -98,6 +101,8 @@ func _build() -> void:
 	if not inventory.spend(building.cost):
 		building.free()
 		return
+	if building is Altar:
+		(building as Altar).delivered.connect(inventory.add)
 	_place(building, cell)
 
 
@@ -108,13 +113,12 @@ func _spawn_resource() -> void:
 	if not _is_free(cell):
 		return
 	var node := resource_scenes.pick_random().instantiate() as ResourceNode
-	node.harvested.connect(_on_harvested.bind(cell))
+	node.depleted.connect(_on_depleted.bind(cell))
 	_place(node, cell)
 	_resource_count += 1
 
 
-func _on_harvested(resource_id: StringName, amount: int, cell: Vector2i) -> void:
-	inventory.add(resource_id, amount)
+func _on_depleted(cell: Vector2i) -> void:
 	_occupied.erase(cell)
 	_resource_count -= 1
 
