@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/summon.gd" id="1"]
+
+[node name="Summon" type="Node2D"]
+top_level = true
+z_index = 2
+script = ExtResource("1")
+
+[node name="Placeholder" type="Polygon2D" parent="."]
+color = Color(0.3, 0.95, 0.95, 1)
+polygon = PackedVector2Array(0, -10, 10, 0, 0, 10, -10, 0)

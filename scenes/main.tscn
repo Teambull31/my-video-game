@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/inventory.gd" id="2"]
@@ -8,11 +8,12 @@
 [ext_resource type="PackedScene" path="res://scenes/wall.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/workbench.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/altar.tscn" id="9"]
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "cursor", "respawn_timer")]
 script = ExtResource("1")
 resource_scenes = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
-buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7")])
+buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9")])
 player = NodePath("Player")
 inventory = NodePath("Inventory")
 hud = NodePath("Hud")

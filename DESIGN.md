@@ -44,9 +44,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | `scenes/player.tscn` | Joueur |
 | `scenes/tree.tscn`, `scenes/rock.tscn` | Ressources récoltables |
 | `scenes/wall.tscn`, `scenes/workbench.tscn` | Bâtiments |
+| `scenes/altar.tscn` | Autel d'invocation : bâtiment qui porte une invocation |
+| `scenes/summon.tscn` | Invocation récolteuse |
 | `ui/hud.tscn` | Inventaire et bâtiment sélectionné |
 
-À venir : invocation, ennemi, arène de combat au tour par tour, coffre.
+À venir : ennemi, arène de combat au tour par tour, coffre.
 
 ## Placeholders
 
