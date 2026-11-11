@@ -60,6 +60,11 @@ demolish={
 , Object(InputEventJoypadButton,"device":-1,"button_index":1)
 ]
 }
+reset_save={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194340)
+]
+}
 build={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":32)

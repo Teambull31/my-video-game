@@ -14,3 +14,13 @@ const STORAGE_GROUP := &"storage"
 func _ready() -> void:
 	if is_storage:
 		add_to_group(STORAGE_GROUP)
+
+
+## État propre au bâtiment à sauvegarder. À surcharger.
+func save_data() -> Dictionary:
+	return {}
+
+
+## Restaure l'état renvoyé par save_data. À surcharger.
+func load_data(_data: Dictionary) -> void:
+	pass

@@ -6,6 +6,8 @@ var _failed: bool = false
 
 
 func _initialize() -> void:
+	SaveGame.path = "user://test_save.json"
+	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.initial_resources = 0
 	root.add_child(main)
@@ -96,6 +98,32 @@ func _initialize() -> void:
 	await process_frame
 	_check(not is_instance_valid(summon), "démolir l'autel retire l'invocation")
 	_check(Iso.world_to_grid(Iso.cell_center(Vector2i(3, 7))).is_equal_approx(Vector2(3.5, 7.5)), "conversion grille-monde")
+
+	# Sauvegarde : inventaire, outil, position et bâtiments reviennent au chargement.
+	inv.items.clear()
+	inv.add(&"bois", 30)
+	inv.add(&"pierre", 20)
+	main._build_index = 2
+	main._build()
+	main.player.harvest_power = 3
+	var saved_position: Vector2 = main.player.position
+	main.save_state()
+	main.free()
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.initial_resources = 0
+	root.add_child(main)
+	await process_frame
+	_check(main._occupied.get(cell) is Altar, "les bâtiments sont rechargés")
+	_check(main.inventory.items.get(&"bois") == 22 and main.inventory.items.get(&"pierre") == 14, "l'inventaire est rechargé")
+	_check(main.player.harvest_power == 3 and main.player.position.is_equal_approx(saved_position), "outil et position rechargés")
+	FileAccess.open(SaveGame.path, FileAccess.WRITE).store_string('{"items": {"bois": "x"}, "tool": [], "buildings": [3, {"x": 999, "y": 0, "scene": "res://scenes/wall.tscn"}, {"x": 1, "y": 1, "scene": "res://scenes/player.tscn"}]}')
+	main.free()
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.initial_resources = 0
+	root.add_child(main)
+	await process_frame
+	_check(main._occupied.is_empty() and main.inventory.items.is_empty() and main.player.harvest_power == 1, "une sauvegarde corrompue est ignorée")
+	SaveGame.erase()
 
 	print("ÉCHEC" if _failed else "OK")
 	quit(1 if _failed else 0)

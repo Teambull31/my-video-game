@@ -28,6 +28,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 - **Combat** : deux modes, au choix du joueur à chaque rencontre.
   - Temps réel, dans le monde, les invocations se battent seules.
   - Tour par tour sur grille, avec points d'action et de mouvement.
+- **Sauvegarde** : automatique, dans `user://save.json`. Inventaire, outil,
+  position et bâtiments. Les ressources sont retirées au hasard à chaque
+  lancement.
 - **Progression** : XP, niveaux jusqu'à un maximum, succès.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
@@ -40,6 +43,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | Démolir | X | B |
 | Construire | Espace | X |
 | Bâtiment suivant | R | RB |
+| Nouvelle partie (efface la sauvegarde) | F9 | — |
 
 ## Scènes
 

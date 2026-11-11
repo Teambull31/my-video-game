@@ -15,7 +15,8 @@ Chaque étape est jouable seule.
 - [x] 5. Transport : l'invocation porte son butin et le livre au dépôt le
       plus proche (coffre ou autel).
 - [ ] 5b. Coffres à contenu propre, invocations transporteuses dédiées.
-- [ ] 6. Sauvegarde et chargement.
+- [x] 6. Sauvegarde automatique (toutes les 20 s et à la fermeture) et
+      chargement au lancement. F9 : nouvelle partie.
 - [ ] 7. Combat en temps réel : ennemis, PV, retour à la maison.
 - [ ] 8. Combat au tour par tour sur grille, et choix du mode à la rencontre.
 - [ ] 9. XP et niveaux (niveau max) pour le joueur et les invocations.

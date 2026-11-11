@@ -1,3 +1,4 @@
+class_name World
 extends Node2D
 ## Monde : grille isométrique, récolte et construction.
 
@@ -14,6 +15,7 @@ extends Node2D
 @export var ground: Ground
 @export var cursor: Node2D
 @export var respawn_timer: Timer
+@export var autosave_timer: Timer
 
 var _occupied: Dictionary[Vector2i, Node2D] = {}
 var _resource_count: int = 0
@@ -24,6 +26,8 @@ func _ready() -> void:
 	ground.grid_size = grid_size
 	inventory.changed.connect(hud.show_inventory)
 	respawn_timer.timeout.connect(_spawn_resource)
+	autosave_timer.timeout.connect(save_state)
+	_load_state()
 	hud.show_inventory(inventory.items)
 	_show_build()
 	hud.show_tool(player.harvest_power, "E sur un atelier pour améliorer")
@@ -52,6 +56,64 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"build_next"):
 		_build_index = (_build_index + 1) % buildable_scenes.size()
 		_show_build()
+	elif event.is_action_pressed(&"reset_save"):
+		SaveGame.erase()
+		get_tree().reload_current_scene()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_state()
+
+
+func save_state() -> void:
+	var buildings: Array[Dictionary] = []
+	for cell: Vector2i in _occupied:
+		var building := _occupied[cell] as Building
+		if building != null:
+			buildings.append({"x": cell.x, "y": cell.y, "scene": building.scene_file_path, "data": building.save_data()})
+	SaveGame.write({
+		"items": inventory.items,
+		"tool": player.harvest_power,
+		"player_x": player.position.x,
+		"player_y": player.position.y,
+		"buildings": buildings,
+	})
+
+
+## Le fichier est modifiable par le joueur : chaque valeur est vérifiée avant usage.
+func _load_state() -> void:
+	var data := SaveGame.read()
+	if data.is_empty():
+		return
+	var items: Variant = data.get("items")
+	if items is Dictionary:
+		for id: Variant in items:
+			if items[id] is float and items[id] > 0:
+				inventory.items[StringName(str(id))] = int(items[id])
+	if data.get("tool") is float:
+		player.harvest_power = clampi(int(data["tool"]), 1, 99)
+	if data.get("player_x") is float and data.get("player_y") is float:
+		player.position = Vector2(data["player_x"], data["player_y"])
+	var buildings: Variant = data.get("buildings")
+	if buildings is Array:
+		for entry: Variant in buildings:
+			_load_building(entry)
+
+
+func _load_building(entry: Variant) -> void:
+	if not (entry is Dictionary and entry.get("x") is float and entry.get("y") is float):
+		return
+	var cell := Vector2i(int(entry["x"]), int(entry["y"]))
+	if not Rect2i(Vector2i.ZERO, grid_size).has_point(cell) or _occupied.has(cell):
+		return
+	for scene: PackedScene in buildable_scenes:
+		if scene.resource_path == entry.get("scene"):
+			var building := scene.instantiate() as Building
+			_add_building(building, cell)
+			if entry.get("data") is Dictionary:
+				building.load_data(entry["data"])
+			return
 
 
 func _interact() -> void:
@@ -101,6 +163,10 @@ func _build() -> void:
 	if not inventory.spend(building.cost):
 		building.free()
 		return
+	_add_building(building, cell)
+
+
+func _add_building(building: Building, cell: Vector2i) -> void:
 	if building is Altar:
 		(building as Altar).delivered.connect(inventory.add)
 	_place(building, cell)
