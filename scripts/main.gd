@@ -38,10 +38,18 @@ const PERSIST_GROUP := &"persist"
 var _occupied: Dictionary[Vector2i, Node2D] = {}
 var _resource_count: int = 0
 var _build_index: int = 0
+## Deux grilles de chemins : les alliés passent les portes, les ennemis non.
+var _ally_paths := AStarGrid2D.new()
+var _enemy_paths := AStarGrid2D.new()
 
 
 func _ready() -> void:
 	ground.grid_size = grid_size
+	for paths: AStarGrid2D in [_ally_paths, _enemy_paths]:
+		paths.region = Rect2i(Vector2i.ZERO, grid_size)
+		# Pas de diagonale qui coupe le coin d'un obstacle.
+		paths.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		paths.update()
 	inventory.changed.connect(hud.show_inventory)
 	respawn_timer.timeout.connect(_spawn_resource)
 	autosave_timer.timeout.connect(save_state)
@@ -221,7 +229,7 @@ func _demolish() -> void:
 	# Démolir rembourse le coût complet.
 	for id: StringName in building.cost:
 		inventory.add(id, building.cost[id])
-	_occupied.erase(cell)
+	_vacate(cell)
 	building.queue_free()
 
 
@@ -275,7 +283,7 @@ func _spawn_resource() -> void:
 
 
 func _on_depleted(cell: Vector2i) -> void:
-	_occupied.erase(cell)
+	_vacate(cell)
 	_resource_count -= 1
 
 
@@ -287,6 +295,36 @@ func _place(node: Node2D, cell: Vector2i) -> void:
 	node.position = Iso.cell_center(cell)
 	add_child(node)
 	_occupied[cell] = node
+	_refresh_paths(cell)
+
+
+func _vacate(cell: Vector2i) -> void:
+	_occupied.erase(cell)
+	_refresh_paths(cell)
+
+
+func _refresh_paths(cell: Vector2i) -> void:
+	var building := building_at(cell)
+	_enemy_paths.set_point_solid(cell, _occupied.has(cell))
+	_ally_paths.set_point_solid(cell, _occupied.has(cell) and not (building != null and building.walkable))
+
+
+## Prochaine case du plus court chemin, ou la case de départ s'il n'y en a pas.
+## Si l'arrivée est bloquée (ressource, bâtiment), le chemin mène au plus près.
+func next_cell(start: Vector2i, goal: Vector2i, through_doors: bool) -> Vector2i:
+	var paths := _ally_paths if through_doors else _enemy_paths
+	if not is_in_grid(start) or not is_in_grid(goal):
+		return start
+	var path := paths.get_id_path(start, goal, true)
+	return path[1] if path.size() > 1 else start
+
+
+## Point vers lequel marcher pour rejoindre la cible en contournant les obstacles.
+## shortcut: chemin recalculé à chaque appel, à mettre en cache si les unités se comptent par dizaines.
+func next_waypoint(from: Vector2, to: Vector2, through_doors: bool) -> Vector2:
+	var start := Vector2i(Iso.world_to_grid(from).floor())
+	var next := next_cell(start, Vector2i(Iso.world_to_grid(to).floor()), through_doors)
+	return to if next == start else Iso.cell_center(next)
 
 
 func is_in_grid(cell: Vector2i) -> bool:

@@ -26,6 +26,9 @@ func _physics_process(_delta: float) -> void:
 	elif home.is_finite() and position.distance_to(home) > attack_range:
 		goal = home
 	if goal.is_finite():
+		var world := get_parent() as World
+		if world != null:
+			goal = world.next_waypoint(position, goal, team == Team.PLAYER)
 		sector = Iso.sector((goal - position) * Vector2(1.0, 2.0))
 		sprite.play("run_%d" % sector)
 		velocity = position.direction_to(goal) * speed

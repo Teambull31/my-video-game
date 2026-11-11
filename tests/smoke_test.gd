@@ -47,7 +47,7 @@ func _initialize() -> void:
 	main._place(strong, cell)
 	main._interact()
 	_check(strong._hits == 2, "l'outil amélioré frappe plus fort")
-	main._occupied.erase(cell)
+	main._vacate(cell)
 	strong.free()
 	inv.items.clear()
 
@@ -235,11 +235,11 @@ func _initialize() -> void:
 	shelter.update()
 	_check(hero.health.regen_per_second == outdoor_regen + 4 * shelter.regen_per_comfort, "le confort accélère la régénération")
 	main._occupied[Vector2i(6, 5)].free()
-	main._occupied.erase(Vector2i(6, 5))
+	main._vacate(Vector2i(6, 5))
 	_check(shelter.room_comfort(Vector2i(6, 6)) == -1, "un mur en moins ouvre la pièce")
 	for wall_cell: Vector2i in main._occupied.keys():
 		main._occupied[wall_cell].free()
-	main._occupied.clear()
+		main._vacate(wall_cell)
 	shelter.update()
 	hero.face(2)
 	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
@@ -264,7 +264,7 @@ func _initialize() -> void:
 	hero.health.restore()
 	for crafted_cell: Vector2i in [Vector2i(3, 3), Vector2i(3, 4)]:
 		main._occupied[crafted_cell].free()
-		main._occupied.erase(crafted_cell)
+		main._vacate(crafted_cell)
 	inv.items.clear()
 
 	# Récolte au clic.
@@ -291,6 +291,32 @@ func _initialize() -> void:
 	hero.face(2)
 	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 	inv.items.clear()
+
+	# Pathfinding : contourner un mur, passer une porte selon le camp.
+	for wall_y: int in [9, 10, 11]:
+		main._add_building(scenes[0].instantiate(), Vector2i(10, wall_y))
+	var detour: Vector2i = main.next_cell(Vector2i(9, 10), Vector2i(11, 10), true)
+	_check(detour != Vector2i(9, 10) and not main._occupied.has(detour), "le chemin contourne le mur")
+	_check(main.next_cell(Vector2i(9, 10), Vector2i(10, 10), true) == Vector2i(9, 10), "à côté d'une cible bloquée, on est arrivé")
+	_check(main.next_waypoint(Iso.cell_center(Vector2i(9, 10)), Iso.cell_center(Vector2i(11, 10)), true) == Iso.cell_center(detour), "le point de passage suit le chemin")
+	main._occupied[Vector2i(10, 10)].free()
+	main._vacate(Vector2i(10, 10))
+	main._add_building(scenes[5].instantiate(), Vector2i(10, 10))
+	_check(main.next_cell(Vector2i(9, 10), Vector2i(11, 10), true) == Vector2i(10, 10), "un allié passe par la porte")
+	_check(main.next_cell(Vector2i(9, 10), Vector2i(11, 10), false) != Vector2i(10, 10), "un ennemi évite la porte")
+	var walker: Summon = (load("res://scenes/summon.tscn") as PackedScene).instantiate()
+	walker.position = Iso.cell_center(Vector2i(9, 9))
+	main.add_child(walker)
+	var crossed_wall := false
+	for i in 400:
+		walker._reach(Iso.cell_center(Vector2i(11, 9)), 0.05)
+		var at := Vector2i(Iso.world_to_grid(walker.position).floor())
+		crossed_wall = crossed_wall or at == Vector2i(10, 9) or at == Vector2i(10, 11)
+	_check(not crossed_wall and walker.position.distance_to(Iso.cell_center(Vector2i(11, 9))) <= walker.work_range, "l'invocation contourne le mur pour arriver")
+	walker.free()
+	for wall_y: int in [9, 10, 11]:
+		main._occupied[Vector2i(10, wall_y)].free()
+		main._vacate(Vector2i(10, wall_y))
 
 	# Succès.
 	var achievements: Achievements = main.get_node("Achievements")

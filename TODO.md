@@ -39,8 +39,8 @@ Une amélioration par tour, dans cet ordre sauf demande contraire.
 
 - [x] A. Interface : panneau d'état avec barres, barre de construction,
       aide (F1).
-- [ ] B. Déplacements intelligents : pathfinding pour invocations, gardiens
-      et ennemis (AStarGrid2D).
+- [x] B. Déplacements intelligents : invocations, gardiens et ennemis
+      contournent les obstacles (AStarGrid2D). Les ennemis évitent les portes.
 - [ ] C. Lisibilité de la maison : murs transparents quand le joueur est
       à l'intérieur.
 - [ ] D. Déplacement et actions à la souris : clic pour marcher, puis

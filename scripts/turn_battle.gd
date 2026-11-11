@@ -171,10 +171,13 @@ func _step(unit: Fighter, cell: Vector2i) -> void:
 	_busy = false
 
 
-## Case voisine libre la plus proche de la cible, ou la case actuelle si aucune ne rapproche.
-## shortcut: avance gloutonne, un obstacle large bloque l'unité ; à remplacer par AStarGrid2D.
+## Prochaine case vers la cible : celle du plus court chemin si elle est libre et
+## voisine par un côté, sinon la case voisine libre qui rapproche le plus.
 func _step_toward(unit: Fighter, goal: Vector2i) -> Vector2i:
 	var best := _cells[unit]
+	var next := world.next_cell(best, goal, unit.team == Fighter.Team.PLAYER)
+	if _manhattan(next, best) == 1 and _is_free(next):
+		return next
 	for direction: Vector2i in ORTHOGONAL:
 		var cell := _cells[unit] + direction
 		if _is_free(cell) and _manhattan(cell, goal) < _manhattan(best, goal):

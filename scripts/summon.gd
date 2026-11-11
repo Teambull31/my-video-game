@@ -84,9 +84,11 @@ func _reach(point: Vector2, delta: float) -> bool:
 	var to_point := point - global_position
 	if to_point.length() <= work_range:
 		return true
-	# shortcut: ligne droite à travers les obstacles, à remplacer par du pathfinding.
-	global_position += to_point.normalized() * speed * delta
-	_sector = Iso.sector(to_point * Vector2(1.0, 2.0))
+	var world := get_parent() as World
+	var waypoint := world.next_waypoint(global_position, point, true) if world != null else point
+	var step := waypoint - global_position
+	global_position += step.limit_length(speed * delta)
+	_sector = Iso.sector(step * Vector2(1.0, 2.0))
 	sprite.play("run_%d" % _sector)
 	return false
 
