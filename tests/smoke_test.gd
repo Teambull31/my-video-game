@@ -245,6 +245,20 @@ func _initialize() -> void:
 	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 	inv.items.clear()
 
+	# Succès.
+	var achievements: Achievements = main.get_node("Achievements")
+	_check(achievements.stats.get(&"harvests", 0) >= 1 and achievements.stats.get(&"builds", 0) >= 4, "le jeu alimente les compteurs de succès")
+	_check(achievements.stats.get(&"kills", 0) >= 2 and achievements.stats.get(&"summons", 0) >= 1 and achievements.stats.get(&"tool", 0) == 2, "combats, invocations et outil sont comptés")
+	var toasts: Array[String] = []
+	achievements.unlocked.connect(toasts.append)
+	achievements.stats[&"harvests"] = 48
+	achievements.add(&"harvests", 1)
+	_check(toasts.is_empty(), "pas de succès avant l'objectif")
+	achievements.add(&"harvests", 5)
+	achievements.add(&"harvests", 5)
+	_check(toasts == ["Succès : Récolteur acharné"], "un succès se débloque une seule fois")
+	combat.turn_based = true
+
 	# Sauvegarde : inventaire, outil, position et bâtiments reviennent au chargement.
 	inv.items.clear()
 	inv.add(&"bois", 30)
@@ -264,6 +278,8 @@ func _initialize() -> void:
 	_check(main.inventory.items.get(&"bois") == 22 and main.inventory.items.get(&"pierre") == 14, "l'inventaire est rechargé")
 	_check(main.player.progression.level == 4 and main.player.progression.xp == 7, "le niveau du joueur est rechargé")
 	_check(main._occupied[cell].summon.progression.level == 2 and main._occupied[cell].summon.progression.xp == 15, "le niveau de l'invocation est rechargé")
+	_check(main.get_node("Achievements").stats.get(&"harvests") == 59 and main.get_node("Combat").turn_based, "succès et mode de combat rechargés")
+	main.get_node("Combat").turn_based = false
 	_check(main.player.harvest_power == 3 and main.player.position.is_equal_approx(saved_position), "outil et position rechargés")
 	FileAccess.open(SaveGame.path, FileAccess.WRITE).store_string('{"items": {"bois": "x"}, "tool": [], "buildings": [3, {"x": 999, "y": 0, "scene": "res://scenes/wall.tscn"}, {"x": 1, "y": 1, "scene": "res://scenes/player.tscn"}]}')
 	main.free()

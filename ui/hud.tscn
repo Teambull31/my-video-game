@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("inventory_label", "build_label", "tool_label", "health_label", "combat_label", "progress_label", "shelter_label")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("inventory_label", "build_label", "tool_label", "health_label", "combat_label", "progress_label", "shelter_label", "toast_label", "achievements_panel", "achievements_label")]
 script = ExtResource("1")
 inventory_label = NodePath("Box/InventoryLabel")
 build_label = NodePath("Box/BuildLabel")
@@ -11,6 +11,9 @@ health_label = NodePath("Box/HealthLabel")
 combat_label = NodePath("Box/CombatLabel")
 progress_label = NodePath("Box/ProgressLabel")
 shelter_label = NodePath("Box/ShelterLabel")
+toast_label = NodePath("Toast")
+achievements_panel = NodePath("AchievementsPanel")
+achievements_label = NodePath("AchievementsPanel/Label")
 
 [node name="Box" type="VBoxContainer" parent="."]
 offset_left = 8.0
@@ -33,4 +36,31 @@ mouse_filter = 2
 
 [node name="HelpLabel" type="Label" parent="Box"]
 text = "ZQSD : bouger   E : récolter / utiliser   F : attaquer   X : démolir
-Espace : construire   R : bâtiment suivant   F9 : nouvelle partie"
+Espace : construire   R : bâtiment suivant   F9 : nouvelle partie   Tab : succès"
+
+[node name="Toast" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 12.0
+offset_right = 300.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="AchievementsPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 8.0
+offset_right = -8.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="AchievementsPanel"]
+layout_mode = 2

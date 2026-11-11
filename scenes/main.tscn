@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/door.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/bed.tscn" id="21"]
 [ext_resource type="Script" path="res://scripts/shelter.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/achievements.gd" id="23"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_N.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_E.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_S.png" id="13"]
@@ -72,6 +73,13 @@ update_timer = NodePath("UpdateTimer")
 [node name="UpdateTimer" type="Timer" parent="Shelter"]
 wait_time = 0.5
 autostart = true
+
+[node name="Achievements" type="Node" parent="." node_paths=PackedStringArray("world", "player", "shelter", "hud")]
+script = ExtResource("23")
+world = NodePath("..")
+player = NodePath("../Player")
+shelter = NodePath("../Shelter")
+hud = NodePath("../Hud")
 
 [node name="Combat" type="Node" parent="." node_paths=PackedStringArray("world", "player", "spawn_timer", "turn_battle", "hud")]
 script = ExtResource("18")

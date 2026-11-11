@@ -4,6 +4,13 @@ extends Node2D
 
 ## Un lit devient le point de retour du joueur.
 signal home_set(spot: Vector2)
+signal resource_harvested
+signal building_built(building: Building)
+signal materials_delivered(amount: int)
+signal tool_upgraded(level: int)
+
+## Les nœuds de ce groupe sont sauvegardés par leur nom, via save_data et load_data.
+const PERSIST_GROUP := &"persist"
 
 @export var grid_size: Vector2i = Vector2i(30, 30)
 @export var initial_resources: int = 80
@@ -81,7 +88,11 @@ func save_state() -> void:
 		var building := _occupied[cell] as Building
 		if building != null:
 			buildings.append({"x": cell.x, "y": cell.y, "scene": building.scene_file_path, "data": building.save_data()})
+	var nodes: Dictionary[String, Dictionary] = {}
+	for node: Node in get_tree().get_nodes_in_group(PERSIST_GROUP):
+		nodes[node.name] = node.call(&"save_data")
 	SaveGame.write({
+		"nodes": nodes,
 		"items": inventory.items,
 		"tool": player.harvest_power,
 		"progress": player.progression.save_data(),
@@ -107,6 +118,12 @@ func _load_state() -> void:
 		player.progression.load_data(data["progress"])
 	if data.get("player_x") is float and data.get("player_y") is float:
 		player.position = Vector2(data["player_x"], data["player_y"])
+	if data.get("tool") is float:
+		tool_upgraded.emit(player.harvest_power)
+	var nodes: Variant = data.get("nodes")
+	for node: Node in get_tree().get_nodes_in_group(PERSIST_GROUP):
+		if nodes is Dictionary and nodes.get(node.name) is Dictionary:
+			node.call(&"load_data", nodes[node.name])
 	var buildings: Variant = data.get("buildings")
 	if buildings is Array:
 		for entry: Variant in buildings:
@@ -138,6 +155,7 @@ func _interact() -> void:
 		if gained > 0:
 			inventory.add(resource.resource_id, gained)
 			player.progression.add_xp(xp_per_harvest)
+			resource_harvested.emit()
 	elif target is Workbench:
 		player.play_action()
 		_upgrade_tool(target as Workbench)
@@ -153,6 +171,7 @@ func _upgrade_tool(workbench: Workbench) -> void:
 	if inventory.spend(cost):
 		player.harvest_power += 1
 		player.progression.add_xp(xp_per_upgrade)
+		tool_upgraded.emit(player.harvest_power)
 		hud.show_tool(player.harvest_power, "amélioré")
 	else:
 		hud.show_tool(player.harvest_power, "il faut %s" % hud.format_items(cost))
@@ -180,11 +199,13 @@ func _build() -> void:
 		building.free()
 		return
 	_add_building(building, cell)
+	building_built.emit(building)
 
 
 func _add_building(building: Building, cell: Vector2i) -> void:
 	if building is Altar:
 		(building as Altar).delivered.connect(inventory.add)
+		(building as Altar).delivered.connect(func(_id: StringName, amount: int) -> void: materials_delivered.emit(amount))
 	_place(building, cell)
 	if building.is_bed:
 		home_set.emit(building.position)

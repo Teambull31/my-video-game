@@ -2,6 +2,9 @@ class_name Fighter
 extends CharacterBody2D
 ## Base commune des combattants : joueur, ennemis, invocations gardiennes.
 
+## Émis quand ce combattant porte le coup fatal.
+signal defeated(target: Fighter)
+
 enum Team { PLAYER, ENEMY }
 
 const GROUP := &"fighters"
@@ -51,9 +54,12 @@ func strike(target: Fighter) -> void:
 	sector = Iso.sector((target.position - position) * Vector2(1.0, 2.0))
 	# Le pack n'a pas d'animation d'attaque : le geste de ramassage en tient lieu.
 	sprite.play("pickup_%d" % sector)
+	var fatal := target.health.hp - attack_damage <= 0
 	target.health.damage(attack_damage)
-	if target.health.hp <= 0 and progression != null:
-		progression.add_xp(target.xp_reward)
+	if fatal:
+		defeated.emit(target)
+		if progression != null:
+			progression.add_xp(target.xp_reward)
 
 
 ## Combattant adverse vivant le plus proche, ou null au-delà de max_distance.

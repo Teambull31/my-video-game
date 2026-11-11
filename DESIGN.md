@@ -41,7 +41,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 - **Progression** : XP et niveaux. Joueur (max 20) : XP par récolte,
   amélioration d'outil et victoire ; +1 dégât et +5 PV par niveau.
   Invocation récolteuse (max 10) : XP par matériau livré ; plus rapide et
-  porte plus. Gardien (max 10) : XP par victoire. Succès à venir.
+  porte plus. Gardien (max 10) : XP par victoire. 
+- **Succès** : 12 objectifs (récolte, construction, invocation, livraison,
+  combat, outil, confort, niveau), liste dans `scripts/achievements.gd`.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles
@@ -56,6 +58,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | Fin du tour (tour par tour) | Entrée | Start |
 | Construire | Espace | X |
 | Bâtiment suivant | R | RB |
+| Liste des succès | Tab | LB |
 | Nouvelle partie (efface la sauvegarde) | F9 | — |
 
 ## Scènes

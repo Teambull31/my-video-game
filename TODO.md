@@ -26,5 +26,6 @@ Chaque étape est jouable seule.
 - [x] 10. Habitat : murs et porte ferment une pièce ; lit, atelier et coffre
       donnent du confort, qui accélère la régénération. Le lit fixe le
       point de retour.
-- [ ] 11. Succès.
+- [x] 11. Succès : 12 objectifs, notification à l'écran, liste avec Tab,
+      sauvegardés.
 - [ ] 12. Automatisation avancée : chaînes récolte → stockage → craft.

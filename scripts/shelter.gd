@@ -3,6 +3,8 @@ extends Node
 ## Habitat : une pièce fermée par des murs et des portes abrite le joueur.
 ## Son confort accélère la régénération des PV.
 
+signal comfort_changed(comfort: int)
+
 @export var world: World
 @export var player: Player
 @export var hud: Hud
@@ -26,6 +28,7 @@ func update() -> void:
 	var comfort := room_comfort(Vector2i(Iso.world_to_grid(player.position).floor()))
 	var bonus := maxf(comfort, 0.0) * regen_per_comfort
 	player.health.regen_per_second = _outdoor_regen + bonus
+	comfort_changed.emit(comfort)
 	hud.show_shelter("Dehors" if comfort < 0 else "Abri : confort %d (+%.1f PV/s)" % [comfort, bonus])
 
 

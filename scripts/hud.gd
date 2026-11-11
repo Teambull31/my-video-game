@@ -8,6 +8,31 @@ extends CanvasLayer
 @export var combat_label: Label
 @export var progress_label: Label
 @export var shelter_label: Label
+@export var toast_label: Label
+@export var achievements_panel: Control
+@export var achievements_label: Label
+@export var toast_duration: float = 4.0
+
+var _toast_tween: Tween
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"achievements"):
+		achievements_panel.visible = not achievements_panel.visible
+
+
+func show_achievements(text: String) -> void:
+	achievements_label.text = text
+
+
+## Message temporaire en haut de l'écran.
+func show_toast(text: String) -> void:
+	toast_label.text = text
+	toast_label.modulate.a = 1.0
+	if _toast_tween != null:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(toast_label, "modulate:a", 0.0, toast_duration).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
 
 
 func show_inventory(items: Dictionary[StringName, int]) -> void:

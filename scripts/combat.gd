@@ -22,6 +22,7 @@ var home: Vector2
 
 
 func _ready() -> void:
+	add_to_group(World.PERSIST_GROUP)
 	home = player.position
 	spawn_timer.timeout.connect(spawn_enemy)
 	world.home_set.connect(func(spot: Vector2) -> void: home = spot)
@@ -39,6 +40,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"combat_mode"):
 		turn_based = not turn_based
 		_show_state("")
+
+
+func save_data() -> Dictionary:
+	return {"turn_based": turn_based}
+
+
+func load_data(data: Dictionary) -> void:
+	turn_based = data.get("turn_based") == true
+	_show_state("")
 
 
 func _show_state(battle_text: String) -> void:
