@@ -4,7 +4,9 @@ Chaque étape est jouable seule.
 
 - [x] 1. Prototype : déplacement, récolte (bois, pierre), construction
       (mur, atelier), démolition, repousse des ressources, HUD.
-- [ ] 2. Craft à l'atelier : recettes, premier outil qui accélère la récolte.
+- [x] 2. Craft à l'atelier : outil à niveaux qui accélère la récolte. Touche
+      de démolition séparée.
+- [ ] 2b. Recettes variées (objets, pièces) à l'atelier.
 - [x] 3. Vue isométrique : carte de 30 × 30 cases, caméra qui suit, sprites
       Kenney CC0, personnages animés dans 8 directions.
 - [ ] 3b. Plusieurs zones, sol varié (herbe, eau, chemins).

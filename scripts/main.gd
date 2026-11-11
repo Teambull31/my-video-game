@@ -26,6 +26,7 @@ func _ready() -> void:
 	respawn_timer.timeout.connect(_spawn_resource)
 	hud.show_inventory(inventory.items)
 	_show_build()
+	hud.show_tool(player.harvest_power, "E sur un atelier pour améliorer")
 	for i in initial_resources:
 		_spawn_resource()
 
@@ -44,6 +45,8 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact"):
 		_interact()
+	elif event.is_action_pressed(&"demolish"):
+		_demolish()
 	elif event.is_action_pressed(&"build"):
 		_build()
 	elif event.is_action_pressed(&"build_next"):
@@ -54,18 +57,37 @@ func _unhandled_input(event: InputEvent) -> void:
 func _interact() -> void:
 	var cell := player.target_cell()
 	var target: Node2D = _occupied.get(cell)
-	if target == null:
+	if target is ResourceNode:
+		player.play_action()
+		(target as ResourceNode).hit(player.harvest_power)
+	elif target is Workbench:
+		player.play_action()
+		_upgrade_tool(target as Workbench)
+
+
+func _upgrade_tool(workbench: Workbench) -> void:
+	if player.harvest_power >= workbench.max_tool_level:
+		hud.show_tool(player.harvest_power, "niveau maximum")
+		return
+	var cost := workbench.upgrade_cost(player.harvest_power)
+	if inventory.spend(cost):
+		player.harvest_power += 1
+		hud.show_tool(player.harvest_power, "amélioré")
+	else:
+		hud.show_tool(player.harvest_power, "il faut %s" % hud.format_items(cost))
+
+
+func _demolish() -> void:
+	var cell := player.target_cell()
+	var building := _occupied.get(cell) as Building
+	if building == null:
 		return
 	player.play_action()
-	if target is ResourceNode:
-		(target as ResourceNode).hit()
-	elif target is Building:
-		# Démolir rembourse le coût complet.
-		var cost := (target as Building).cost
-		for id: StringName in cost:
-			inventory.add(id, cost[id])
-		_occupied.erase(cell)
-		target.queue_free()
+	# Démolir rembourse le coût complet.
+	for id: StringName in building.cost:
+		inventory.add(id, building.cost[id])
+	_occupied.erase(cell)
+	building.queue_free()
 
 
 func _build() -> void:

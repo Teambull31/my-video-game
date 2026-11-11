@@ -16,7 +16,8 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   obtenir des matériaux. Les ressources repoussent.
 - **Construction** : poser des bâtiments sur la grille isométrique contre des
   matériaux. Démolir rembourse.
-- **Craft** : l'atelier transforme les matériaux en outils et pièces.
+- **Craft** : l'atelier améliore l'outil du joueur (plus de coups par
+  frappe, 4 niveaux). Recettes d'objets à venir.
 - **Invocations** : créatures invoquées, chacune avec un métier (récolte,
   transport, craft, combat). Elles gagnent des niveaux.
 - **Automatisation** : assigner une invocation à une tâche ou un bâtiment ;
@@ -32,7 +33,8 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | Action | Clavier | Manette |
 |---|---|---|
 | Se déplacer | ZQSD / flèches | Stick gauche / croix |
-| Récolter / démolir | E | A |
+| Récolter / utiliser l'atelier | E | A |
+| Démolir | X | B |
 | Construire | Espace | X |
 | Bâtiment suivant | R | RB |
 

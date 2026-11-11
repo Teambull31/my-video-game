@@ -3,17 +3,22 @@ extends CanvasLayer
 
 @export var inventory_label: Label
 @export var build_label: Label
+@export var tool_label: Label
 
 
 func show_inventory(items: Dictionary[StringName, int]) -> void:
-	inventory_label.text = "Inventaire : " + _format(items)
+	inventory_label.text = "Inventaire : " + format_items(items)
 
 
 func show_build(display_name: String, cost: Dictionary[StringName, int]) -> void:
-	build_label.text = "Construction : %s (%s)" % [display_name, _format(cost)]
+	build_label.text = "Construction : %s (%s)" % [display_name, format_items(cost)]
 
 
-func _format(items: Dictionary[StringName, int]) -> String:
+func show_tool(level: int, detail: String) -> void:
+	tool_label.text = "Outil : niveau %d (%s)" % [level, detail]
+
+
+func format_items(items: Dictionary[StringName, int]) -> String:
 	var parts: PackedStringArray = []
 	for id: StringName in items:
 		parts.append("%d %s" % [items[id], id])

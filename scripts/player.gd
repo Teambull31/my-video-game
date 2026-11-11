@@ -5,6 +5,8 @@ extends CharacterBody2D
 ## Portée en cases. Doit dépasser 1 + le dégagement du joueur (main.gd) :
 ## la case visée ne chevauche alors jamais le joueur.
 @export var reach: float = 1.3
+## Niveau de l'outil : nombre de coups portés par frappe.
+@export var harvest_power: int = 1
 @export var sprite: AnimatedSprite2D
 
 var facing: Vector2i = Iso.GRID_DIRS[2]

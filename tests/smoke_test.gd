@@ -22,7 +22,28 @@ func _initialize() -> void:
 	main._build()
 	_check(inv.items[&"bois"] == 8, "pas de construction sur une case occupée")
 	main._interact()
+	_check(main._occupied.has(cell), "E ne démolit pas")
+	main._demolish()
 	_check(not main._occupied.has(cell) and inv.items[&"bois"] == 10, "démolir rembourse")
+
+	# Craft : l'atelier améliore l'outil.
+	inv.add(&"pierre", 4)
+	main._build_index = 1
+	main._build()
+	main._interact()
+	_check(main.player.harvest_power == 1, "pas d'amélioration sans matériaux")
+	inv.add(&"bois", 4)
+	inv.add(&"pierre", 2)
+	main._interact()
+	_check(main.player.harvest_power == 2 and inv.items[&"bois"] == 4 and inv.items[&"pierre"] == 0, "l'atelier améliore l'outil")
+	main._demolish()
+	var strong: ResourceNode = (load("res://scenes/stone_ruin.tscn") as PackedScene).instantiate()
+	main._place(strong, cell)
+	main._interact()
+	_check(strong._hits == 2, "l'outil amélioré frappe plus fort")
+	main._occupied.erase(cell)
+	strong.free()
+	inv.items.clear()
 
 	while main._resource_count == 0:
 		main._spawn_resource()
@@ -42,13 +63,13 @@ func _initialize() -> void:
 	var summon: Summon = main._occupied[cell].summon
 	while main._resource_count == 0:
 		main._spawn_resource()
-	var total_before: int = inv.items[&"bois"] + inv.items[&"pierre"]
+	var total_before: int = inv.items.get(&"bois", 0) + inv.items.get(&"pierre", 0)
 	for i in 2000:
 		summon._process(0.1)
-	_check(inv.items[&"bois"] + inv.items[&"pierre"] > total_before, "l'invocation récolte seule")
+	_check(inv.items.get(&"bois", 0) + inv.items.get(&"pierre", 0) > total_before, "l'invocation récolte seule")
 	_check(main._resource_count == 0, "l'invocation libère la case récoltée")
 
-	main._interact()
+	main._demolish()
 	await process_frame
 	_check(not is_instance_valid(summon), "démolir l'autel retire l'invocation")
 	_check(Iso.world_to_grid(Iso.cell_center(Vector2i(3, 7))).is_equal_approx(Vector2(3.5, 7.5)), "conversion grille-monde")

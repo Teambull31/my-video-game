@@ -17,12 +17,12 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
-func hit() -> void:
+func hit(power: int = 1) -> void:
 	# Plusieurs récolteurs peuvent frapper dans la même frame : un seul butin.
 	if _hits >= hits_required:
 		return
-	_hits += 1
-	modulate = Color.WHITE.darkened(0.5 * _hits / hits_required)
+	_hits += power
+	modulate = Color.WHITE.darkened(minf(0.5 * _hits / hits_required, 0.5))
 	if _hits >= hits_required:
 		harvested.emit(resource_id, yield_amount)
 		queue_free()
