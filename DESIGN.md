@@ -46,6 +46,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   amélioration d'outil et victoire ; +1 dégât et +5 PV par niveau.
   Invocation récolteuse (max 10) : XP par matériau livré ; plus rapide et
   porte plus. Gardien (max 10) : XP par victoire. 
+- **Sac** : fenêtre de 20 cases (I), une case par sorte d'objet, fiche au
+  survol. Catalogue dans `scripts/items.gd`. Icônes provisoires : carrés de
+  couleur.
 - **Tutoriel** : 8 objectifs guidés (récolter, construire, améliorer l'outil,
   invoquer, livrer, produire, s'abriter, combattre), affichés dans le panneau
   d'état, chacun avec une récompense en matériaux.

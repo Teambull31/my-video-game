@@ -16,6 +16,11 @@ extends CanvasLayer
 @export var toast_label: Label
 @export var achievements_panel: Control
 @export var achievements_label: Label
+@export var inventory_panel: Control
+@export var inventory_grid: GridContainer
+@export var item_slot_scene: PackedScene
+## Nombre de cases du sac affichées.
+@export var inventory_slots: int = 20
 @export var toast_duration: float = 4.0
 @export var selected_color: Color = Color(1.0, 0.85, 0.3)
 @export var unaffordable_color: Color = Color(1.0, 0.45, 0.4, 0.75)
@@ -29,6 +34,8 @@ var _items: Dictionary[StringName, int] = {}
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"achievements"):
 		achievements_panel.visible = not achievements_panel.visible
+	elif event.is_action_pressed(&"inventory"):
+		inventory_panel.visible = not inventory_panel.visible
 	elif event.is_action_pressed(&"help"):
 		help_panel.visible = not help_panel.visible
 
@@ -50,6 +57,16 @@ func show_toast(text: String) -> void:
 func show_inventory(items: Dictionary[StringName, int]) -> void:
 	_items = items
 	inventory_label.text = "Sac : " + format_items(items)
+	# shortcut: les objets au-delà de inventory_slots sortes ne sont pas affichés, à paginer si le catalogue dépasse 20.
+	while inventory_grid.get_child_count() < inventory_slots:
+		inventory_grid.add_child(item_slot_scene.instantiate())
+	var ids := items.keys().filter(func(id: StringName) -> bool: return items[id] > 0)
+	for index: int in inventory_slots:
+		var slot := inventory_grid.get_child(index) as ItemSlot
+		if index < ids.size():
+			slot.show_item(ids[index], items[ids[index]])
+		else:
+			slot.show_item(&"", 0)
 	_refresh_build_bar()
 
 

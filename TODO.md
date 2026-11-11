@@ -52,7 +52,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 
 - [x] E. Tutoriel : suite d'objectifs guidés pour les nouveaux joueurs
       (récolter, construire, invoquer, se défendre), avec récompenses.
-- [ ] F. Fenêtre d'inventaire à cases (touche I), objets avec icône et
+- [x] F. Fenêtre d'inventaire à cases (touche I), objets avec icône et
       description.
 - [ ] G. Terrains : herbe, terre, eau, zones avec ressources propres (3b).
 - [ ] H. Rues : chemins constructibles qui accélèrent la marche.

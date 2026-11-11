@@ -344,6 +344,17 @@ func _initialize() -> void:
 	achievements.add(&"harvests", 5)
 	_check(toasts == ["Succès : Récolteur acharné"], "un succès se débloque une seule fois")
 
+	# Fenêtre d'inventaire : une case par sorte d'objet, les autres vides.
+	var hud: Hud = main.hud
+	inv.items.clear()
+	inv.add(&"bois", 7)
+	inv.add(&"maïs", 2)
+	var slots := hud.inventory_grid.get_children()
+	_check(slots.size() == hud.inventory_slots and (slots[0] as ItemSlot).item_id == &"bois" and (slots[0] as ItemSlot).count_label.text == "7", "le sac montre les objets dans ses cases")
+	_check((slots[1] as ItemSlot).tooltip_text.begins_with("Maïs") and (slots[2] as ItemSlot).item_id == &"", "fiche au survol et cases vides")
+	inv.spend({&"bois": 7} as Dictionary[StringName, int])
+	_check((slots[0] as ItemSlot).item_id == &"maïs", "un objet épuisé libère sa case")
+
 	# Tutoriel : objectif courant, récompense unique.
 	var saved_stats: Dictionary[StringName, int] = achievements.stats.duplicate()
 	achievements.stats.clear()
