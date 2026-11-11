@@ -9,6 +9,7 @@ points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
 [node name="Workbench" type="StaticBody2D"]
 script = ExtResource("1")
 display_name = "Atelier"
+comfort = 1
 cost = Dictionary[StringName, int]({
 &"bois": 6,
 &"pierre": 4

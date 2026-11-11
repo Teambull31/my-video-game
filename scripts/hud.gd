@@ -7,6 +7,7 @@ extends CanvasLayer
 @export var health_label: Label
 @export var combat_label: Label
 @export var progress_label: Label
+@export var shelter_label: Label
 
 
 func show_inventory(items: Dictionary[StringName, int]) -> void:
@@ -23,6 +24,10 @@ func show_health(hp: int, max_hp: int) -> void:
 
 func show_progress(level: int, xp: int, xp_needed: int) -> void:
 	progress_label.text = "Niveau %d   XP : %d / %d" % [level, xp, xp_needed]
+
+
+func show_shelter(text: String) -> void:
+	shelter_label.text = text
 
 
 func show_combat(text: String) -> void:

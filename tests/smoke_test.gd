@@ -215,6 +215,36 @@ func _initialize() -> void:
 	_check(summon.progression.level == summon.progression.max_level and summon.hit_interval < slow and summon.carry_capacity > 4, "l'invocation progresse en livrant")
 	summon.free()
 
+	# Habitat : pièce fermée, porte, lit, confort.
+	var shelter: Shelter = main.get_node("Shelter")
+	var scenes: Array[PackedScene] = main.buildable_scenes
+	var room := Rect2i(5, 5, 4, 3)
+	for x in range(room.position.x, room.end.x):
+		for y in range(room.position.y, room.end.y):
+			var inside: bool = room.grow(-1).has_point(Vector2i(x, y))
+			if not inside:
+				main._add_building(scenes[5 if Vector2i(x, y) == Vector2i(5, 6) else 0].instantiate(), Vector2i(x, y))
+	_check(shelter.room_comfort(Vector2i(6, 6)) == shelter.base_comfort, "une pièce fermée par murs et porte abrite")
+	_check(shelter.room_comfort(Vector2i(5, 6)) == -1 and shelter.room_comfort(Vector2i(12, 12)) == -1, "la porte et l'extérieur n'abritent pas")
+	_check(main.is_walkable(Vector2i(5, 6)) and not main.is_walkable(Vector2i(5, 5)), "la porte laisse passer, le mur non")
+	main._add_building(scenes[6].instantiate(), Vector2i(7, 6))
+	_check(shelter.room_comfort(Vector2i(6, 6)) == shelter.base_comfort + 3, "le lit ajoute du confort")
+	_check(combat.home == Iso.cell_center(Vector2i(7, 6)), "le lit devient le point de retour")
+	hero.position = Iso.cell_center(Vector2i(6, 6))
+	var outdoor_regen: float = hero.health.regen_per_second
+	shelter.update()
+	_check(hero.health.regen_per_second == outdoor_regen + 4 * shelter.regen_per_comfort, "le confort accélère la régénération")
+	main._occupied[Vector2i(6, 5)].free()
+	main._occupied.erase(Vector2i(6, 5))
+	_check(shelter.room_comfort(Vector2i(6, 6)) == -1, "un mur en moins ouvre la pièce")
+	for wall_cell: Vector2i in main._occupied.keys():
+		main._occupied[wall_cell].free()
+	main._occupied.clear()
+	shelter.update()
+	hero.face(2)
+	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
+	inv.items.clear()
+
 	# Sauvegarde : inventaire, outil, position et bâtiments reviennent au chargement.
 	inv.items.clear()
 	inv.add(&"bois", 30)

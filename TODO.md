@@ -23,6 +23,8 @@ Chaque étape est jouable seule.
       des adversaires). T bascule entre temps réel et tour par tour.
 - [x] 9. XP et niveaux : joueur (max 20), invocations et gardiens (max 10),
       sauvegardés.
-- [ ] 10. Habitat : pièces fermées, bonus de confort.
+- [x] 10. Habitat : murs et porte ferment une pièce ; lit, atelier et coffre
+      donnent du confort, qui accélère la régénération. Le lit fixe le
+      point de retour.
 - [ ] 11. Succès.
 - [ ] 12. Automatisation avancée : chaînes récolte → stockage → craft.

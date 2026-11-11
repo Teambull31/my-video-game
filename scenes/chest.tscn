@@ -10,6 +10,7 @@ points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
 script = ExtResource("1")
 display_name = "Coffre"
 is_storage = true
+comfort = 1
 cost = Dictionary[StringName, int]({
 &"bois": 4
 })

@@ -2,6 +2,9 @@ class_name World
 extends Node2D
 ## Monde : grille isométrique, récolte et construction.
 
+## Un lit devient le point de retour du joueur.
+signal home_set(spot: Vector2)
+
 @export var grid_size: Vector2i = Vector2i(30, 30)
 @export var initial_resources: int = 80
 @export var max_resources: int = 120
@@ -114,7 +117,7 @@ func _load_building(entry: Variant) -> void:
 	if not (entry is Dictionary and entry.get("x") is float and entry.get("y") is float):
 		return
 	var cell := Vector2i(int(entry["x"]), int(entry["y"]))
-	if not Rect2i(Vector2i.ZERO, grid_size).has_point(cell) or _occupied.has(cell):
+	if not is_in_grid(cell) or _occupied.has(cell):
 		return
 	for scene: PackedScene in buildable_scenes:
 		if scene.resource_path == entry.get("scene"):
@@ -138,6 +141,8 @@ func _interact() -> void:
 	elif target is Workbench:
 		player.play_action()
 		_upgrade_tool(target as Workbench)
+	elif target is Building and (target as Building).is_bed:
+		home_set.emit(target.position)
 
 
 func _upgrade_tool(workbench: Workbench) -> void:
@@ -181,6 +186,8 @@ func _add_building(building: Building, cell: Vector2i) -> void:
 	if building is Altar:
 		(building as Altar).delivered.connect(inventory.add)
 	_place(building, cell)
+	if building.is_bed:
+		home_set.emit(building.position)
 
 
 func _spawn_resource() -> void:
@@ -212,10 +219,20 @@ func _place(node: Node2D, cell: Vector2i) -> void:
 	_occupied[cell] = node
 
 
+func is_in_grid(cell: Vector2i) -> bool:
+	return Rect2i(Vector2i.ZERO, grid_size).has_point(cell)
+
+
+func building_at(cell: Vector2i) -> Building:
+	return _occupied.get(cell) as Building
+
+
+## Case où un combattant peut se tenir : libre, ou occupée par une porte.
 func is_walkable(cell: Vector2i) -> bool:
-	return Rect2i(Vector2i.ZERO, grid_size).has_point(cell) and not _occupied.has(cell)
+	var building := building_at(cell)
+	return is_in_grid(cell) and (not _occupied.has(cell) or (building != null and building.walkable))
 
 
 func _is_free(cell: Vector2i) -> bool:
 	var footprint := Rect2(Vector2(cell), Vector2.ONE).grow(player_clearance)
-	return is_walkable(cell) and not footprint.has_point(Iso.world_to_grid(player.position))
+	return is_in_grid(cell) and not _occupied.has(cell) and not footprint.has_point(Iso.world_to_grid(player.position))

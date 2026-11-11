@@ -16,6 +16,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   obtenir des matériaux. Les ressources repoussent.
 - **Construction** : poser des bâtiments sur la grille isométrique contre des
   matériaux. Démolir rembourse.
+- **Habitat** : des murs et une porte ferment une pièce (80 cases max). À
+  l'intérieur, le confort (1 + lit 3 + atelier 1 + coffre 1) accélère la
+  régénération des PV. La porte laisse passer le joueur et ses alliés, pas
+  les ennemis. Le lit fixe le point de retour.
 - **Craft** : l'atelier améliore l'outil du joueur (plus de coups par
   frappe, 4 niveaux). Recettes d'objets à venir.
 - **Invocations** : créatures invoquées, chacune avec un métier (récolte,
@@ -61,7 +65,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | `scenes/main.tscn` | Monde : grille, apparition des ressources, construction |
 | `scenes/player.tscn` | Joueur |
 | `scenes/wood_pile.tscn`, `scenes/stone_ruin.tscn` | Ressources récoltables |
-| `scenes/wall.tscn`, `scenes/workbench.tscn` | Bâtiments |
+| `scenes/wall.tscn`, `scenes/door.tscn`, `scenes/bed.tscn`, `scenes/workbench.tscn` | Bâtiments |
 | `scenes/altar.tscn` | Autel d'invocation : crée une invocation, sert de dépôt |
 | `scenes/chest.tscn` | Coffre : dépôt pour les invocations |
 | `scenes/summon.tscn` | Invocation récolteuse |

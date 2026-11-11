@@ -9,6 +9,14 @@ const STORAGE_GROUP := &"storage"
 @export var cost: Dictionary[StringName, int] = {}
 ## Les invocations peuvent y déposer leur chargement.
 @export var is_storage: bool = false
+## Mur ou porte : ferme une pièce.
+@export var is_room_boundary: bool = false
+## Laisse passer le joueur et ses alliés (porte).
+@export var walkable: bool = false
+## Confort apporté à la pièce qui le contient.
+@export var comfort: int = 0
+## Point de retour du joueur quand il est vaincu.
+@export var is_bed: bool = false
 
 
 func _ready() -> void:

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("inventory_label", "build_label", "tool_label", "health_label", "combat_label", "progress_label")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("inventory_label", "build_label", "tool_label", "health_label", "combat_label", "progress_label", "shelter_label")]
 script = ExtResource("1")
 inventory_label = NodePath("Box/InventoryLabel")
 build_label = NodePath("Box/BuildLabel")
@@ -10,6 +10,7 @@ tool_label = NodePath("Box/ToolLabel")
 health_label = NodePath("Box/HealthLabel")
 combat_label = NodePath("Box/CombatLabel")
 progress_label = NodePath("Box/ProgressLabel")
+shelter_label = NodePath("Box/ShelterLabel")
 
 [node name="Box" type="VBoxContainer" parent="."]
 offset_left = 8.0
@@ -19,6 +20,8 @@ mouse_filter = 2
 [node name="HealthLabel" type="Label" parent="Box"]
 
 [node name="ProgressLabel" type="Label" parent="Box"]
+
+[node name="ShelterLabel" type="Label" parent="Box"]
 
 [node name="CombatLabel" type="Label" parent="Box"]
 

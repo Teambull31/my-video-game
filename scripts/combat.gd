@@ -24,6 +24,7 @@ var home: Vector2
 func _ready() -> void:
 	home = player.position
 	spawn_timer.timeout.connect(spawn_enemy)
+	world.home_set.connect(func(spot: Vector2) -> void: home = spot)
 	player.health.died.connect(_on_player_died)
 	turn_battle.state_changed.connect(_show_state)
 	_show_state("")

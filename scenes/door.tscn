@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/building.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/kenney/props/woodWallDoorway_E.png" id="tE"]
+[ext_resource type="Texture2D" path="res://assets/kenney/props/woodWallDoorway_S.png" id="tS"]
+[ext_resource type="Texture2D" path="res://assets/kenney/props/woodWallDoorway_N.png" id="tN"]
+[ext_resource type="Texture2D" path="res://assets/kenney/props/woodWallDoorway_W.png" id="tW"]
+
+[sub_resource type="ConvexPolygonShape2D" id="shape"]
+points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
+
+[node name="Door" type="StaticBody2D"]
+collision_layer = 4
+script = ExtResource("1")
+display_name = "Porte"
+cost = Dictionary[StringName, int]({
+&"bois": 3
+})
+is_room_boundary = true
+walkable = true
+
+[node name="SpriteE" type="Sprite2D" parent="."]
+texture = ExtResource("tE")
+offset = Vector2(0, -181)
+
+[node name="SpriteS" type="Sprite2D" parent="."]
+texture = ExtResource("tS")
+offset = Vector2(0, -181)
+
+[node name="SpriteN" type="Sprite2D" parent="."]
+texture = ExtResource("tN")
+offset = Vector2(0, -181)
+
+[node name="SpriteW" type="Sprite2D" parent="."]
+texture = ExtResource("tW")
+offset = Vector2(0, -181)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
