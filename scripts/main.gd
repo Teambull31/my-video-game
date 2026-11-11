@@ -28,6 +28,8 @@ func _ready() -> void:
 	respawn_timer.timeout.connect(_spawn_resource)
 	autosave_timer.timeout.connect(save_state)
 	_load_state()
+	player.health.changed.connect(hud.show_health)
+	hud.show_health(player.health.hp, player.health.max_hp)
 	hud.show_inventory(inventory.items)
 	_show_build()
 	hud.show_tool(player.harvest_power, "E sur un atelier pour améliorer")
@@ -201,8 +203,10 @@ func _place(node: Node2D, cell: Vector2i) -> void:
 	_occupied[cell] = node
 
 
+func is_walkable(cell: Vector2i) -> bool:
+	return Rect2i(Vector2i.ZERO, grid_size).has_point(cell) and not _occupied.has(cell)
+
+
 func _is_free(cell: Vector2i) -> bool:
 	var footprint := Rect2(Vector2(cell), Vector2.ONE).grow(player_clearance)
-	return Rect2i(Vector2i.ZERO, grid_size).has_point(cell) \
-		and not _occupied.has(cell) \
-		and not footprint.has_point(Iso.world_to_grid(player.position))
+	return is_walkable(cell) and not footprint.has_point(Iso.world_to_grid(player.position))

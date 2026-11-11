@@ -1,23 +1,38 @@
 class_name Altar
 extends Building
-## Autel d'invocation : fait apparaître une invocation, la retire à la démolition.
+## Autel d'invocation : fait apparaître une invocation, la fait revenir si elle
+## est vaincue, la retire à la démolition.
 
 signal delivered(resource_id: StringName, amount: int)
 
 @export var summon_scene: PackedScene
+@export var respawn_delay: float = 10.0
 
-var summon: Summon
+var summon: Node2D
 
 
 func _ready() -> void:
 	super()
-	summon = summon_scene.instantiate() as Summon
-	summon.delivered.connect(delivered.emit)
-	summon.position = position
-	# Frère de l'autel, pas enfant : il est trié en profondeur avec le reste du monde.
-	get_parent().add_child.call_deferred(summon)
+	_spawn_summon()
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(summon):
 		summon.queue_free()
+
+
+func _spawn_summon() -> void:
+	summon = summon_scene.instantiate() as Node2D
+	summon.position = position
+	if summon is Summon:
+		(summon as Summon).delivered.connect(delivered.emit)
+	elif summon is AiFighter:
+		(summon as AiFighter).home = position
+	summon.tree_exited.connect(_on_summon_gone)
+	# Frère de l'autel, pas enfant : il est trié en profondeur avec le reste du monde.
+	get_parent().add_child.call_deferred(summon)
+
+
+func _on_summon_gone() -> void:
+	if is_inside_tree() and not is_queued_for_deletion():
+		get_tree().create_timer(respawn_delay).timeout.connect(_spawn_summon)

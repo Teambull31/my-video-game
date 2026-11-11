@@ -11,6 +11,9 @@
 [ext_resource type="PackedScene" path="res://scenes/altar.tscn" id="9"]
 [ext_resource type="Script" path="res://scripts/ground.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/chest.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/guard_altar.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="17"]
+[ext_resource type="Script" path="res://scripts/combat.gd" id="18"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_N.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_E.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_S.png" id="13"]
@@ -20,7 +23,7 @@
 y_sort_enabled = true
 script = ExtResource("1")
 resource_scenes = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
-buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15")])
+buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16")])
 player = NodePath("Player")
 inventory = NodePath("Inventory")
 hud = NodePath("Hud")
@@ -54,3 +57,14 @@ polygon = PackedVector2Array(-128, 0, 0, -64, 128, 0, 0, 64)
 position = Vector2(0, 1984)
 
 [node name="Hud" parent="." instance=ExtResource("8")]
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("world", "player", "spawn_timer")]
+script = ExtResource("18")
+world = NodePath("..")
+player = NodePath("../Player")
+enemy_scene = ExtResource("17")
+spawn_timer = NodePath("SpawnTimer")
+
+[node name="SpawnTimer" type="Timer" parent="Combat"]
+wait_time = 12.0
+autostart = true

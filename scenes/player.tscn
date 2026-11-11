@@ -2,12 +2,19 @@
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/male_frames.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/health.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 24.0
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite")]
+collision_layer = 2
 script = ExtResource("1")
+attack_damage = 5
+attack_range = 170.0
+attack_cooldown = 0.4
+health = NodePath("Health")
 sprite = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
@@ -17,6 +24,16 @@ offset = Vector2(0, -185)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3")
+max_hp = 30
+regen_per_second = 0.5
+
+[node name="HealthBar" type="Node2D" parent="." node_paths=PackedStringArray("health")]
+position = Vector2(0, -150)
+script = ExtResource("4")
+health = NodePath("../Health")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(0.5, 0.5)

@@ -99,6 +99,50 @@ func _initialize() -> void:
 	_check(not is_instance_valid(summon), "démolir l'autel retire l'invocation")
 	_check(Iso.world_to_grid(Iso.cell_center(Vector2i(3, 7))).is_equal_approx(Vector2(3.5, 7.5)), "conversion grille-monde")
 
+	# Combat en temps réel.
+	var combat: Combat = main.get_node("Combat")
+	var hero: Player = main.player
+	var enemy: AiFighter = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	enemy.position = hero.position + Vector2(600, 0)
+	main.add_child(enemy)
+	_check(combat.enemies() == [enemy], "l'ennemi est compté")
+	var start_x: float = enemy.position.x
+	enemy._physics_process(0.1)
+	_check(hero.health.hp == hero.health.max_hp, "pas de coup hors de portée")
+	enemy.position = hero.position + Vector2(100, 0)
+	enemy._physics_process(0.1)
+	_check(hero.health.hp == hero.health.max_hp - enemy.attack_damage, "l'ennemi frappe à portée")
+	enemy._physics_process(0.1)
+	_check(hero.health.hp == hero.health.max_hp - enemy.attack_damage, "le délai entre deux coups est respecté")
+	hero.strike(enemy)
+	_check(enemy.health.hp == enemy.health.max_hp - hero.attack_damage, "le joueur blesse l'ennemi")
+	enemy.health.damage(999)
+	await process_frame
+	_check(not is_instance_valid(enemy) and combat.enemies().is_empty(), "l'ennemi vaincu disparaît")
+	hero.position += Vector2(500, 0)
+	hero.health.damage(999)
+	_check(hero.position == combat.home and hero.health.hp == hero.health.max_hp, "vaincu, le joueur revient à la maison")
+	# Gardien : l'autel du gardien invoque un combattant allié.
+	inv.add(&"bois", 10)
+	inv.add(&"pierre", 10)
+	hero.position = Iso.cell_center(Vector2i(20, 20))
+	main._build_index = 4
+	main._build()
+	await process_frame
+	var guardian: AiFighter = main._occupied[hero.target_cell()].summon
+	enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	enemy.position = guardian.position + Vector2(100, 0)
+	main.add_child(enemy)
+	hero.position = Iso.cell_center(Vector2i(2, 2))
+	guardian._physics_process(0.1)
+	_check(enemy.health.hp == enemy.health.max_hp - guardian.attack_damage, "le gardien attaque seul")
+	enemy.free()
+	hero.position = Iso.cell_center(Vector2i(20, 20))
+	main._demolish()
+	hero.face(2)
+	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
+	inv.items.clear()
+
 	# Sauvegarde : inventaire, outil, position et bâtiments reviennent au chargement.
 	inv.items.clear()
 	inv.add(&"bois", 30)

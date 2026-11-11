@@ -41,6 +41,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | Se déplacer | ZQSD / flèches | Stick gauche / croix |
 | Récolter / utiliser l'atelier | E | A |
 | Démolir | X | B |
+| Attaquer | F | Y |
 | Construire | Espace | X |
 | Bâtiment suivant | R | RB |
 | Nouvelle partie (efface la sauvegarde) | F9 | — |
@@ -56,9 +57,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | `scenes/altar.tscn` | Autel d'invocation : crée une invocation, sert de dépôt |
 | `scenes/chest.tscn` | Coffre : dépôt pour les invocations |
 | `scenes/summon.tscn` | Invocation récolteuse |
+| `scenes/guard_altar.tscn` | Autel du gardien : crée une invocation combattante |
+| `scenes/guardian.tscn`, `scenes/enemy.tscn` | Combattants autonomes |
 | `ui/hud.tscn` | Inventaire et bâtiment sélectionné |
 
-À venir : ennemi, arène de combat au tour par tour, coffre.
+À venir : arène de combat au tour par tour, coffre.
 
 ## Graphismes
 
@@ -74,6 +77,7 @@ Visuels provisoires, à remplacer :
 - Tas de bois et colonne de pierre à la place d'arbres et de rochers
   (absents de ces packs).
 - Mur rond teinté en violet pour l'autel d'invocation.
-- Mannequin teinté pour l'invocation.
+- Mannequin teinté pour l'invocation (cyan), le gardien (doré) et les
+  ennemis (rouge). Pas d'animation d'attaque : geste de ramassage.
 - Sol uniforme en terre.
 - HUD en texte brut.

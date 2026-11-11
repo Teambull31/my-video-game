@@ -1,0 +1,48 @@
+class_name Combat
+extends Node
+## Rencontres : apparition des ennemis et retour du joueur à la maison.
+
+@export var world: World
+@export var player: Player
+@export var enemy_scene: PackedScene
+@export var max_enemies: int = 5
+## Aucun ennemi n'apparaît plus près du joueur que cette distance.
+@export var safe_distance: float = 1200.0
+@export var spawn_timer: Timer
+
+## Point de retour quand le joueur est vaincu.
+var home: Vector2
+
+
+func _ready() -> void:
+	home = player.position
+	spawn_timer.timeout.connect(spawn_enemy)
+	player.health.died.connect(_on_player_died)
+
+
+func enemies() -> Array[Node]:
+	return get_tree().get_nodes_in_group(Fighter.GROUP).filter(
+		func(fighter: Fighter) -> bool: return fighter.team == Fighter.Team.ENEMY)
+
+
+## Fait apparaître un ennemi sur une case libre du bord de la carte.
+func spawn_enemy() -> void:
+	if enemies().size() >= max_enemies:
+		return
+	var size := world.grid_size
+	var cell := Vector2i(randi_range(0, size.x - 1), randi_range(0, size.y - 1))
+	if randi() % 2 == 0:
+		cell.x = [0, size.x - 1].pick_random()
+	else:
+		cell.y = [0, size.y - 1].pick_random()
+	var spot := Iso.cell_center(cell)
+	if not world.is_walkable(cell) or spot.distance_to(player.position) < safe_distance:
+		return
+	var enemy := enemy_scene.instantiate() as AiFighter
+	enemy.position = spot
+	world.add_child(enemy)
+
+
+func _on_player_died() -> void:
+	player.position = home
+	player.health.restore()

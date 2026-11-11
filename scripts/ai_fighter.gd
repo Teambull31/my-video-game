@@ -1,0 +1,34 @@
+class_name AiFighter
+extends Fighter
+## Combattant autonome : poursuit et frappe l'adversaire le plus proche.
+## Sert aux ennemis et aux invocations gardiennes.
+
+@export var speed: float = 200.0
+@export var aggro_range: float = 800.0
+
+## Point de garde où revenir sans adversaire. Infini = reste sur place.
+var home: Vector2 = Vector2.INF
+
+
+func _ready() -> void:
+	super()
+	health.died.connect(queue_free)
+
+
+func _physics_process(_delta: float) -> void:
+	var goal := Vector2.INF
+	var target := nearest_hostile(aggro_range)
+	if target != null:
+		if position.distance_to(target.position) > attack_range:
+			goal = target.position
+		elif can_strike():
+			strike(target)
+	elif home.is_finite() and position.distance_to(home) > attack_range:
+		goal = home
+	if goal.is_finite():
+		sector = Iso.sector((goal - position) * Vector2(1.0, 2.0))
+		sprite.play("run_%d" % sector)
+		velocity = position.direction_to(goal) * speed
+		move_and_slide()
+	elif not (sprite.is_playing() and sprite.animation.begins_with("pickup")):
+		sprite.play("idle_%d" % sector)

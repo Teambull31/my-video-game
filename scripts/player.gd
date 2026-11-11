@@ -1,5 +1,5 @@
 class_name Player
-extends CharacterBody2D
+extends Fighter
 
 @export var speed: float = 440.0
 ## Portée en cases. Doit dépasser 1 + le dégagement du joueur (main.gd) :
@@ -7,15 +7,14 @@ extends CharacterBody2D
 @export var reach: float = 1.3
 ## Niveau de l'outil : nombre de coups portés par frappe.
 @export var harvest_power: int = 1
-@export var sprite: AnimatedSprite2D
 
 var facing: Vector2i = Iso.GRID_DIRS[2]
 
-var _sector: int = 2
 var _acting: bool = false
 
 
 func _ready() -> void:
+	super()
 	sprite.animation_finished.connect(func() -> void: _acting = false)
 
 
@@ -23,19 +22,36 @@ func _physics_process(_delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var moving := input != Vector2.ZERO
 	if moving:
-		_sector = Iso.sector(input)
-		facing = Iso.GRID_DIRS[_sector]
+		face(Iso.sector(input))
 		_acting = false
 	# Vitesse verticale divisée par deux : les diagonales suivent les arêtes des cases.
 	velocity = input * Vector2(1.0, 0.5) * speed
 	move_and_slide()
 	if not _acting:
-		sprite.play("%s_%d" % ["run" if moving else "idle", _sector])
+		sprite.play("%s_%d" % ["run" if moving else "idle", sector])
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"attack") and can_strike():
+		var target := nearest_hostile(attack_range)
+		if target != null:
+			strike(target)
+
+
+func face(new_sector: int) -> void:
+	sector = new_sector
+	facing = Iso.GRID_DIRS[sector]
+
+
+func strike(target: Fighter) -> void:
+	super(target)
+	face(sector)
+	_acting = true
 
 
 func play_action() -> void:
 	_acting = true
-	sprite.play("pickup_%d" % _sector)
+	sprite.play("pickup_%d" % sector)
 
 
 func target_cell() -> Vector2i:

@@ -17,7 +17,8 @@ Chaque étape est jouable seule.
 - [ ] 5b. Coffres à contenu propre, invocations transporteuses dédiées.
 - [x] 6. Sauvegarde automatique (toutes les 20 s et à la fermeture) et
       chargement au lancement. F9 : nouvelle partie.
-- [ ] 7. Combat en temps réel : ennemis, PV, retour à la maison.
+- [x] 7. Combat en temps réel : PV, ennemis au bord de la carte, attaque,
+      autel du gardien, retour à la maison quand on est vaincu.
 - [ ] 8. Combat au tour par tour sur grille, et choix du mode à la rencontre.
 - [ ] 9. XP et niveaux (niveau max) pour le joueur et les invocations.
 - [ ] 10. Habitat : pièces fermées, bonus de confort.

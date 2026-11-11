@@ -4,6 +4,7 @@ extends CanvasLayer
 @export var inventory_label: Label
 @export var build_label: Label
 @export var tool_label: Label
+@export var health_label: Label
 
 
 func show_inventory(items: Dictionary[StringName, int]) -> void:
@@ -12,6 +13,10 @@ func show_inventory(items: Dictionary[StringName, int]) -> void:
 
 func show_build(display_name: String, cost: Dictionary[StringName, int]) -> void:
 	build_label.text = "Construction : %s (%s)" % [display_name, format_items(cost)]
+
+
+func show_health(hp: int, max_hp: int) -> void:
+	health_label.text = "PV : %d / %d" % [hp, max_hp]
 
 
 func show_tool(level: int, detail: String) -> void:
