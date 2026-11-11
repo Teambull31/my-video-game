@@ -7,6 +7,8 @@ extends Node2D
 @export var max_resources: int = 120
 ## Dégagement du joueur, en cases : rien n'apparaît sur une case qui le chevauche.
 @export var player_clearance: float = 0.25
+@export var xp_per_harvest: int = 2
+@export var xp_per_upgrade: int = 5
 @export var resource_scenes: Array[PackedScene] = []
 @export var buildable_scenes: Array[PackedScene] = []
 @export var player: Player
@@ -30,6 +32,8 @@ func _ready() -> void:
 	_load_state()
 	player.health.changed.connect(hud.show_health)
 	hud.show_health(player.health.hp, player.health.max_hp)
+	player.progression.changed.connect(hud.show_progress)
+	hud.show_progress(player.progression.level, player.progression.xp, player.progression.xp_needed())
 	hud.show_inventory(inventory.items)
 	_show_build()
 	hud.show_tool(player.harvest_power, "E sur un atelier pour améliorer")
@@ -77,6 +81,7 @@ func save_state() -> void:
 	SaveGame.write({
 		"items": inventory.items,
 		"tool": player.harvest_power,
+		"progress": player.progression.save_data(),
 		"player_x": player.position.x,
 		"player_y": player.position.y,
 		"buildings": buildings,
@@ -95,6 +100,8 @@ func _load_state() -> void:
 				inventory.items[StringName(str(id))] = int(items[id])
 	if data.get("tool") is float:
 		player.harvest_power = clampi(int(data["tool"]), 1, 99)
+	if data.get("progress") is Dictionary:
+		player.progression.load_data(data["progress"])
 	if data.get("player_x") is float and data.get("player_y") is float:
 		player.position = Vector2(data["player_x"], data["player_y"])
 	var buildings: Variant = data.get("buildings")
@@ -127,6 +134,7 @@ func _interact() -> void:
 		var gained := resource.hit(player.harvest_power)
 		if gained > 0:
 			inventory.add(resource.resource_id, gained)
+			player.progression.add_xp(xp_per_harvest)
 	elif target is Workbench:
 		player.play_action()
 		_upgrade_tool(target as Workbench)
@@ -139,6 +147,7 @@ func _upgrade_tool(workbench: Workbench) -> void:
 	var cost := workbench.upgrade_cost(player.harvest_power)
 	if inventory.spend(cost):
 		player.harvest_power += 1
+		player.progression.add_xp(xp_per_upgrade)
 		hud.show_tool(player.harvest_power, "amélioré")
 	else:
 		hud.show_tool(player.harvest_power, "il faut %s" % hud.format_items(cost))

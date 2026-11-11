@@ -11,12 +11,36 @@ signal delivered(resource_id: StringName, amount: int)
 ## Nombre de matériaux portés avant d'aller livrer.
 @export var carry_capacity: int = 4
 @export var sprite: AnimatedSprite2D
+@export var progression: Progression
+## Gain de vitesse (déplacement et récolte) par niveau, en proportion.
+@export var speed_per_level: float = 0.12
+## Un matériau porté en plus tous les N niveaux.
+@export var levels_per_carry: int = 2
 
 var _target: ResourceNode
 var _cooldown: float = 0.0
 var _sector: int = 2
 var _carried: Dictionary[StringName, int] = {}
 var _carried_count: int = 0
+var _base_speed: float
+var _base_interval: float
+var _base_capacity: int
+
+
+func _ready() -> void:
+	_base_speed = speed
+	_base_interval = hit_interval
+	_base_capacity = carry_capacity
+	progression.changed.connect(_apply_level)
+	_apply_level(progression.level, 0, 0)
+
+
+func _apply_level(level: int, _xp: int, _xp_needed: int) -> void:
+	var factor := 1.0 + speed_per_level * (level - 1)
+	speed = _base_speed * factor
+	hit_interval = _base_interval / factor
+	@warning_ignore("integer_division")
+	carry_capacity = _base_capacity + (level - 1) / levels_per_carry
 
 
 func _process(delta: float) -> void:
@@ -50,6 +74,7 @@ func _deliver(delta: float) -> void:
 		return
 	for id: StringName in _carried:
 		delivered.emit(id, _carried[id])
+	progression.add_xp(_carried_count)
 	_carried.clear()
 	_carried_count = 0
 

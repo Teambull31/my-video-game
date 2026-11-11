@@ -34,7 +34,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 - **Sauvegarde** : automatique, dans `user://save.json`. Inventaire, outil,
   position et bâtiments. Les ressources sont retirées au hasard à chaque
   lancement.
-- **Progression** : XP, niveaux jusqu'à un maximum, succès.
+- **Progression** : XP et niveaux. Joueur (max 20) : XP par récolte,
+  amélioration d'outil et victoire ; +1 dégât et +5 PV par niveau.
+  Invocation récolteuse (max 10) : XP par matériau livré ; plus rapide et
+  porte plus. Gardien (max 10) : XP par victoire. Succès à venir.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles

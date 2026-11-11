@@ -5,15 +5,18 @@
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
 
+[ext_resource type="Script" path="res://scripts/progression.gd" id="9"]
+
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 24.0
 
-[node name="Guardian" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite")]
+[node name="Guardian" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite", "progression")]
 collision_layer = 2
 script = ExtResource("1")
 team = 0
 health = NodePath("Health")
 sprite = NodePath("Sprite")
+progression = NodePath("Progression")
 attack_damage = 4
 attack_cooldown = 0.8
 speed = 260.0
@@ -39,3 +42,15 @@ position = Vector2(0, -150)
 script = ExtResource("4")
 health = NodePath("../Health")
 
+[node name="LevelLabel" type="Label" parent="."]
+offset_left = -60.0
+offset_top = -215.0
+offset_right = 60.0
+offset_bottom = -175.0
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="Progression" type="Node" parent="." node_paths=PackedStringArray("label")]
+script = ExtResource("9")
+max_level = 10
+label = NodePath("../LevelLabel")

@@ -12,6 +12,7 @@ radius = 24.0
 collision_layer = 2
 script = ExtResource("1")
 team = 1
+xp_reward = 6
 health = NodePath("Health")
 sprite = NodePath("Sprite")
 attack_damage = 3

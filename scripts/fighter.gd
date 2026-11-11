@@ -11,15 +11,35 @@ const GROUP := &"fighters"
 @export var attack_range: float = 150.0
 @export var attack_cooldown: float = 0.6
 @export var health: Health
+## XP donnée à celui qui porte le coup fatal.
+@export var xp_reward: int = 0
+## Facultatif : sans progression, les statistiques restent fixes.
+@export var progression: Progression
+@export var damage_per_level: int = 1
+@export var hp_per_level: int = 5
 @export var sprite: AnimatedSprite2D
 
 var sector: int = 2
 
 var _ready_at_msec: int = 0
+var _base_damage: int
+var _base_hp: int
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	_base_damage = attack_damage
+	_base_hp = health.max_hp
+	if progression != null:
+		progression.changed.connect(_apply_level)
+		_apply_level(progression.level, 0, 0)
+
+
+func _apply_level(level: int, _xp: int, _xp_needed: int) -> void:
+	attack_damage = _base_damage + damage_per_level * (level - 1)
+	var gained := _base_hp + hp_per_level * (level - 1) - health.max_hp
+	health.max_hp += gained
+	health.heal(gained)
 
 
 func can_strike() -> bool:
@@ -32,6 +52,8 @@ func strike(target: Fighter) -> void:
 	# Le pack n'a pas d'animation d'attaque : le geste de ramassage en tient lieu.
 	sprite.play("pickup_%d" % sector)
 	target.health.damage(attack_damage)
+	if target.health.hp <= 0 and progression != null:
+		progression.add_xp(target.xp_reward)
 
 
 ## Combattant adverse vivant le plus proche, ou null au-delà de max_distance.

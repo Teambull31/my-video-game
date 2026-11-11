@@ -6,6 +6,10 @@ var _failed: bool = false
 
 
 func _initialize() -> void:
+	# Une erreur de script interrompt ce test sans quitter : ce délai évite le blocage.
+	create_timer(60.0).timeout.connect(func() -> void:
+		printerr("ÉCHEC : délai dépassé")
+		quit(1))
 	SaveGame.path = "user://test_save.json"
 	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -181,6 +185,36 @@ func _initialize() -> void:
 	hero.face(2)
 	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 
+	# Progression : XP, niveaux, niveau maximum.
+	var progress: Progression = hero.progression
+	progress.level = 1
+	progress.xp = 0
+	progress.add_xp(0)
+	var base_damage: int = hero.attack_damage
+	var base_hp: int = hero.health.max_hp
+	progress.add_xp(progress.xp_base + 3)
+	_check(progress.level == 2 and progress.xp == 3, "l'XP fait monter de niveau")
+	_check(hero.attack_damage == base_damage + hero.damage_per_level and hero.health.max_hp == base_hp + hero.hp_per_level, "le niveau augmente dégâts et PV")
+	progress.add_xp(1000000)
+	_check(progress.level == progress.max_level and progress.xp == 0, "le niveau est plafonné")
+	progress.level = 4
+	progress.xp = 7
+	progress.add_xp(0)
+	enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	main.add_child(enemy)
+	enemy.health.damage(enemy.health.max_hp - 1)
+	hero.strike(enemy)
+	_check(progress.xp == 7 + enemy.xp_reward, "vaincre un ennemi donne de l'XP")
+	await process_frame
+	hero.face(2)
+	progress.xp = 7
+	summon = (load("res://scenes/summon.tscn") as PackedScene).instantiate()
+	main.add_child(summon)
+	var slow: float = summon.hit_interval
+	summon.progression.add_xp(1000)
+	_check(summon.progression.level == summon.progression.max_level and summon.hit_interval < slow and summon.carry_capacity > 4, "l'invocation progresse en livrant")
+	summon.free()
+
 	# Sauvegarde : inventaire, outil, position et bâtiments reviennent au chargement.
 	inv.items.clear()
 	inv.add(&"bois", 30)
@@ -188,6 +222,7 @@ func _initialize() -> void:
 	main._build_index = 2
 	main._build()
 	main.player.harvest_power = 3
+	main._occupied[cell].summon.progression.add_xp(25)
 	var saved_position: Vector2 = main.player.position
 	main.save_state()
 	main.free()
@@ -197,6 +232,8 @@ func _initialize() -> void:
 	await process_frame
 	_check(main._occupied.get(cell) is Altar, "les bâtiments sont rechargés")
 	_check(main.inventory.items.get(&"bois") == 22 and main.inventory.items.get(&"pierre") == 14, "l'inventaire est rechargé")
+	_check(main.player.progression.level == 4 and main.player.progression.xp == 7, "le niveau du joueur est rechargé")
+	_check(main._occupied[cell].summon.progression.level == 2 and main._occupied[cell].summon.progression.xp == 15, "le niveau de l'invocation est rechargé")
 	_check(main.player.harvest_power == 3 and main.player.position.is_equal_approx(saved_position), "outil et position rechargés")
 	FileAccess.open(SaveGame.path, FileAccess.WRITE).store_string('{"items": {"bois": "x"}, "tool": [], "buildings": [3, {"x": 999, "y": 0, "scene": "res://scenes/wall.tscn"}, {"x": 1, "y": 1, "scene": "res://scenes/player.tscn"}]}')
 	main.free()

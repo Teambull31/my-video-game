@@ -21,7 +21,8 @@ Chaque étape est jouable seule.
       autel du gardien, retour à la maison quand on est vaincu.
 - [x] 8. Combat au tour par tour sur la grille (PM, PA, tours des alliés et
       des adversaires). T bascule entre temps réel et tour par tour.
-- [ ] 9. XP et niveaux (niveau max) pour le joueur et les invocations.
+- [x] 9. XP et niveaux : joueur (max 20), invocations et gardiens (max 10),
+      sauvegardés.
 - [ ] 10. Habitat : pièces fermées, bonus de confort.
 - [ ] 11. Succès.
 - [ ] 12. Automatisation avancée : chaînes récolte → stockage → craft.

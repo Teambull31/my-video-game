@@ -5,10 +5,12 @@
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
 
+[ext_resource type="Script" path="res://scripts/progression.gd" id="9"]
+
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 24.0
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite", "progression")]
 collision_layer = 2
 script = ExtResource("1")
 attack_damage = 5
@@ -16,6 +18,7 @@ attack_range = 170.0
 attack_cooldown = 0.4
 health = NodePath("Health")
 sprite = NodePath("Sprite")
+progression = NodePath("Progression")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = ExtResource("2")
@@ -39,3 +42,6 @@ health = NodePath("../Health")
 process_mode = 3
 zoom = Vector2(0.5, 0.5)
 position_smoothing_enabled = true
+
+[node name="Progression" type="Node" parent="."]
+script = ExtResource("9")
