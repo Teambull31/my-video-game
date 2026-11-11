@@ -19,7 +19,8 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 - **Habitat** : des murs et une porte ferment une pièce (80 cases max). À
   l'intérieur, le confort (1 + lit 3 + atelier 1 + coffre 1) accélère la
   régénération des PV. La porte laisse passer le joueur et ses alliés, pas
-  les ennemis. Le lit fixe le point de retour.
+  les ennemis. Le lit fixe le point de retour. Les murs de la pièce où se
+  trouve le joueur deviennent transparents.
 - **Craft** : l'atelier améliore l'outil du joueur (plus de coups par
   frappe, 4 niveaux). Recettes d'objets à venir.
 - **Invocations** : créatures invoquées, chacune avec un métier (récolte,

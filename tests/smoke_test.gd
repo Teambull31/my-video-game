@@ -234,8 +234,13 @@ func _initialize() -> void:
 	var outdoor_regen: float = hero.health.regen_per_second
 	shelter.update()
 	_check(hero.health.regen_per_second == outdoor_regen + 4 * shelter.regen_per_comfort, "le confort accélère la régénération")
+	var side_wall: Building = main.building_at(Vector2i(8, 6))
+	var corner_wall: Building = main.building_at(Vector2i(8, 7))
+	_check(is_equal_approx(side_wall.modulate.a, shelter.wall_alpha) and is_equal_approx(corner_wall.modulate.a, shelter.wall_alpha), "les murs de la pièce occupée deviennent transparents")
 	main._occupied[Vector2i(6, 5)].free()
 	main._vacate(Vector2i(6, 5))
+	shelter.update()
+	_check(side_wall.modulate.a == 1.0 and corner_wall.modulate.a == 1.0, "les murs redeviennent opaques quand la pièce s'ouvre")
 	_check(shelter.room_comfort(Vector2i(6, 6)) == -1, "un mur en moins ouvre la pièce")
 	for wall_cell: Vector2i in main._occupied.keys():
 		main._occupied[wall_cell].free()

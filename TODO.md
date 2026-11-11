@@ -41,7 +41,7 @@ Une amélioration par tour, dans cet ordre sauf demande contraire.
       aide (F1).
 - [x] B. Déplacements intelligents : invocations, gardiens et ennemis
       contournent les obstacles (AStarGrid2D). Les ennemis évitent les portes.
-- [ ] C. Lisibilité de la maison : murs transparents quand le joueur est
+- [x] C. Lisibilité de la maison : murs transparents quand le joueur est
       à l'intérieur.
 - [ ] D. Déplacement et actions à la souris : clic pour marcher, puis
       récolter ou utiliser.
