@@ -19,6 +19,9 @@
 [ext_resource type="PackedScene" path="res://scenes/bed.tscn" id="21"]
 [ext_resource type="Script" path="res://scripts/shelter.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/achievements.gd" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/sawmill.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://scenes/stonecutter.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/field.tscn" id="26"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_N.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_E.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_S.png" id="13"]
@@ -28,7 +31,7 @@
 y_sort_enabled = true
 script = ExtResource("1")
 resource_scenes = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
-buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21")])
+buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26")])
 player = NodePath("Player")
 inventory = NodePath("Inventory")
 hud = NodePath("Hud")

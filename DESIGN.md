@@ -27,8 +27,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 - **Transport** : une invocation porte 4 matériaux, puis les livre au dépôt
   le plus proche (coffre ou autel). Poser des coffres près des ressources
   raccourcit les trajets. L'inventaire reste global.
-- **Automatisation** : assigner une invocation à une tâche ou un bâtiment ;
-  puis chaînes complètes récolte → stockage → craft.
+- **Automatisation** : chaîne complète. Les invocations récoltent et
+  livrent ; la scierie change 2 bois en 1 planche, le tailleur 2 pierre en
+  1 brique, le champ donne du maïs. Planches et briques servent à la porte,
+  au lit et à l'autel du gardien. Le maïs est mangé seul sous la moitié
+  des PV (+5 PV).
 - **Combat** : deux modes, T bascule de l'un à l'autre hors combat.
   - Temps réel, dans le monde, les gardiens se battent seuls.
   - Tour par tour : un ennemi proche met le monde en pause. Chaque
@@ -42,7 +45,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   amélioration d'outil et victoire ; +1 dégât et +5 PV par niveau.
   Invocation récolteuse (max 10) : XP par matériau livré ; plus rapide et
   porte plus. Gardien (max 10) : XP par victoire. 
-- **Succès** : 12 objectifs (récolte, construction, invocation, livraison,
+- **Succès** : 13 objectifs (récolte, construction, invocation, livraison,
   combat, outil, confort, niveau), liste dans `scripts/achievements.gd`.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
@@ -74,6 +77,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | `scenes/summon.tscn` | Invocation récolteuse |
 | `scenes/guard_altar.tscn` | Autel du gardien : crée une invocation combattante |
 | `scenes/guardian.tscn`, `scenes/enemy.tscn` | Combattants autonomes |
+| `scenes/sawmill.tscn`, `scenes/stonecutter.tscn`, `scenes/field.tscn` | Bâtiments de production |
 | `ui/hud.tscn` | Inventaire et bâtiment sélectionné |
 
 

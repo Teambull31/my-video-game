@@ -14,7 +14,7 @@ collision_layer = 4
 script = ExtResource("1")
 display_name = "Porte"
 cost = Dictionary[StringName, int]({
-&"bois": 3
+&"planche": 2
 })
 is_room_boundary = true
 walkable = true

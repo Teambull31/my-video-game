@@ -11,8 +11,8 @@ points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
 script = ExtResource("1")
 display_name = "Autel du gardien"
 cost = Dictionary[StringName, int]({
-&"bois": 10,
-&"pierre": 10
+&"planche": 6,
+&"brique": 6
 })
 summon_scene = ExtResource("3")
 

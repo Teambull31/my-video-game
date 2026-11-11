@@ -12,7 +12,7 @@ display_name = "Lit"
 comfort = 3
 is_bed = true
 cost = Dictionary[StringName, int]({
-&"bois": 4
+&"planche": 3
 })
 
 [node name="Sprite" type="Sprite2D" parent="."]

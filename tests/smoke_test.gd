@@ -127,8 +127,8 @@ func _initialize() -> void:
 	hero.health.damage(999)
 	_check(hero.position == combat.home and hero.health.hp == hero.health.max_hp, "vaincu, le joueur revient à la maison")
 	# Gardien : l'autel du gardien invoque un combattant allié.
-	inv.add(&"bois", 10)
-	inv.add(&"pierre", 10)
+	inv.add(&"planche", 6)
+	inv.add(&"brique", 6)
 	hero.position = Iso.cell_center(Vector2i(20, 20))
 	main._build_index = 4
 	main._build()
@@ -243,6 +243,28 @@ func _initialize() -> void:
 	shelter.update()
 	hero.face(2)
 	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
+	inv.items.clear()
+
+	# Production automatique : scierie, champ, nourriture.
+	var sawmill: Processor = scenes[7].instantiate()
+	main._add_building(sawmill, Vector2i(3, 3))
+	sawmill._process(sawmill.interval)
+	_check(inv.items.get(&"planche", 0) == 0, "pas de production sans matériaux")
+	inv.add(&"bois", 5)
+	sawmill._process(sawmill.interval)
+	sawmill._process(sawmill.interval / 2.0)
+	_check(inv.items[&"bois"] == 3 and inv.items[&"planche"] == 1, "la scierie transforme le bois en planches")
+	var field: Processor = scenes[9].instantiate()
+	main._add_building(field, Vector2i(3, 4))
+	field._process(field.interval)
+	field._process(field.interval)
+	_check(inv.items.get(&"maïs", 0) == 2, "le champ produit seul")
+	hero.health.damage(hero.health.max_hp / 2 + 1)
+	_check(inv.items[&"maïs"] == 1 and hero.health.hp == hero.health.max_hp - hero.health.max_hp / 2 - 1 + main.food_heal, "le joueur blessé mange seul")
+	hero.health.restore()
+	for crafted_cell: Vector2i in [Vector2i(3, 3), Vector2i(3, 4)]:
+		main._occupied[crafted_cell].free()
+		main._occupied.erase(crafted_cell)
 	inv.items.clear()
 
 	# Succès.

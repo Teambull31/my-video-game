@@ -8,6 +8,7 @@ signal resource_harvested
 signal building_built(building: Building)
 signal materials_delivered(amount: int)
 signal tool_upgraded(level: int)
+signal materials_crafted(amount: int)
 
 ## Les nœuds de ce groupe sont sauvegardés par leur nom, via save_data et load_data.
 const PERSIST_GROUP := &"persist"
@@ -19,6 +20,9 @@ const PERSIST_GROUP := &"persist"
 @export var player_clearance: float = 0.25
 @export var xp_per_harvest: int = 2
 @export var xp_per_upgrade: int = 5
+## Nourriture mangée seule quand les PV passent sous la moitié.
+@export var food_id: StringName = &"maïs"
+@export var food_heal: int = 5
 @export var resource_scenes: Array[PackedScene] = []
 @export var buildable_scenes: Array[PackedScene] = []
 @export var player: Player
@@ -41,6 +45,7 @@ func _ready() -> void:
 	autosave_timer.timeout.connect(save_state)
 	_load_state()
 	player.health.changed.connect(hud.show_health)
+	player.health.changed.connect(_eat_if_hurt)
 	hud.show_health(player.health.hp, player.health.max_hp)
 	player.progression.changed.connect(hud.show_progress)
 	hud.show_progress(player.progression.level, player.progression.xp, player.progression.xp_needed())
@@ -202,7 +207,23 @@ func _build() -> void:
 	building_built.emit(building)
 
 
+func _eat_if_hurt(hp: int, max_hp: int) -> void:
+	if hp > 0 and hp * 2 < max_hp and inventory.spend({food_id: 1} as Dictionary[StringName, int]):
+		player.health.heal(food_heal)
+
+
+func _run_processor(processor: Processor) -> void:
+	if not inventory.spend(processor.inputs):
+		return
+	for id: StringName in processor.outputs:
+		inventory.add(id, processor.outputs[id])
+		materials_crafted.emit(processor.outputs[id])
+	processor.pulse()
+
+
 func _add_building(building: Building, cell: Vector2i) -> void:
+	if building is Processor:
+		(building as Processor).cycle_ready.connect(_run_processor)
 	if building is Altar:
 		(building as Altar).delivered.connect(inventory.add)
 		(building as Altar).delivered.connect(func(_id: StringName, amount: int) -> void: materials_delivered.emit(amount))

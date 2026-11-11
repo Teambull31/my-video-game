@@ -12,6 +12,7 @@ const LIST: Array[Dictionary] = [
 	{"title": "Architecte", "stat": &"builds", "goal": 50},
 	{"title": "Invocateur", "stat": &"summons", "goal": 1},
 	{"title": "Chaîne logistique", "stat": &"deliveries", "goal": 50},
+	{"title": "Industriel", "stat": &"crafted", "goal": 30},
 	{"title": "Premier combat gagné", "stat": &"kills", "goal": 1},
 	{"title": "Chasseur", "stat": &"kills", "goal": 20},
 	{"title": "Outil parfait", "stat": &"tool", "goal": 4},
@@ -33,6 +34,7 @@ func _ready() -> void:
 	world.resource_harvested.connect(add.bind(&"harvests", 1))
 	world.building_built.connect(_on_built)
 	world.materials_delivered.connect(func(amount: int) -> void: add(&"deliveries", amount))
+	world.materials_crafted.connect(func(amount: int) -> void: add(&"crafted", amount))
 	world.tool_upgraded.connect(func(level: int) -> void: raise(&"tool", level))
 	shelter.comfort_changed.connect(func(comfort: int) -> void: raise(&"comfort", comfort))
 	player.defeated.connect(func(_target: Fighter) -> void: add(&"kills", 1))

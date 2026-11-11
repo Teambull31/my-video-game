@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/processor.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/kenney/props/cornDouble_N.png" id="2"]
+
+[sub_resource type="ConvexPolygonShape2D" id="shape"]
+points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
+
+[node name="Field" type="StaticBody2D" node_paths=PackedStringArray("sprite")]
+script = ExtResource("1")
+display_name = "Champ de maïs"
+cost = Dictionary[StringName, int]({
+&"bois": 3
+})
+inputs = Dictionary[StringName, int]({
+
+})
+outputs = Dictionary[StringName, int]({
+&"maïs": 1
+})
+interval = 6.0
+sprite = NodePath("Sprite")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+offset = Vector2(0, -181)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

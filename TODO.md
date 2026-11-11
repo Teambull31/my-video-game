@@ -6,7 +6,7 @@ Chaque étape est jouable seule.
       (mur, atelier), démolition, repousse des ressources, HUD.
 - [x] 2. Craft à l'atelier : outil à niveaux qui accélère la récolte. Touche
       de démolition séparée.
-- [ ] 2b. Recettes variées (objets, pièces) à l'atelier.
+- [x] 2b. Recettes : assurées par les bâtiments de production (étape 12).
 - [x] 3. Vue isométrique : carte de 30 × 30 cases, caméra qui suit, sprites
       Kenney CC0, personnages animés dans 8 directions.
 - [ ] 3b. Plusieurs zones, sol varié (herbe, eau, chemins).
@@ -28,4 +28,6 @@ Chaque étape est jouable seule.
       point de retour.
 - [x] 11. Succès : 12 objectifs, notification à l'écran, liste avec Tab,
       sauvegardés.
-- [ ] 12. Automatisation avancée : chaînes récolte → stockage → craft.
+- [x] 12. Automatisation avancée : scierie (bois → planche), tailleur de
+      pierre (pierre → brique), champ de maïs, nourriture mangée seule.
+      Porte, lit et autel du gardien demandent des matériaux transformés.
