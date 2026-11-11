@@ -7,10 +7,14 @@ extends Fighter
 @export var reach: float = 1.3
 ## Niveau de l'outil : nombre de coups portés par frappe.
 @export var harvest_power: int = 1
+## Distance (pixels) sous laquelle la destination cliquée est atteinte.
+@export var arrive_distance: float = 12.0
 
 var facing: Vector2i = Iso.GRID_DIRS[2]
 
 var _acting: bool = false
+var _walk_target: Vector2
+var _walking: bool = false
 
 
 func _ready() -> void:
@@ -20,6 +24,10 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if input != Vector2.ZERO:
+		_walking = false
+	elif _walking:
+		input = _walk_input()
 	var moving := input != Vector2.ZERO
 	if moving:
 		face(Iso.sector(input))
@@ -27,6 +35,9 @@ func _physics_process(_delta: float) -> void:
 	# Vitesse verticale divisée par deux : les diagonales suivent les arêtes des cases.
 	velocity = input * Vector2(1.0, 0.5) * speed
 	move_and_slide()
+	# Bloqué contre un obstacle : on abandonne la destination.
+	if _walking and get_real_velocity().length() < speed * 0.05:
+		_walking = false
 	if not _acting:
 		sprite.play("%s_%d" % ["run" if moving else "idle", sector])
 
@@ -36,6 +47,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		var target := nearest_hostile(attack_range)
 		if target != null:
 			strike(target)
+
+
+## Marche vers le point en contournant les obstacles (clic).
+func walk_to(point: Vector2) -> void:
+	_walk_target = point
+	_walking = true
+
+
+func stop_walking() -> void:
+	_walking = false
+
+
+func is_walking() -> bool:
+	return _walking
+
+
+## Direction à suivre vers la destination, au même format que les touches.
+func _walk_input() -> Vector2:
+	var world := get_parent() as World
+	var waypoint := world.next_waypoint(position, _walk_target, true) if world != null else _walk_target
+	var blocked := world != null and waypoint == _walk_target and not world.is_walkable(Vector2i(Iso.world_to_grid(_walk_target).floor()))
+	if blocked or position.distance_to(_walk_target) <= arrive_distance:
+		_walking = false
+		return Vector2.ZERO
+	return ((waypoint - position) * Vector2(1.0, 2.0)).normalized()
 
 
 func face(new_sector: int) -> void:

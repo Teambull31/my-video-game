@@ -279,18 +279,23 @@ func _initialize() -> void:
 	main._place(clicked, click_cell)
 	main._resource_count += 1
 	hero.harvest_power = 1
-	main._click_harvest(Iso.cell_center(click_cell))
+	main._click(Iso.cell_center(click_cell))
 	_check(clicked._hits == 1, "un clic sur la ressource la récolte")
-	main._click_harvest(Iso.cell_center(click_cell) - Vector2(0, 128))
+	main._click(Iso.cell_center(click_cell) - Vector2(0, 128))
 	_check(clicked._hits == 2, "un clic sur le haut du sprite compte aussi")
-	main._click_harvest(Iso.cell_center(click_cell + Vector2i(3, 3)))
-	_check(clicked._hits == 2, "un clic ailleurs ne récolte rien")
+	main._click(Iso.cell_center(click_cell + Vector2i(3, 3)))
+	_check(clicked._hits == 2 and hero.is_walking(), "un clic ailleurs ne récolte rien et fait marcher")
+	hero.stop_walking()
 	hero.position = Iso.cell_center(click_cell + Vector2i(6, 0))
-	main._click_harvest(Iso.cell_center(click_cell))
-	_check(clicked._hits == 2, "pas de récolte au clic hors de portée")
+	main._click(Iso.cell_center(click_cell))
+	_check(clicked._hits == 2 and hero.is_walking(), "un clic sur une ressource lointaine fait approcher")
+	for i in 240:
+		await physics_frame
+	var walked: Vector2 = Iso.world_to_grid(clicked.position) - Iso.world_to_grid(hero.position)
+	_check(not hero.is_walking() and walked.length() <= main.click_reach, "le joueur s'arrête à portée de la ressource cliquée")
 	hero.position = Iso.cell_center(click_cell - Vector2i(1, 0))
 	for i in clicked.hits_required:
-		main._click_harvest(Iso.cell_center(click_cell))
+		main._click(Iso.cell_center(click_cell))
 	_check(inv.items.get(&"pierre", 0) == clicked.yield_amount and not main._occupied.has(click_cell), "la récolte au clic donne les matériaux")
 	hero.progression.xp = 7
 	hero.face(2)

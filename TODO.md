@@ -43,14 +43,29 @@ Une amélioration par tour, dans cet ordre sauf demande contraire.
       contournent les obstacles (AStarGrid2D). Les ennemis évitent les portes.
 - [x] C. Lisibilité de la maison : murs transparents quand le joueur est
       à l'intérieur.
-- [ ] D. Déplacement et actions à la souris : clic pour marcher, puis
-      récolter ou utiliser.
-- [ ] E. Zones et sol varié, ressources propres à chaque zone (3b).
-- [ ] F. Créatures sauvages à capturer puis invoquer (esprit Palworld).
-- [ ] G. Jauge de restauration du monde alimentée par la base (esprit
-      Planet Crafter).
-- [ ] H. Sorts et classes pour le tour par tour (esprit Dofus).
-- [ ] I. Coffres à contenu propre et invocations transporteuses (5b).
-- [ ] J. Son et retours visuels : particules, secousses, bruitages libres.
-- [ ] K. Équipement et butin des ennemis.
-- [ ] L. Menu principal, options, plusieurs sauvegardes.
+- [x] D. Déplacement à la souris : clic sur le sol pour marcher, clic sur
+      une ressource lointaine pour s'en approcher.
+
+Suite réordonnée à la demande (structure de RPG tactique : inventaire,
+équipement, terrains, rues, tutoriel, capture). Inspiration de genre
+uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
+
+- [ ] E. Tutoriel : suite d'objectifs guidés pour les nouveaux joueurs
+      (récolter, construire, invoquer, se défendre), avec récompenses.
+- [ ] F. Fenêtre d'inventaire à cases (touche I), objets avec icône et
+      description.
+- [ ] G. Terrains : herbe, terre, eau, zones avec ressources propres (3b).
+- [ ] H. Rues : chemins constructibles qui accélèrent la marche.
+- [ ] I. Créatures sauvages à capturer puis invoquer, avec explication
+      en jeu.
+- [ ] J. Équipement (arme, armure, amulette) et butin des ennemis,
+      caractéristiques du personnage.
+- [ ] K. Sorts et classes pour le tour par tour, portée affichée sur la
+      grille.
+- [ ] L. Village : PNJ, marchand, monnaie, quêtes.
+- [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
+- [ ] N. Jauge de restauration du monde alimentée par la base.
+- [ ] O. Son et retours visuels : particules, secousses, bruitages libres.
+- [ ] P. Menu principal, options, plusieurs sauvegardes.
+- [ ] Q. Graphismes : remplacer les visuels provisoires (personnages,
+      arbres, rochers) par un jeu d'assets libres cohérent.

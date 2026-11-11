@@ -87,7 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact"):
 		_interact()
 	elif event.is_action_pressed(&"harvest_click"):
-		_click_harvest(get_global_mouse_position())
+		_click(get_global_mouse_position())
 	elif event.is_action_pressed(&"demolish"):
 		_demolish()
 	elif event.is_action_pressed(&"build"):
@@ -189,8 +189,8 @@ func _harvest(resource: ResourceNode) -> void:
 		resource_harvested.emit()
 
 
-## Récolte la ressource cliquée si elle est à portée.
-func _click_harvest(world_position: Vector2) -> void:
+## Récolte la ressource cliquée si elle est à portée, sinon marche vers le point cliqué.
+func _click(world_position: Vector2) -> void:
 	var cell := Vector2i(Iso.world_to_grid(world_position).floor())
 	# Un sprite dépasse d'une case vers le haut : cliquer dessus tombe sur la case de derrière.
 	for candidate: Vector2i in [cell, cell + Vector2i.ONE]:
@@ -199,11 +199,13 @@ func _click_harvest(world_position: Vector2) -> void:
 			continue
 		var offset := Iso.world_to_grid(resource.position) - Iso.world_to_grid(player.position)
 		if offset.length() > click_reach:
-			hud.show_toast("Trop loin")
+			player.walk_to(resource.position)
 			return
 		player.face(Iso.sector((resource.position - player.position) * Vector2(1.0, 2.0)))
 		_harvest(resource)
 		return
+	if is_in_grid(cell):
+		player.walk_to(world_position)
 
 
 func _upgrade_tool(workbench: Workbench) -> void:
