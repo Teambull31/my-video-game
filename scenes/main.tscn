@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_E.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_S.png" id="13"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_W.png" id="14"]
+[ext_resource type="Script" path="res://scripts/tutorial.gd" id="tutorial"]
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "ground", "cursor", "respawn_timer", "autosave_timer")]
 y_sort_enabled = true
@@ -82,6 +83,12 @@ script = ExtResource("23")
 world = NodePath("..")
 player = NodePath("../Player")
 shelter = NodePath("../Shelter")
+hud = NodePath("../Hud")
+
+[node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("achievements", "inventory", "hud")]
+script = ExtResource("tutorial")
+achievements = NodePath("../Achievements")
+inventory = NodePath("../Inventory")
 hud = NodePath("../Hud")
 
 [node name="Combat" type="Node" parent="." node_paths=PackedStringArray("world", "player", "spawn_timer", "turn_battle", "hud")]

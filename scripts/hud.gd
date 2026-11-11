@@ -8,6 +8,7 @@ extends CanvasLayer
 @export var progress_label: Label
 @export var shelter_label: Label
 @export var combat_label: Label
+@export var objective_label: Label
 @export var tool_label: Label
 @export var inventory_label: Label
 @export var build_bar: HBoxContainer
@@ -91,6 +92,10 @@ func show_shelter(text: String) -> void:
 
 func show_combat(text: String) -> void:
 	combat_label.text = text
+
+
+func show_objective(text: String) -> void:
+	objective_label.text = text
 
 
 func show_tool(level: int, detail: String) -> void:

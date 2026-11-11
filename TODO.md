@@ -50,7 +50,7 @@ Suite réordonnée à la demande (structure de RPG tactique : inventaire,
 équipement, terrains, rues, tutoriel, capture). Inspiration de genre
 uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 
-- [ ] E. Tutoriel : suite d'objectifs guidés pour les nouveaux joueurs
+- [x] E. Tutoriel : suite d'objectifs guidés pour les nouveaux joueurs
       (récolter, construire, invoquer, se défendre), avec récompenses.
 - [ ] F. Fenêtre d'inventaire à cases (touche I), objets avec icône et
       description.

@@ -17,6 +17,9 @@ func _initialize() -> void:
 	root.add_child(main)
 	await process_frame
 	var inv: Inventory = main.inventory
+	# Le tutoriel est testé à part : ses récompenses fausseraient les comptes d'inventaire.
+	var tutorial: Tutorial = main.get_node("Tutorial")
+	tutorial.achievements.changed.disconnect(tutorial.queue_update)
 	var cell: Vector2i = main.player.target_cell()
 
 	main._build()
@@ -340,6 +343,23 @@ func _initialize() -> void:
 	achievements.add(&"harvests", 5)
 	achievements.add(&"harvests", 5)
 	_check(toasts == ["Succès : Récolteur acharné"], "un succès se débloque une seule fois")
+
+	# Tutoriel : objectif courant, récompense unique.
+	var saved_stats: Dictionary[StringName, int] = achievements.stats.duplicate()
+	achievements.stats.clear()
+	inv.items.clear()
+	tutorial.update()
+	_check(tutorial.current_step() == 0 and inv.items.is_empty(), "le tutoriel commence au premier objectif sans récompense")
+	achievements.stats[&"harvests"] = 3
+	tutorial.update()
+	tutorial.update()
+	_check(tutorial.current_step() == 1 and inv.items.get(&"bois", 0) == 6, "un objectif atteint récompense une seule fois")
+	achievements.stats[&"tool"] = 2
+	tutorial.update()
+	_check(tutorial.current_step() == 1 and inv.items.get(&"bois", 0) == 6, "un objectif fait en avance attend son tour")
+	achievements.stats.merge(saved_stats, true)
+	tutorial.update()
+	_check(tutorial._rewarded == tutorial.current_step() and tutorial._rewarded >= 4, "les objectifs déjà remplis sont passés d'un coup")
 	combat.turn_based = true
 
 	# Sauvegarde : inventaire, outil, position et bâtiments reviennent au chargement.
@@ -361,6 +381,7 @@ func _initialize() -> void:
 	_check(main.inventory.items.get(&"bois") == 22 and main.inventory.items.get(&"pierre") == 14, "l'inventaire est rechargé")
 	_check(main.player.progression.level == 4 and main.player.progression.xp == 7, "le niveau du joueur est rechargé")
 	_check(main._occupied[cell].summon.progression.level == 2 and main._occupied[cell].summon.progression.xp == 15, "le niveau de l'invocation est rechargé")
+	_check(main.get_node("Tutorial")._rewarded == main.get_node("Tutorial").current_step(), "le tutoriel rechargé ne redonne pas de récompense")
 	_check(main.get_node("Achievements").stats.get(&"harvests") == 59 and main.get_node("Combat").turn_based, "succès et mode de combat rechargés")
 	main.get_node("Combat").turn_based = false
 	_check(main.player.harvest_power == 3 and main.player.position.is_equal_approx(saved_position), "outil et position rechargés")

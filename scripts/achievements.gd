@@ -4,6 +4,7 @@ extends Node
 ## que son compteur atteint l'objectif, il n'y a donc rien d'autre à mémoriser.
 
 signal unlocked(title: String)
+signal changed
 
 const LIST: Array[Dictionary] = [
 	{"title": "Première récolte", "stat": &"harvests", "goal": 1},
@@ -84,3 +85,4 @@ func _refresh() -> void:
 		var value: int = mini(stats.get(achievement["stat"], 0), achievement["goal"])
 		lines.append("%s %s (%d / %d)" % ["[x]" if value >= achievement["goal"] else "[  ]", achievement["title"], value, achievement["goal"]])
 	hud.show_achievements("\n".join(lines))
+	changed.emit()
