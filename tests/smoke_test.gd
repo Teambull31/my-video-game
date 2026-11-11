@@ -143,6 +143,44 @@ func _initialize() -> void:
 	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 	inv.items.clear()
 
+	# Combat au tour par tour.
+	var battle: TurnBattle = combat.get_node("TurnBattle")
+	battle.step_duration = 0.01
+	var hero_cell := Vector2i(10, 10)
+	hero.position = Iso.cell_center(hero_cell)
+	enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	enemy.position = Iso.cell_center(hero_cell + Vector2i(2, 0)) + Vector2(20, 10)
+	main.add_child(enemy)
+	combat.turn_based = true
+	combat._physics_process(0.1)
+	_check(battle.active and paused, "un ennemi proche lance le combat au tour par tour")
+	_check(enemy.position == Iso.cell_center(hero_cell + Vector2i(2, 0)), "les combattants sont alignés sur la grille")
+	battle._attack()
+	_check(enemy.health.hp == enemy.health.max_hp, "pas d'attaque sans adversaire adjacent")
+	await battle._move_player(Vector2i(1, 0))
+	_check(hero.position == Iso.cell_center(hero_cell + Vector2i(1, 0)) and battle._moves_left == battle.move_points - 1, "un pas coûte 1 PM")
+	await battle._move_player(Vector2i(1, 0))
+	_check(battle._moves_left == battle.move_points - 1, "pas de déplacement sur une case occupée")
+	battle._attack()
+	battle._attack()
+	_check(enemy.health.hp == enemy.health.max_hp - 2 * hero.attack_damage and battle._actions_left == 0, "deux attaques vident les PA")
+	battle._attack()
+	_check(enemy.health.hp == enemy.health.max_hp - 2 * hero.attack_damage, "pas d'attaque sans PA")
+	var hp_before: int = hero.health.hp
+	battle._end_turn()
+	await create_timer(0.05).timeout
+	while battle.active and not battle._player_turn:
+		await process_frame
+	_check(hero.health.hp == hp_before - 2 * enemy.attack_damage, "l'adversaire joue son tour")
+	battle._attack()
+	await process_frame
+	await process_frame
+	_check(not battle.active and not paused and not is_instance_valid(enemy), "le combat finit quand l'adversaire est vaincu")
+	combat.turn_based = false
+	hero.health.restore()
+	hero.face(2)
+	hero.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
+
 	# Sauvegarde : inventaire, outil, position et bâtiments reviennent au chargement.
 	inv.items.clear()
 	inv.add(&"bois", 30)

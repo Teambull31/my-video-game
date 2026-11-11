@@ -1,6 +1,7 @@
 class_name Combat
 extends Node
-## Rencontres : apparition des ennemis et retour du joueur à la maison.
+## Rencontres : apparition des ennemis, choix du mode de combat et retour du
+## joueur à la maison.
 
 @export var world: World
 @export var player: Player
@@ -9,6 +10,12 @@ extends Node
 ## Aucun ennemi n'apparaît plus près du joueur que cette distance.
 @export var safe_distance: float = 1200.0
 @export var spawn_timer: Timer
+@export var turn_battle: TurnBattle
+@export var hud: Hud
+## En mode tour par tour, un ennemi plus proche que cette distance lance le combat.
+@export var engage_distance: float = 500.0
+
+var turn_based: bool = false
 
 ## Point de retour quand le joueur est vaincu.
 var home: Vector2
@@ -18,6 +25,25 @@ func _ready() -> void:
 	home = player.position
 	spawn_timer.timeout.connect(spawn_enemy)
 	player.health.died.connect(_on_player_died)
+	turn_battle.state_changed.connect(_show_state)
+	_show_state("")
+
+
+func _physics_process(_delta: float) -> void:
+	if turn_based and not turn_battle.active and player.nearest_hostile(engage_distance) != null:
+		turn_battle.start()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"combat_mode"):
+		turn_based = not turn_based
+		_show_state("")
+
+
+func _show_state(battle_text: String) -> void:
+	if battle_text.is_empty():
+		battle_text = "Combat : %s (T pour changer)" % ("tour par tour" if turn_based else "temps réel")
+	hud.show_combat(battle_text)
 
 
 func enemies() -> Array[Node]:

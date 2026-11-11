@@ -36,5 +36,6 @@ script = ExtResource("4")
 health = NodePath("../Health")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+process_mode = 3
 zoom = Vector2(0.5, 0.5)
 position_smoothing_enabled = true

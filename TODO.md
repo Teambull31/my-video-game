@@ -19,7 +19,8 @@ Chaque étape est jouable seule.
       chargement au lancement. F9 : nouvelle partie.
 - [x] 7. Combat en temps réel : PV, ennemis au bord de la carte, attaque,
       autel du gardien, retour à la maison quand on est vaincu.
-- [ ] 8. Combat au tour par tour sur grille, et choix du mode à la rencontre.
+- [x] 8. Combat au tour par tour sur la grille (PM, PA, tours des alliés et
+      des adversaires). T bascule entre temps réel et tour par tour.
 - [ ] 9. XP et niveaux (niveau max) pour le joueur et les invocations.
 - [ ] 10. Habitat : pièces fermées, bonus de confort.
 - [ ] 11. Succès.

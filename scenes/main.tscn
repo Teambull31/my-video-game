@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/guard_altar.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="17"]
 [ext_resource type="Script" path="res://scripts/combat.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/turn_battle.gd" id="19"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_N.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_E.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_S.png" id="13"]
@@ -58,13 +59,21 @@ position = Vector2(0, 1984)
 
 [node name="Hud" parent="." instance=ExtResource("8")]
 
-[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("world", "player", "spawn_timer")]
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("world", "player", "spawn_timer", "turn_battle", "hud")]
 script = ExtResource("18")
 world = NodePath("..")
 player = NodePath("../Player")
 enemy_scene = ExtResource("17")
 spawn_timer = NodePath("SpawnTimer")
+turn_battle = NodePath("TurnBattle")
+hud = NodePath("../Hud")
 
 [node name="SpawnTimer" type="Timer" parent="Combat"]
 wait_time = 12.0
 autostart = true
+
+[node name="TurnBattle" type="Node" parent="Combat" node_paths=PackedStringArray("world", "player")]
+process_mode = 3
+script = ExtResource("19")
+world = NodePath("../..")
+player = NodePath("../../Player")

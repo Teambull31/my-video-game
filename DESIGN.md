@@ -25,9 +25,12 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   raccourcit les trajets. L'inventaire reste global.
 - **Automatisation** : assigner une invocation à une tâche ou un bâtiment ;
   puis chaînes complètes récolte → stockage → craft.
-- **Combat** : deux modes, au choix du joueur à chaque rencontre.
-  - Temps réel, dans le monde, les invocations se battent seules.
-  - Tour par tour sur grille, avec points d'action et de mouvement.
+- **Combat** : deux modes, T bascule de l'un à l'autre hors combat.
+  - Temps réel, dans le monde, les gardiens se battent seuls.
+  - Tour par tour : un ennemi proche met le monde en pause. Chaque
+    combattant joue à son tour avec 3 PM et 6 PA ; une attaque coûte 3 PA et
+    touche une case voisine. En tour par tour, les touches de direction
+    suivent les axes de la grille.
 - **Sauvegarde** : automatique, dans `user://save.json`. Inventaire, outil,
   position et bâtiments. Les ressources sont retirées au hasard à chaque
   lancement.
@@ -42,6 +45,8 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | Récolter / utiliser l'atelier | E | A |
 | Démolir | X | B |
 | Attaquer | F | Y |
+| Changer de mode de combat | T | Back |
+| Fin du tour (tour par tour) | Entrée | Start |
 | Construire | Espace | X |
 | Bâtiment suivant | R | RB |
 | Nouvelle partie (efface la sauvegarde) | F9 | — |
@@ -61,7 +66,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | `scenes/guardian.tscn`, `scenes/enemy.tscn` | Combattants autonomes |
 | `ui/hud.tscn` | Inventaire et bâtiment sélectionné |
 
-À venir : arène de combat au tour par tour, coffre.
+
 
 ## Graphismes
 
