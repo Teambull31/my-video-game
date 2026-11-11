@@ -51,6 +51,12 @@ func _ready() -> void:
 	hud.show_health(player.health.hp, player.health.max_hp)
 	player.progression.changed.connect(hud.show_progress)
 	hud.show_progress(player.progression.level, player.progression.xp, player.progression.xp_needed())
+	var entries: Array[Dictionary] = []
+	for scene: PackedScene in buildable_scenes:
+		var preview := scene.instantiate() as Building
+		entries.append({"name": preview.display_name, "cost": preview.cost})
+		preview.free()
+	hud.set_buildables(entries)
 	hud.show_inventory(inventory.items)
 	_show_build()
 	hud.show_tool(player.harvest_power, "E sur un atelier pour améliorer")
@@ -274,9 +280,7 @@ func _on_depleted(cell: Vector2i) -> void:
 
 
 func _show_build() -> void:
-	var preview := buildable_scenes[_build_index].instantiate() as Building
-	hud.show_build(preview.display_name, preview.cost)
-	preview.free()
+	hud.select_build(_build_index)
 
 
 func _place(node: Node2D, cell: Vector2i) -> void:

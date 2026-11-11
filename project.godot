@@ -94,6 +94,11 @@ harvest_click={
 "events": [Object(InputEventMouseButton,"device":-1,"button_index":1)
 ]
 }
+help={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194332)
+]
+}
 build={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":32)

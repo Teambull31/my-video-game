@@ -1,42 +1,179 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("inventory_label", "build_label", "tool_label", "health_label", "combat_label", "progress_label", "shelter_label", "toast_label", "achievements_panel", "achievements_label")]
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.09, 0.08, 0.07, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.56, 0.3, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="bar_bg"]
+bg_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="bar_health"]
+bg_color = Color(0.82, 0.22, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="bar_xp"]
+bg_color = Color(0.3, 0.6, 0.95, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "health_label", "xp_bar", "progress_label", "shelter_label", "combat_label", "tool_label", "inventory_label", "build_bar", "help_panel", "toast_label", "achievements_panel", "achievements_label")]
 script = ExtResource("1")
-inventory_label = NodePath("Box/InventoryLabel")
-build_label = NodePath("Box/BuildLabel")
-tool_label = NodePath("Box/ToolLabel")
-health_label = NodePath("Box/HealthLabel")
-combat_label = NodePath("Box/CombatLabel")
-progress_label = NodePath("Box/ProgressLabel")
-shelter_label = NodePath("Box/ShelterLabel")
+health_bar = NodePath("Status/Box/HealthRow/Bar")
+health_label = NodePath("Status/Box/HealthRow/Value")
+xp_bar = NodePath("Status/Box/XpRow/Bar")
+progress_label = NodePath("Status/Box/XpRow/Value")
+shelter_label = NodePath("Status/Box/ShelterLabel")
+combat_label = NodePath("Status/Box/CombatLabel")
+tool_label = NodePath("Status/Box/ToolLabel")
+inventory_label = NodePath("Status/Box/InventoryLabel")
+build_bar = NodePath("BuildPanel/Bar")
+help_panel = NodePath("HelpPanel")
 toast_label = NodePath("Toast")
 achievements_panel = NodePath("AchievementsPanel")
 achievements_label = NodePath("AchievementsPanel/Label")
 
-[node name="Box" type="VBoxContainer" parent="."]
+[node name="Status" type="PanelContainer" parent="."]
 offset_left = 8.0
 offset_top = 8.0
 mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
 
-[node name="HealthLabel" type="Label" parent="Box"]
+[node name="Box" type="VBoxContainer" parent="Status"]
+layout_mode = 2
+mouse_filter = 2
 
-[node name="ProgressLabel" type="Label" parent="Box"]
+[node name="HealthRow" type="HBoxContainer" parent="Status/Box"]
+layout_mode = 2
+mouse_filter = 2
 
-[node name="ShelterLabel" type="Label" parent="Box"]
+[node name="Name" type="Label" parent="Status/Box/HealthRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+text = "PV"
 
-[node name="CombatLabel" type="Label" parent="Box"]
+[node name="Bar" type="ProgressBar" parent="Status/Box/HealthRow"]
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_bg")
+theme_override_styles/fill = SubResource("bar_health")
+show_percentage = false
 
-[node name="InventoryLabel" type="Label" parent="Box"]
+[node name="Value" type="Label" parent="Status/Box/HealthRow"]
+layout_mode = 2
 
-[node name="BuildLabel" type="Label" parent="Box"]
+[node name="XpRow" type="HBoxContainer" parent="Status/Box"]
+layout_mode = 2
+mouse_filter = 2
 
-[node name="ToolLabel" type="Label" parent="Box"]
+[node name="Name" type="Label" parent="Status/Box/XpRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+text = "XP"
 
-[node name="HelpLabel" type="Label" parent="Box"]
-text = "ZQSD : bouger   E ou clic gauche : récolter   E : utiliser   F : attaquer   X : démolir
-Espace : construire   R : bâtiment suivant   F9 : nouvelle partie   Tab : succès"
+[node name="Bar" type="ProgressBar" parent="Status/Box/XpRow"]
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_bg")
+theme_override_styles/fill = SubResource("bar_xp")
+show_percentage = false
+
+[node name="Value" type="Label" parent="Status/Box/XpRow"]
+layout_mode = 2
+
+[node name="InventoryLabel" type="Label" parent="Status/Box"]
+layout_mode = 2
+
+[node name="ToolLabel" type="Label" parent="Status/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="ShelterLabel" type="Label" parent="Status/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="CombatLabel" type="Label" parent="Status/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="HintLabel" type="Label" parent="Status/Box"]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "F1 : aide   Tab : succès"
+
+[node name="BuildPanel" type="PanelContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Bar" type="HBoxContainer" parent="BuildPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HelpPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Label" type="Label" parent="HelpPanel"]
+layout_mode = 2
+text = "Commandes
+
+ZQSD / flèches : bouger
+E ou clic gauche : récolter
+E : utiliser l'atelier, choisir un lit
+F : attaquer
+Espace : construire devant soi
+R : bâtiment suivant
+X : démolir (remboursé)
+T : combat en temps réel ou au tour par tour
+Entrée : fin du tour
+Tab : succès
+F9 : nouvelle partie
+F1 : fermer l'aide"
 
 [node name="Toast" type="Label" parent="."]
 anchors_preset = 5
@@ -48,6 +185,8 @@ offset_right = 300.0
 offset_bottom = 48.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
@@ -56,11 +195,12 @@ visible = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -340.0
+offset_left = -8.0
 offset_top = 8.0
 offset_right = -8.0
 grow_horizontal = 0
 mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
 
 [node name="Label" type="Label" parent="AchievementsPanel"]
 layout_mode = 2

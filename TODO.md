@@ -32,3 +32,25 @@ Chaque étape est jouable seule.
 - [x] 12. Automatisation avancée : scierie (bois → planche), tailleur de
       pierre (pierre → brique), champ de maïs, nourriture mangée seule.
       Porte, lit et autel du gardien demandent des matériaux transformés.
+
+## Feuille de route de la boucle d'amélioration
+
+Une amélioration par tour, dans cet ordre sauf demande contraire.
+
+- [x] A. Interface : panneau d'état avec barres, barre de construction,
+      aide (F1).
+- [ ] B. Déplacements intelligents : pathfinding pour invocations, gardiens
+      et ennemis (AStarGrid2D).
+- [ ] C. Lisibilité de la maison : murs transparents quand le joueur est
+      à l'intérieur.
+- [ ] D. Déplacement et actions à la souris : clic pour marcher, puis
+      récolter ou utiliser.
+- [ ] E. Zones et sol varié, ressources propres à chaque zone (3b).
+- [ ] F. Créatures sauvages à capturer puis invoquer (esprit Palworld).
+- [ ] G. Jauge de restauration du monde alimentée par la base (esprit
+      Planet Crafter).
+- [ ] H. Sorts et classes pour le tour par tour (esprit Dofus).
+- [ ] I. Coffres à contenu propre et invocations transporteuses (5b).
+- [ ] J. Son et retours visuels : particules, secousses, bruitages libres.
+- [ ] K. Équipement et butin des ennemis.
+- [ ] L. Menu principal, options, plusieurs sauvegardes.

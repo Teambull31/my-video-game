@@ -63,6 +63,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | Construire | Espace | X |
 | Bâtiment suivant | R | RB |
 | Liste des succès | Tab | LB |
+| Aide | F1 | — |
 | Nouvelle partie (efface la sauvegarde) | F9 | — |
 
 ## Scènes
@@ -100,4 +101,3 @@ Visuels provisoires, à remplacer :
 - Mannequin teinté pour l'invocation (cyan), le gardien (doré) et les
   ennemis (rouge). Pas d'animation d'attaque : geste de ramassage.
 - Sol uniforme en terre.
-- HUD en texte brut.

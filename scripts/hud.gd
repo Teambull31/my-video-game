@@ -1,24 +1,35 @@
 class_name Hud
 extends CanvasLayer
+## Interface : état du joueur, barre de construction, succès, messages.
 
-@export var inventory_label: Label
-@export var build_label: Label
-@export var tool_label: Label
+@export var health_bar: ProgressBar
 @export var health_label: Label
-@export var combat_label: Label
+@export var xp_bar: ProgressBar
 @export var progress_label: Label
 @export var shelter_label: Label
+@export var combat_label: Label
+@export var tool_label: Label
+@export var inventory_label: Label
+@export var build_bar: HBoxContainer
+@export var help_panel: Control
 @export var toast_label: Label
 @export var achievements_panel: Control
 @export var achievements_label: Label
 @export var toast_duration: float = 4.0
+@export var selected_color: Color = Color(1.0, 0.85, 0.3)
+@export var unaffordable_color: Color = Color(1.0, 0.45, 0.4, 0.75)
 
 var _toast_tween: Tween
+var _costs: Array[Dictionary] = []
+var _selected: int = 0
+var _items: Dictionary[StringName, int] = {}
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"achievements"):
 		achievements_panel.visible = not achievements_panel.visible
+	elif event.is_action_pressed(&"help"):
+		help_panel.visible = not help_panel.visible
 
 
 func show_achievements(text: String) -> void:
@@ -36,19 +47,42 @@ func show_toast(text: String) -> void:
 
 
 func show_inventory(items: Dictionary[StringName, int]) -> void:
-	inventory_label.text = "Inventaire : " + format_items(items)
+	_items = items
+	inventory_label.text = "Sac : " + format_items(items)
+	_refresh_build_bar()
 
 
-func show_build(display_name: String, cost: Dictionary[StringName, int]) -> void:
-	build_label.text = "Construction : %s (%s)" % [display_name, format_items(cost)]
+## Crée une case par bâtiment. Chaque entrée : {"name": String, "cost": Dictionary}.
+func set_buildables(entries: Array[Dictionary]) -> void:
+	_costs.clear()
+	for entry: Dictionary in entries:
+		var cost: Dictionary[StringName, int] = entry["cost"]
+		var slot := Label.new()
+		slot.text = "%s\n%s" % [entry["name"], format_items(cost)]
+		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		slot.custom_minimum_size = Vector2(100.0, 0.0)
+		slot.add_theme_font_size_override(&"font_size", 12)
+		build_bar.add_child(slot)
+		_costs.append(cost)
+	_refresh_build_bar()
+
+
+func select_build(index: int) -> void:
+	_selected = index
+	_refresh_build_bar()
 
 
 func show_health(hp: int, max_hp: int) -> void:
-	health_label.text = "PV : %d / %d" % [hp, max_hp]
+	health_bar.max_value = max_hp
+	health_bar.value = hp
+	health_label.text = "%d / %d" % [hp, max_hp]
 
 
 func show_progress(level: int, xp: int, xp_needed: int) -> void:
-	progress_label.text = "Niveau %d   XP : %d / %d" % [level, xp, xp_needed]
+	xp_bar.max_value = xp_needed
+	xp_bar.value = xp
+	progress_label.text = "Nv %d   %d / %d" % [level, xp, xp_needed]
 
 
 func show_shelter(text: String) -> void:
@@ -68,3 +102,12 @@ func format_items(items: Dictionary[StringName, int]) -> String:
 	for id: StringName in items:
 		parts.append("%d %s" % [items[id], id])
 	return "vide" if parts.is_empty() else ", ".join(parts)
+
+
+func _refresh_build_bar() -> void:
+	for index: int in _costs.size():
+		var affordable := true
+		for id: StringName in _costs[index]:
+			affordable = affordable and _items.get(id, 0) >= _costs[index][id]
+		var slot := build_bar.get_child(index) as Label
+		slot.modulate = selected_color if index == _selected else (Color.WHITE if affordable else unaffordable_color)
