@@ -1,0 +1,37 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/inventory.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/rock.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/wall.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/workbench.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="8"]
+
+[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "cursor", "respawn_timer")]
+script = ExtResource("1")
+resource_scenes = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
+buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7")])
+player = NodePath("Player")
+inventory = NodePath("Inventory")
+hud = NodePath("Hud")
+cursor = NodePath("Cursor")
+respawn_timer = NodePath("RespawnTimer")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="RespawnTimer" type="Timer" parent="."]
+wait_time = 4.0
+autostart = true
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(592, 336)
+
+[node name="Cursor" type="Polygon2D" parent="."]
+z_index = 1
+color = Color(1, 1, 1, 0.25)
+polygon = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+
+[node name="Hud" parent="." instance=ExtResource("8")]

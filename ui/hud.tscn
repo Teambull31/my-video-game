@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
+
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("inventory_label", "build_label")]
+script = ExtResource("1")
+inventory_label = NodePath("Box/InventoryLabel")
+build_label = NodePath("Box/BuildLabel")
+
+[node name="Box" type="VBoxContainer" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+mouse_filter = 2
+
+[node name="InventoryLabel" type="Label" parent="Box"]
+
+[node name="BuildLabel" type="Label" parent="Box"]
+
+[node name="HelpLabel" type="Label" parent="Box"]
+text = "ZQSD : bouger   E : récolter / démolir   Espace : construire   R : bâtiment suivant"
