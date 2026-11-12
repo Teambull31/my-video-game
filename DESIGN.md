@@ -55,6 +55,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   armure, bijou). Épée : attaque +3. Plastron : PV max +10. Amulette :
   attaque +1, PV max +5. Dans le sac (I), cliquer une pièce l'équipe,
   cliquer un emplacement la retire. Sauvegardé.
+- **Lisibilité du tour par tour** : pendant le tour du joueur, les cases
+  atteignables sont en bleu et la portée de l'Éclair en rouge
+  (`scripts/range_overlay.gd`). Clic sur une case bleue : s'y rendre. Clic
+  sur un ennemi : le frapper s'il est voisin, sinon lui lancer l'Éclair.
 - **Butin** : un ennemi vaincu lâche, selon `Combat.enemy_loot`, pierre
   (60 %), maïs (40 %), épée (12 %), plastron (12 %), amulette (8 %). Le
   butin va droit dans le sac. Une créature capturée ne lâche rien.

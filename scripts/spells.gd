@@ -13,6 +13,7 @@ const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3"]
 @export var player: Player
 @export var hud: Hud
 @export var turn_battle: TurnBattle
+@export var overlay: RangeOverlay
 ## Chaque sort : name, kind, power, range (cases), cooldown (s), cost (PA).
 @export var spells: Array[Dictionary] = [
 	{"name": "Éclair", "kind": Kind.BOLT, "power": 6, "range": 4, "cooldown": 2.0, "cost": 3},
@@ -28,6 +29,26 @@ const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3"]
 @export var bolt_duration: float = 0.2
 
 var _ready_at_msec: Array[int] = [0, 0, 0]
+
+
+func _ready() -> void:
+	turn_battle.target_clicked.connect(func(target: Fighter) -> void: cast(0, target))
+	turn_battle.state_changed.connect(func(_text: String) -> void: _show_range())
+
+
+## Pendant le tour du joueur : cases de déplacement et portée du premier sort.
+func _show_range() -> void:
+	var moves: Array[Vector2i] = []
+	var attacks: Array[Vector2i] = []
+	if turn_battle.active and turn_battle.can_act(0):
+		moves.assign(turn_battle.reachable().keys())
+		var reach: int = spells[0]["range"]
+		for x: int in range(-reach, reach + 1):
+			for y: int in range(-reach, reach + 1):
+				var cell := turn_battle.player_cell() + Vector2i(x, y)
+				if absi(x) + absi(y) <= reach and world.is_in_grid(cell):
+					attacks.append(cell)
+	overlay.show_cells(moves, attacks)
 
 
 func _process(_delta: float) -> void:
@@ -46,7 +67,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Lance le sort s'il est disponible. Renvoie vrai s'il a eu un effet.
-func cast(index: int) -> bool:
+## Sans cible donnée, le sort d'attaque vise l'ennemi le plus proche.
+func cast(index: int, target: Fighter = null) -> bool:
 	var spell := spells[index]
 	if turn_battle.active:
 		if not turn_battle.can_act(spell["cost"]):
@@ -58,7 +80,10 @@ func cast(index: int) -> bool:
 	var power: int = spell["power"] + power_per_level * (player.progression.level - 1)
 	match spell["kind"]:
 		Kind.BOLT:
-			var target := _nearest_hostile(spell["range"])
+			if target == null:
+				target = _nearest_hostile(spell["range"])
+			elif _steps_to(target) > spell["range"]:
+				target = null
 			if target == null:
 				hud.show_toast("%s : aucun ennemi à moins de %d cases" % [spell["name"], spell["range"]])
 				return false
@@ -93,14 +118,19 @@ func _cell(fighter: Fighter) -> Vector2i:
 	return Vector2i(Iso.world_to_grid(fighter.position).floor())
 
 
+## Distance en pas de grille entre le joueur et un combattant.
+func _steps_to(other: Fighter) -> int:
+	var offset := (_cell(other) - _cell(player)).abs()
+	return offset.x + offset.y
+
+
 ## Ennemi vivant le plus proche, à range cases au plus (distance en pas de grille).
 func _nearest_hostile(max_cells: int) -> Fighter:
 	var nearest: Fighter = null
 	var best := max_cells
 	for other: Fighter in get_tree().get_nodes_in_group(Fighter.GROUP):
-		var offset := (_cell(other) - _cell(player)).abs()
-		if other.team != player.team and other.health.hp > 0 and offset.x + offset.y <= best:
-			best = offset.x + offset.y
+		if other.team != player.team and other.health.hp > 0 and _steps_to(other) <= best:
+			best = _steps_to(other)
 			nearest = other
 	return nearest
 

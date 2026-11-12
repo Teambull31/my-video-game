@@ -596,6 +596,27 @@ func _initialize() -> void:
 	_check(screen.keys_label.text.begins_with("COMBAT AU TOUR PAR TOUR"), "l'aide suit le tour par tour")
 	duel._attack()
 	_check(hints.size() == 1 and hints[0].begins_with("Ennemi trop loin"), "au tour par tour, attaquer de loin explique quoi faire")
+	# Portées affichées, déplacement au clic, sort sur l'ennemi cliqué.
+	var overlay: RangeOverlay = main.get_node("RangeOverlay")
+	var start_cell: Vector2i = duel.player_cell()
+	var foe_cell: Vector2i = duel._cells[foe as Fighter]
+	_check(overlay.move_cells.size() >= 6 and not overlay.move_cells.has(foe_cell) and overlay.attack_cells.has(foe_cell), "le tour affiche les cases de déplacement et la portée du sort")
+	duel._click(Iso.cell_center(start_cell + Vector2i(9, 9)))
+	_check(hints.size() == 2 and duel.player_cell() == start_cell, "cliquer une case hors de portée ne déplace pas")
+	var step_cell: Vector2i = start_cell + Vector2i(-2, 0)
+	if not duel.reachable().has(step_cell):
+		step_cell = start_cell + Vector2i(0, 2)
+	await duel._click(Iso.cell_center(step_cell))
+	_check(duel.player_cell() == step_cell and duel._moves_left == 1, "cliquer une case bleue y mène et coûte les PM du trajet")
+	foe.health.restore()
+	var hp_before_bolt: int = foe.health.hp
+	duel._click(foe.position + Vector2(0, -90))
+	_check(foe.health.hp == hp_before_bolt, "un ennemi cliqué hors de portée du sort n'est pas touché")
+	duel._cells[fighter as Fighter] = start_cell
+	fighter.position = Iso.cell_center(start_cell)
+	duel._click(foe.position + Vector2(0, -90))
+	_check(foe.health.hp == hp_before_bolt - 6 and duel._actions_left == 3, "cliquer un ennemi à portée lui lance l'éclair")
+	duel._actions_left = 6
 	var allies_before: int = duel._units.size()
 	_check(magic.cast(2) and duel._units.size() == allies_before + 1 and duel._actions_left == 2, "le renfort entre dans le combat et coûte des PA")
 	_check(not magic.cast(0), "au tour par tour, pas de sort sans assez de PA")

@@ -6,6 +6,8 @@ signal state_changed(text: String)
 signal finished
 ## Conseil au joueur ; les {actions} sont remplacées par leur touche.
 signal hint(text: String)
+## Un ennemi hors de portée de corps à corps a été cliqué.
+signal target_clicked(target: Fighter)
 signal _turn_ended
 
 const ORTHOGONAL: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
@@ -44,7 +46,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _player_turn or _busy:
 		return
-	if event.is_action_pressed(&"attack") or event.is_action_pressed(&"harvest_click"):
+	if event.is_action_pressed(&"harvest_click"):
+		_click(world.get_global_mouse_position())
+	elif event.is_action_pressed(&"attack"):
 		_attack()
 	elif event.is_action_pressed(&"capture"):
 		_capture()
@@ -155,8 +159,55 @@ func _move_player(direction: Vector2i) -> void:
 	_after_player_action()
 
 
-func _attack() -> void:
-	var target := _adjacent_hostile(player)
+## Cases que le joueur peut atteindre ce tour, chacune avec la case d'où l'on vient.
+func reachable() -> Dictionary[Vector2i, Vector2i]:
+	var origin := _cells[player]
+	var parents: Dictionary[Vector2i, Vector2i] = {}
+	var frontier: Array[Vector2i] = [origin]
+	for depth: int in _moves_left:
+		var next_frontier: Array[Vector2i] = []
+		for cell: Vector2i in frontier:
+			for direction: Vector2i in ORTHOGONAL:
+				var neighbor := cell + direction
+				if neighbor != origin and not parents.has(neighbor) and _is_free(neighbor):
+					parents[neighbor] = cell
+					next_frontier.append(neighbor)
+		frontier = next_frontier
+	return parents
+
+
+func player_cell() -> Vector2i:
+	return _cells[player]
+
+
+## Clic : ennemi voisin = frapper, ennemi lointain = sort, case atteignable = s'y rendre.
+func _click(world_position: Vector2) -> void:
+	for unit: Fighter in _units:
+		# Le buste est à mi-hauteur du sprite, au-dessus des pieds.
+		if unit.team != player.team and world_position.distance_to(unit.position + Vector2(0.0, -90.0)) <= 110.0:
+			if _distance(player, unit) == 1:
+				_attack(unit)
+			else:
+				target_clicked.emit(unit)
+			return
+	var cell := Vector2i(Iso.world_to_grid(world_position).floor())
+	var parents := reachable()
+	if not parents.has(cell):
+		hint.emit("Case trop loin : tu ne peux aller que sur les cases bleues")
+		return
+	var path: Array[Vector2i] = []
+	while cell != _cells[player]:
+		path.push_front(cell)
+		cell = parents[cell]
+	for step: Vector2i in path:
+		_moves_left -= 1
+		await _step(player, step)
+	_after_player_action()
+
+
+func _attack(target: Fighter = null) -> void:
+	if target == null:
+		target = _adjacent_hostile(player)
 	if target == null:
 		hint.emit("Ennemi trop loin : avance avec {move_up}{move_left}{move_down}{move_right}, ou finis le tour avec {end_turn}")
 		return

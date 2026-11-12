@@ -67,7 +67,10 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       d'attaque et de PV.
 - [x] K1. Trois sorts (1, 2, 3) : Éclair à distance, Soin, Renfort. Temps
       de recharge en temps réel, coût en PA au tour par tour.
-- [ ] K. Classes, choix de la cible et portée affichée sur la grille.
+- [x] K2. Tour par tour : cases de déplacement (bleu) et portée de l'Éclair
+      (rouge) affichées ; clic sur une case pour s'y rendre, clic sur un
+      ennemi pour le viser.
+- [ ] K. Classes de personnage.
 - [ ] L. Village : PNJ, marchand, monnaie, quêtes.
 - [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
 - [ ] N. Jauge de restauration du monde alimentée par la base.

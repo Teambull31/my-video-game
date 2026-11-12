@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://scenes/spirit_altar.tscn" id="spirit_altar"]
 [ext_resource type="Script" path="res://scripts/spells.gd" id="spells"]
 [ext_resource type="Script" path="res://scripts/equipment.gd" id="equipment"]
+[ext_resource type="Script" path="res://scripts/range_overlay.gd" id="overlay"]
 [ext_resource type="PackedScene" path="res://scenes/tamed.tscn" id="tamed"]
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "ground", "cursor", "respawn_timer", "autosave_timer")]
@@ -70,6 +71,10 @@ script = ExtResource("10")
 grass_textures = Array[Texture2D]([ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
 dirt_textures = Array[Texture2D]([ExtResource("dirt_n"), ExtResource("dirt_e")])
 water_texture = ExtResource("water_tile")
+
+[node name="RangeOverlay" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("overlay")
 
 [node name="Cursor" type="Polygon2D" parent="."]
 z_index = -1
@@ -124,9 +129,10 @@ script = ExtResource("19")
 world = NodePath("../..")
 player = NodePath("../../Player")
 
-[node name="Spells" type="Node" parent="." node_paths=PackedStringArray("world", "player", "hud", "turn_battle")]
+[node name="Spells" type="Node" parent="." node_paths=PackedStringArray("world", "player", "hud", "turn_battle", "overlay")]
 process_mode = 3
 script = ExtResource("spells")
+overlay = NodePath("../RangeOverlay")
 world = NodePath("..")
 player = NodePath("../Player")
 hud = NodePath("../Hud")
