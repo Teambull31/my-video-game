@@ -151,7 +151,28 @@ def rock() -> None:
         blob(location, scale, stone[shade], rng, 0.16)
 
 
+def altar(color: tuple) -> None:
+    """Autel : socle de pierre à deux marches, quatre bornes, cristal lumineux."""
+    stone = material("AltarStone", (0.42, 0.41, 0.45), 0.8)
+    dark = material("AltarDark", (0.3, 0.29, 0.33), 0.8)
+    for radius, depth, z, mat in [(0.42, 0.1, 0.05, dark), (0.32, 0.12, 0.16, stone), (0.14, 0.2, 0.32, dark)]:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=radius, depth=depth, location=(0.0, 0.0, z))
+        add(bpy.context.object, mat)
+    for x, y in [(0.3, 0.3), (0.3, -0.3), (-0.3, 0.3), (-0.3, -0.3)]:
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.06, radius2=0.03, depth=0.3, location=(x, y, 0.25))
+        add(bpy.context.object, stone)
+    crystal = material("Crystal", color, 0.2)
+    bsdf = crystal.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Emission Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Emission Strength"].default_value = 1.2
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=(0.0, 0.0, 0.66))
+    gem = add(bpy.context.object, crystal)
+    gem.scale = (0.12, 0.12, 0.24)
+
+
 ASSETS = {
+    "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
+    "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "tree": tree, "rock": rock,
 }

@@ -135,10 +135,10 @@ Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
 
 Décors originaux : modèles 3D rendus en sprites isométriques par
 `tools/render_assets.py` (Blender), dans `assets/generated/` : herbe (4
-variantes), arbre, rocher, eau, chemin.
+variantes), arbre, rocher, eau, chemin, et les trois autels (socle de
+pierre et cristal lumineux : violet, doré, vert).
 
 Visuels provisoires, à remplacer :
 
-- Mur rond teinté en violet pour l'autel d'invocation.
 - Mannequin teinté pour l'invocation (cyan), le gardien (doré) et les
   ennemis (rouge). Pas d'animation d'attaque : geste de ramassage.

@@ -439,6 +439,13 @@ func _initialize() -> void:
 		if grown != null:
 			matching = matching and (grown.resource_id == &"pierre") == (ground.terrain_at(spawned) == Ground.Terrain.DIRT)
 	_check(main._resource_count > 20 and matching, "la pierre pousse sur la terre, le bois sur l'herbe")
+	# La suite a besoin d'un terrain dégagé : les ressources tirées au hasard gêneraient.
+	main.respawn_timer.stop()
+	for spawned: Vector2i in main._occupied.keys():
+		if main._occupied[spawned] is ResourceNode:
+			main._occupied[spawned].free()
+			main._vacate(spawned)
+	main._resource_count = 0
 
 	# Rues : chemin praticable par tous, marche plus rapide.
 	var road_cell: Vector2i = main.grid_size / 2 + Vector2i(2, 0)
@@ -590,7 +597,7 @@ func _initialize() -> void:
 	var duel: TurnBattle = main.get_node("Combat/TurnBattle")
 	var hints: Array[String] = []
 	duel.hint.connect(hints.append)
-	fighter.position = foe.position - Vector2(450, 0)
+	fighter.position = foe.position - Vector2(128, 64) * 3.0
 	duel.start()
 	await process_frame
 	_check(screen.keys_label.text.begins_with("COMBAT AU TOUR PAR TOUR"), "l'aide suit le tour par tour")
@@ -610,6 +617,8 @@ func _initialize() -> void:
 	_check(duel.player_cell() == step_cell and duel._moves_left == 1, "cliquer une case bleue y mène et coûte les PM du trajet")
 	foe.health.restore()
 	var hp_before_bolt: int = foe.health.hp
+	# Les sorts mesurent la distance sur la position : on éloigne le joueur de 7 cases.
+	fighter.position = Iso.cell_center(foe_cell + Vector2i(-7, 0))
 	duel._click(foe.position + Vector2(0, -90))
 	_check(foe.health.hp == hp_before_bolt, "un ennemi cliqué hors de portée du sort n'est pas touché")
 	duel._cells[fighter as Fighter] = start_cell

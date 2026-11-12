@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/altar.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/kenney/props/stoneWallRound_N.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/generated/altar_summon.png" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/summon.tscn" id="3"]
 
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
@@ -20,7 +20,6 @@ is_storage = true
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2")
 offset = Vector2(0, -181)
-modulate = Color(0.8, 0.55, 1, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
