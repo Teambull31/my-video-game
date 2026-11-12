@@ -16,6 +16,11 @@ extends Node
 @export var engage_distance: float = 500.0
 ## Un ennemi plus proche que cette distance fait passer l'aide en mode combat.
 @export var alert_distance: float = 900.0
+## Une créature se capture quand ses PV sont à cette part de son maximum, ou moins.
+@export var capture_threshold: float = 0.5
+@export var capture_cost: Dictionary[StringName, int] = {&"pierre": 3}
+## Objet reçu pour chaque créature capturée.
+@export var captured_item: StringName = &"esprit"
 
 var turn_based: bool = false
 
@@ -32,6 +37,7 @@ func _ready() -> void:
 	world.home_set.connect(func(spot: Vector2) -> void: home = spot)
 	player.health.died.connect(_on_player_died)
 	turn_battle.state_changed.connect(_show_state)
+	turn_battle.capture_handler = try_capture
 	turn_battle.hint.connect(func(text: String) -> void: hud.show_toast(hud.keys(text)))
 	player.attack_missed.connect(func() -> void: hud.show_toast("Aucun ennemi à portée : approche-toi jusqu'à le toucher"))
 	_show_state("")
@@ -49,9 +55,30 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"combat_mode"):
+	if event.is_action_pressed(&"capture"):
+		try_capture(player.nearest_hostile(player.attack_range))
+	elif event.is_action_pressed(&"combat_mode"):
 		turn_based = not turn_based
 		_show_state("")
+
+
+## Capture la créature si elle est affaiblie et que le joueur peut payer. Renvoie vrai si c'est fait.
+func try_capture(target: Fighter) -> bool:
+	if target == null:
+		hud.show_toast("Aucune créature à portée à capturer")
+		return false
+	if target.health.hp > target.health.max_hp * capture_threshold:
+		hud.show_toast("Trop vigoureuse : frappe-la jusqu'à la moitié de ses PV, puis capture")
+		return false
+	if not world.inventory.spend(capture_cost):
+		hud.show_toast("Il faut %s pour capturer" % hud.format_items(capture_cost))
+		return false
+	world.inventory.add(captured_item, 1)
+	world.report_capture()
+	hud.show_toast("Créature capturée ! Pose un autel de l'esprit pour l'invoquer")
+	# Elle quitte le terrain sans compter comme une victoire.
+	target.health.damage(target.health.hp)
+	return true
 
 
 func save_data() -> Dictionary:

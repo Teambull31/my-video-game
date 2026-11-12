@@ -28,8 +28,8 @@ extends CanvasLayer
 ## Aide des touches selon la situation ; les {actions} sont remplacées par leur touche.
 @export var key_hints: Dictionary[StringName, String] = {
 	&"explore": "Touches\n{move_up}{move_left}{move_down}{move_right} ou clic sur le sol : bouger\n{interact} ou clic : récolter, utiliser\n{build} : construire   {build_next} : bâtiment suivant\n{demolish} : démolir\n{inventory} : sac   {options} : options",
-	&"combat": "COMBAT : un ennemi approche\n{attack} ou clic sur l'ennemi : frapper\nIl doit être tout près de toi\n{move_up}{move_left}{move_down}{move_right} : bouger, reculer pour récupérer\n{combat_mode} : passer au tour par tour\nVaincu, tu reviens à ton lit",
-	&"turn": "COMBAT AU TOUR PAR TOUR\n{move_up}{move_left}{move_down}{move_right} : avancer d'une case (1 PM)\n{attack} ou clic : frapper l'ennemi voisin (3 PA)\n{end_turn} : finir le tour\nL'ennemi doit être sur une case à côté,\npas en diagonale",
+	&"combat": "COMBAT : un ennemi approche\n{attack} ou clic sur l'ennemi : frapper\nIl doit être tout près de toi\n{capture} : capturer un ennemi affaibli (PV à moitié, 3 pierre)\n{move_up}{move_left}{move_down}{move_right} : bouger, reculer pour récupérer\n{combat_mode} : passer au tour par tour\nVaincu, tu reviens à ton lit",
+	&"turn": "COMBAT AU TOUR PAR TOUR\n{move_up}{move_left}{move_down}{move_right} : avancer d'une case (1 PM)\n{attack} ou clic : frapper l'ennemi voisin (3 PA)\n{capture} : capturer l'ennemi voisin affaibli (3 PA, 3 pierre)\n{end_turn} : finir le tour\nL'ennemi doit être sur une case à côté,\npas en diagonale",
 }
 @export var combat_hint_color: Color = Color(1.0, 0.6, 0.5)
 ## Noms français des touches que le moteur nomme en anglais.
@@ -136,8 +136,8 @@ func set_buildables(entries: Array[Dictionary]) -> void:
 		slot.text = "%s\n%s" % [entry["name"], format_items(cost)]
 		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		slot.custom_minimum_size = Vector2(100.0, 0.0)
-		slot.add_theme_font_size_override(&"font_size", 12)
+		slot.custom_minimum_size = Vector2(84.0, 0.0)
+		slot.add_theme_font_size_override(&"font_size", 11)
 		build_bar.add_child(slot)
 		_costs.append(cost)
 	_refresh_build_bar()

@@ -486,6 +486,34 @@ func _initialize() -> void:
 	fighter.position = foe.position - Vector2(120, 0)
 	main._click(foe.position + Vector2(0, -90))
 	_check(foe.health.hp == foe.health.max_hp - fighter.attack_damage, "cliquer un ennemi proche le frappe")
+
+	# Capture : créature affaiblie, coût, esprit, autel de l'esprit.
+	var combat_node: Combat = main.get_node("Combat")
+	var bag: Inventory = main.inventory
+	bag.items.clear()
+	var prey: AiFighter = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	prey.speed = 0.0
+	prey.attack_damage = 0
+	prey.position = fighter.position + Vector2(0, 2000)
+	main.add_child(prey)
+	_check(not combat_node.try_capture(null) and not combat_node.try_capture(prey), "pas de capture sans cible ni sur une créature en pleine forme")
+	prey.health.damage(prey.health.max_hp - 5)
+	_check(not combat_node.try_capture(prey) and prey.health.hp == 5, "pas de capture sans de quoi payer")
+	bag.add(&"pierre", 7)
+	var kills_before: int = main.get_node("Achievements").stats.get(&"kills", 0)
+	_check(combat_node.try_capture(prey) and bag.items.get(&"esprit", 0) == 1 and bag.items[&"pierre"] == 4, "une créature affaiblie se capture contre 3 pierre et donne un esprit")
+	await process_frame
+	_check(not is_instance_valid(prey) and main.get_node("Achievements").stats.get(&"captures", 0) == 1 and main.get_node("Achievements").stats.get(&"kills", 0) == kills_before, "la créature capturée quitte le terrain, comptée comme capture et non comme victoire")
+	var spirit_cell: Vector2i = main.grid_size / 2 + Vector2i(-2, 0)
+	var spirit_altar: Altar = main.buildable_scenes[11].instantiate()
+	_check(bag.spend(spirit_altar.cost) and bag.items[&"esprit"] == 0, "l'autel de l'esprit coûte un esprit")
+	main._add_building(spirit_altar, spirit_cell)
+	main.building_built.emit(spirit_altar)
+	await process_frame
+	_check(spirit_altar.summon is AiFighter and (spirit_altar.summon as AiFighter).team == Fighter.Team.PLAYER and main.get_node("Achievements").stats.get(&"spirit_altars", 0) == 1, "l'autel de l'esprit invoque la créature dans le camp du joueur")
+	spirit_altar.free()
+	main._vacate(spirit_cell)
+	await process_frame
 	screen.keys_toggle.button_pressed = false
 	_check(not screen.keys_panel.visible and screen.save_data() == {"show_keys": false}, "l'option masque l'aide des touches")
 	screen.load_data({"show_keys": true})

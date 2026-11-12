@@ -14,6 +14,8 @@ const STEPS: Array[Dictionary] = [
 	{"text": "Pose une scierie : elle change le bois en planches toute seule.", "stat": &"crafted", "goal": 4, "reward": {&"planche": 4}},
 	{"text": "Ferme une pièce avec des murs et une porte, puis entre : tu y récupères tes PV plus vite.", "stat": &"comfort", "goal": 1, "reward": {&"planche": 3}},
 	{"text": "Des ennemis arrivent du bord de la carte. F pour attaquer, T pour passer au tour par tour.", "stat": &"kills", "goal": 1, "reward": {&"bois": 10, &"pierre": 10}},
+	{"text": "Capture une créature : frappe un ennemi jusqu'à la moitié de ses PV, puis {capture} (3 pierre). Tu reçois un esprit.", "stat": &"captures", "goal": 1, "reward": {&"pierre": 8}},
+	{"text": "Pose un autel de l'esprit (1 esprit, 4 pierre) : la créature capturée combat pour toi.", "stat": &"spirit_altars", "goal": 1, "reward": {&"planche": 6, &"brique": 6}},
 ]
 
 @export var achievements: Achievements
@@ -57,7 +59,7 @@ func update() -> void:
 		hud.show_objective(done_text)
 	else:
 		var goal: int = STEPS[step]["goal"]
-		hud.show_objective("Objectif %d/%d : %s (%d / %d)" % [step + 1, STEPS.size(), STEPS[step]["text"], mini(achievements.stats.get(STEPS[step]["stat"], 0), goal), goal])
+		hud.show_objective("Objectif %d/%d : %s (%d / %d)" % [step + 1, STEPS.size(), hud.keys(STEPS[step]["text"]), mini(achievements.stats.get(STEPS[step]["stat"], 0), goal), goal])
 
 
 func save_data() -> Dictionary:

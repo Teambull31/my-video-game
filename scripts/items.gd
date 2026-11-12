@@ -7,6 +7,7 @@ const DATA: Dictionary[StringName, Dictionary] = {
 	&"planche": {"name": "Planche", "description": "Bois travaillé par la scierie. Sert aux portes, aux lits, à l'autel du gardien.", "color": Color(0.85, 0.66, 0.38)},
 	&"brique": {"name": "Brique", "description": "Pierre taillée. Sert à l'autel du gardien.", "color": Color(0.75, 0.35, 0.25)},
 	&"maïs": {"name": "Maïs", "description": "Nourriture produite par les champs. Mangé tout seul quand tu es blessé.", "color": Color(0.95, 0.82, 0.25)},
+	&"esprit": {"name": "Esprit", "description": "Créature capturée. Sert à bâtir un autel de l'esprit, qui l'invoque à tes côtés.", "color": Color(0.45, 1.0, 0.5)},
 }
 
 

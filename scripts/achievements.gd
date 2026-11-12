@@ -16,6 +16,8 @@ const LIST: Array[Dictionary] = [
 	{"title": "Industriel", "stat": &"crafted", "goal": 30},
 	{"title": "Premier combat gagné", "stat": &"kills", "goal": 1},
 	{"title": "Chasseur", "stat": &"kills", "goal": 20},
+	{"title": "Dompteur", "stat": &"captures", "goal": 1},
+	{"title": "Ménagerie", "stat": &"captures", "goal": 10},
 	{"title": "Outil parfait", "stat": &"tool", "goal": 4},
 	{"title": "Chez soi", "stat": &"comfort", "goal": 5},
 	{"title": "Aventurier", "stat": &"level", "goal": 5},
@@ -36,6 +38,7 @@ func _ready() -> void:
 	world.building_built.connect(_on_built)
 	world.materials_delivered.connect(func(amount: int) -> void: add(&"deliveries", amount))
 	world.materials_crafted.connect(func(amount: int) -> void: add(&"crafted", amount))
+	world.creature_captured.connect(add.bind(&"captures", 1))
 	world.tool_upgraded.connect(func(level: int) -> void: raise(&"tool", level))
 	shelter.comfort_changed.connect(func(comfort: int) -> void: raise(&"comfort", comfort))
 	player.defeated.connect(func(_target: Fighter) -> void: add(&"kills", 1))
@@ -77,6 +80,8 @@ func _on_built(building: Building) -> void:
 	add(&"builds", 1)
 	if building is Altar:
 		add(&"summons", 1)
+	if building.cost.has(&"esprit"):
+		add(&"spirit_altars", 1)
 
 
 func _refresh() -> void:

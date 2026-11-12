@@ -51,6 +51,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   clavier lues dans l'Input Map. Masquable dans les options (Échap), choix
   sauvegardé. Clic sur un ennemi : frapper s'il est à portée, sinon
   s'approcher. Une attaque sans cible à portée affiche un conseil.
+- **Capture** : un ennemi dont les PV sont à la moitié ou moins se capture
+  (C, 3 pierre ; 3 PA au tour par tour). Il donne un « esprit ». L'« Autel
+  de l'esprit » (1 esprit, 4 pierre) invoque la créature, qui combat pour
+  le joueur. Expliqué par deux objectifs du tutoriel et par l'aide des
+  touches en combat.
 - **Rues** : le « Chemin » (1 pierre) se pose comme un bâtiment, se traverse
   (alliés et ennemis) et multiplie par 1,5 la vitesse du joueur et des
   invocations.
@@ -61,10 +66,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 - **Sac** : fenêtre de 20 cases (I), une case par sorte d'objet, fiche au
   survol. Catalogue dans `scripts/items.gd`. Icônes provisoires : carrés de
   couleur.
-- **Tutoriel** : 8 objectifs guidés (récolter, construire, améliorer l'outil,
-  invoquer, livrer, produire, s'abriter, combattre), affichés dans le panneau
+- **Tutoriel** : 10 objectifs guidés (récolter, construire, améliorer l'outil,
+  invoquer, livrer, produire, s'abriter, combattre, capturer, invoquer la
+  créature capturée), affichés dans le panneau
   d'état, chacun avec une récompense en matériaux.
-- **Succès** : 13 objectifs (récolte, construction, invocation, livraison,
+- **Succès** : 15 objectifs (récolte, construction, invocation, livraison,
   combat, outil, confort, niveau), liste dans `scripts/achievements.gd`.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 

@@ -59,7 +59,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       tour par tour), masquable dans les options (Échap) ; clic sur un ennemi
       pour l'attaquer ; message quand l'attaque ne peut pas porter.
 - [x] H. Rues : chemins constructibles qui accélèrent la marche.
-- [ ] I. Créatures sauvages à capturer puis invoquer, avec explication
+- [x] I. Créatures sauvages à capturer puis invoquer, avec explication
       en jeu.
 - [ ] J. Équipement (arme, armure, amulette) et butin des ennemis,
       caractéristiques du personnage.

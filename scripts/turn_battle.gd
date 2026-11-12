@@ -25,6 +25,8 @@ const MOVE_ACTIONS: Dictionary[StringName, Vector2i] = {
 @export var radius: float = 6.0
 
 var active: bool = false
+## Fonction appelée pour capturer une créature ; renvoie vrai si elle est capturée.
+var capture_handler: Callable
 
 var _units: Array[Fighter] = []
 var _cells: Dictionary[Fighter, Vector2i] = {}
@@ -44,6 +46,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"attack") or event.is_action_pressed(&"harvest_click"):
 		_attack()
+	elif event.is_action_pressed(&"capture"):
+		_capture()
 	elif event.is_action_pressed(&"end_turn"):
 		_end_turn()
 	else:
@@ -137,6 +141,14 @@ func _attack() -> void:
 	_actions_left -= attack_cost
 	player.strike(target)
 	_after_player_action()
+
+
+func _capture() -> void:
+	if _actions_left < attack_cost:
+		hint.emit("Plus assez de PA : finis le tour avec {end_turn}")
+	elif capture_handler.call(_adjacent_hostile(player)):
+		_actions_left -= attack_cost
+		_after_player_action()
 
 
 func _after_player_action() -> void:

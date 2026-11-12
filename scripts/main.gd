@@ -9,6 +9,7 @@ signal building_built(building: Building)
 signal materials_delivered(amount: int)
 signal tool_upgraded(level: int)
 signal materials_crafted(amount: int)
+signal creature_captured
 
 ## Les nœuds de ce groupe sont sauvegardés par leur nom, via save_data et load_data.
 const PERSIST_GROUP := &"persist"
@@ -348,6 +349,11 @@ func next_waypoint(from: Vector2, to: Vector2, through_doors: bool) -> Vector2:
 	var start := Vector2i(Iso.world_to_grid(from).floor())
 	var next := next_cell(start, Vector2i(Iso.world_to_grid(to).floor()), through_doors)
 	return to if next == start else Iso.cell_center(next)
+
+
+## Appelé par le combat quand une créature est capturée.
+func report_capture() -> void:
+	creature_captured.emit()
 
 
 ## Multiplicateur de vitesse de la case sous ce point (chemin).
