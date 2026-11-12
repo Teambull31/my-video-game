@@ -797,6 +797,45 @@ def icon_wood() -> None:
         log((x, y, z), "x", 0.7, 0.085, bark, rings)
 
 
+def pine() -> None:
+    """Sapin de la forêt de l'est : tronc d'écorce et étages d'aiguilles sombres."""
+    rng = random.Random(71)
+    bark = bumpy(noisy_material("PineTrunk", (0.14, 0.08, 0.05), (0.3, 0.2, 0.12), 18.0, 4.0), 40.0, 0.4)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.08, radius2=0.03, depth=1.2, location=(0.0, 0.0, 0.6))
+    smooth(add(bpy.context.object, bark))
+    needles = bumpy(noisy_material("Needles", (0.03, 0.14, 0.04), (0.14, 0.34, 0.1), 30.0, 5.0), 120.0, 0.8)
+    for k, (z, radius) in enumerate([(0.42, 0.38), (0.63, 0.31), (0.83, 0.25), (1.01, 0.18), (1.17, 0.11)]):
+        bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=radius, radius2=0.0, depth=0.38, location=(0.0, 0.0, z))
+        tier = smooth(add(bpy.context.object, needles))
+        tier.rotation_euler = (rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), k * 0.4)
+        # Bord dentelé : les sommets du bas s'écartent au hasard.
+        for vertex in tier.data.vertices:
+            if vertex.co.z < 0.0:
+                vertex.co.x *= rng.uniform(0.85, 1.15)
+                vertex.co.y *= rng.uniform(0.85, 1.15)
+                vertex.co.z -= rng.uniform(0.0, 0.06)
+
+
+def crystal_cluster(scale: float = 1.0) -> None:
+    """Grappe de cristaux turquoise lumineux sur un socle de pierre."""
+    rng = random.Random(72)
+    stone = bumpy(noisy_material("CrystalBase", (0.26, 0.26, 0.28), (0.48, 0.47, 0.46), 9.0, 6.0), 25.0, 0.5)
+    blob((0.0, 0.0, 0.05 * scale), (0.28 * scale, 0.24 * scale, 0.1 * scale), stone, rng, 0.2)
+    smooth(bpy.context.object)
+    gem = glowing("Crystal", (0.1, 0.65, 0.7), 0.35)
+    gem.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.05
+    for height, tilt, turn, offset in [(0.62, 0.0, 0.0, (0.0, 0.0)), (0.42, 0.6, 0.6, (0.16, 0.06)),
+                                       (0.36, 0.65, 2.4, (-0.12, 0.1)), (0.3, 0.7, 4.2, (-0.06, -0.15)), (0.26, 0.75, 5.3, (0.1, -0.14))]:
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.08 * scale, radius2=0.0, depth=height * scale,
+                                        location=(offset[0] * scale, offset[1] * scale, 0.08 * scale + height * scale / 2))
+        shard = add(bpy.context.object, gem)
+        shard.rotation_euler = (math.cos(turn) * tilt, math.sin(turn) * tilt, rng.uniform(0.0, 1.0))
+
+
+def icon_crystal() -> None:
+    crystal_cluster(0.75)
+
+
 def icon_stone() -> None:
     stone = bumpy(noisy_material("IconStone", (0.32, 0.32, 0.34), (0.6, 0.59, 0.58), 7.0, 3.0), 25.0, 0.5)
     clouds = bpy.data.textures.new("IconClouds", "CLOUDS")
@@ -968,7 +1007,7 @@ def icon_coin() -> None:
 
 ICONS = {"icons/piece": icon_coin, "icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
          "icons/mais": icon_corn, "icons/esprit": icon_spirit, "icons/epee": icon_sword, "icons/plastron": icon_breastplate,
-         "icons/amulette": icon_amulet}
+         "icons/amulette": icon_amulet, "icons/cristal": icon_crystal}
 ICON_SIZE = 128
 
 
@@ -1180,6 +1219,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,
+    "pine": pine, "crystal": crystal_cluster,
     "fx/bolt": fx_bolt, "fx/heal": fx_heal, "fx/summon": fx_summon,
 }
 

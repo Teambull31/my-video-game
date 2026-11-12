@@ -5,7 +5,7 @@ extends StaticBody2D
 const COIN := &"pièce"
 
 ## Prix payé au joueur pour une unité de chaque matériau.
-@export var buys: Dictionary[StringName, int] = {&"bois": 1, &"pierre": 1, &"planche": 3, &"brique": 3, &"maïs": 2}
+@export var buys: Dictionary[StringName, int] = {&"bois": 1, &"pierre": 1, &"planche": 3, &"brique": 3, &"maïs": 2, &"cristal": 12}
 ## Prix demandé au joueur pour chaque objet vendu.
 @export var sells: Dictionary[StringName, int] = {&"épée": 25, &"plastron": 25, &"amulette": 30}
 

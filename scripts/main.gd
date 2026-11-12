@@ -36,6 +36,14 @@ const PERSIST_GROUP := &"persist"
 @export var zone_bias: float = 0.8
 ## Obstacle invisible posé sur chaque case d'eau.
 @export var water_scene: PackedScene
+@export_group("Forêt de l'est")
+## Arbres de la forêt (zone : Ground.forest_from_x), et ressource rare qui n'y pousse que là.
+@export var forest_tree_scene: PackedScene
+@export var forest_rare_scene: PackedScene
+@export_range(0.0, 1.0) var forest_rare_chance: float = 0.12
+## Nombre de ressources tenues en forêt, en plus de max_resources.
+@export var forest_max: int = 70
+@export_group("")
 @export_group("Village")
 ## Faux : ni marchand, ni maisons, ni villageois (tests).
 @export var build_village: bool = true
@@ -61,6 +69,7 @@ const PERSIST_GROUP := &"persist"
 
 var _occupied: Dictionary[Vector2i, Node2D] = {}
 var _resource_count: int = 0
+var _forest_count: int = 0
 var _build_index: int = 0
 ## Deux grilles de chemins : les alliés passent les portes, les ennemis non.
 var _ally_paths := AStarGrid2D.new()
@@ -102,6 +111,9 @@ func _ready() -> void:
 	hud.show_tool(player.harvest_power, "E sur un atelier pour améliorer")
 	for i in initial_resources:
 		_spawn_resource()
+	# Tirages en trop : une partie tombe sur des cases prises.
+	for i in forest_max * 3:
+		_spawn_forest()
 
 
 func _process(_delta: float) -> void:
@@ -352,10 +364,11 @@ func _add_building(building: Building, cell: Vector2i) -> void:
 
 
 func _spawn_resource() -> void:
+	_spawn_forest()
 	if _resource_count >= max_resources:
 		return
 	var cell := Vector2i(randi_range(0, grid_size.x - 1), randi_range(0, grid_size.y - 1))
-	if not _is_free(cell):
+	if not _is_free(cell) or ground.is_forest(cell):
 		return
 	var favored := dirt_resource_scene if ground.terrain_at(cell) == Ground.Terrain.DIRT else grass_resource_scene
 	var scene: PackedScene = favored if randf() < zone_bias else resource_scenes.pick_random()
@@ -363,6 +376,22 @@ func _spawn_resource() -> void:
 	node.depleted.connect(_on_depleted.bind(cell))
 	_place(node, cell)
 	_resource_count += 1
+
+
+## Forêt dense : sapins, et parfois un cristal (ressource rare).
+func _spawn_forest() -> void:
+	if forest_tree_scene == null or ground.forest_from_x < 0 or ground.forest_from_x >= grid_size.x or _forest_count >= forest_max:
+		return
+	var cell := Vector2i(randi_range(ground.forest_from_x, grid_size.x - 1), randi_range(0, grid_size.y - 1))
+	if not _is_free(cell):
+		return
+	var scene := forest_rare_scene if randf() < forest_rare_chance else forest_tree_scene
+	var node := scene.instantiate() as ResourceNode
+	node.depleted.connect(func() -> void:
+		_vacate(cell)
+		_forest_count -= 1)
+	_place(node, cell)
+	_forest_count += 1
 
 
 func _on_depleted(cell: Vector2i) -> void:

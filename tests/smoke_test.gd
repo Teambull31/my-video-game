@@ -18,6 +18,8 @@ func _initialize() -> void:
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
 	main.initial_resources = 0
+	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
+	main.get_node("Ground").forest_from_x = -1
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
 	await process_frame
@@ -420,6 +422,8 @@ func _initialize() -> void:
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
 	main.initial_resources = 0
+	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
+	main.get_node("Ground").forest_from_x = -1
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
 	await process_frame
@@ -439,6 +443,8 @@ func _initialize() -> void:
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
 	main.initial_resources = 0
+	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
+	main.get_node("Ground").forest_from_x = -1
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
 	await process_frame
@@ -450,6 +456,8 @@ func _initialize() -> void:
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
 	main.initial_resources = 0
+	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
+	main.get_node("Ground").forest_from_x = -1
 	main.zone_bias = 1.0
 	root.add_child(main)
 	await process_frame
@@ -807,6 +815,24 @@ func _initialize() -> void:
 	for slot: Node in screen.build_bar.get_children():
 		thumbs_ok = thumbs_ok and (slot.get_node("Thumbnail") as TextureRect).texture is AtlasTexture
 	_check(thumbs_ok, "chaque bâtiment a sa vignette dans la barre")
+	# Forêt de l'est : sapins denses et cristaux, cristaux seulement là.
+	var woods: Ground = main.ground
+	woods.forest_from_x = 23
+	for i in main.forest_max * 3:
+		main._spawn_forest()
+	var forest_nodes: Array[ResourceNode] = []
+	var forest_ok := true
+	for resource: Node in main.get_children():
+		if resource is ResourceNode and resource.scene_file_path in [main.forest_tree_scene.resource_path, main.forest_rare_scene.resource_path]:
+			forest_ok = forest_ok and woods.is_forest(Vector2i(Iso.world_to_grid(resource.position).floor()))
+			forest_nodes.append(resource)
+	_check(forest_ok and forest_nodes.size() >= 30 and main._forest_count == forest_nodes.size() and Items.get_item(&"cristal")["icon"] != "", "forêt dense à l'est, cristaux seulement en forêt")
+	forest_nodes[0].depleted.emit()
+	_check(main._forest_count == forest_nodes.size() - 1, "un arbre abattu libère sa place en forêt")
+	for resource: ResourceNode in forest_nodes:
+		main._vacate(Vector2i(Iso.world_to_grid(resource.position).floor()))
+		resource.free()
+	woods.forest_from_x = -1
 	# Marche fluide : 8 images par pas pour le héros et les villageois.
 	var walk_frames: SpriteFrames = load("res://assets/hero_frames.tres")
 	var villager_frames: SpriteFrames = load("res://assets/villager_frames.tres")

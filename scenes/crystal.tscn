@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/resource_node.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/generated/crystal.png" id="2"]
+
+[sub_resource type="ConvexPolygonShape2D" id="shape"]
+points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
+
+[node name="Crystal" type="StaticBody2D"]
+script = ExtResource("1")
+resource_id = &"cristal"
+hits_required = 6
+yield_amount = 1
+chip_color = Color(0.3, 0.9, 0.85, 1)
+hit_sound = &"stone"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+offset = Vector2(0, -181)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

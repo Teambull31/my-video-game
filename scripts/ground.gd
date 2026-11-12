@@ -24,6 +24,11 @@ enum Terrain { GRASS, DIRT, WATER }
 @export var dry_radius: float = 5.0
 ## Pas d'eau sur cette largeur de bord (arrivée des ennemis).
 @export var dry_border: int = 2
+@export_group("Forêt de l'est")
+## Les cases à partir de cette colonne forment la forêt (sol plus sombre). -1 : pas de forêt.
+@export var forest_from_x: int = 23
+@export var forest_tint: Color = Color(0.68, 0.8, 0.68)
+@export_group("")
 
 var grid_size: Vector2i:
 	set(value):
@@ -57,13 +62,18 @@ func _draw() -> void:
 					texture = grass_textures[hash(cell) % grass_textures.size()]
 				Terrain.DIRT:
 					texture = dirt_textures[hash(cell) % dirt_textures.size()]
-			draw_texture(texture, Iso.cell_center(cell) - texture_origin)
+			draw_texture(texture, Iso.cell_center(cell) - texture_origin, forest_tint if is_forest(cell) else Color.WHITE)
 	# Deuxième passe : les décors dépassent un peu de leur case, rien ne doit les couper.
 	for y in grid_size.y:
 		for x in grid_size.x:
 			var decor := decor_at(Vector2i(x, y))
 			if decor != null:
-				draw_texture(decor, Iso.cell_center(Vector2i(x, y)) - texture_origin)
+				draw_texture(decor, Iso.cell_center(Vector2i(x, y)) - texture_origin, forest_tint if is_forest(Vector2i(x, y)) else Color.WHITE)
+
+
+## Case de la forêt dense de l'est.
+func is_forest(cell: Vector2i) -> bool:
+	return forest_from_x >= 0 and cell.x >= forest_from_x
 
 
 ## Décor de la case, ou null. Fixé par la position : il ne change pas d'une partie à l'autre.

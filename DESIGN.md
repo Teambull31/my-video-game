@@ -87,6 +87,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   L'eau bloque la marche, la construction et les chemins ; départ et bords
   restent au sec. Les arbres poussent sur l'herbe, les rochers sur la terre
   (80 % des cas).
+- **Forêt de l'est** : colonnes x ≥ 23 (`Ground.forest_from_x`), sol plus
+  sombre. Jusqu'à 70 ressources en plus du reste du monde : sapins (bois,
+  modèle `pine`) et, une fois sur 8, un cristal turquoise (`crystal`, 6 coups,
+  1 « cristal », ressource rare) que le marchand paie 12 pièces. Rien
+  d'autre n'y pousse ; la forêt repousse au rythme des autres ressources.
 - **Barre de construction** : une case par bâtiment, avec sa vignette
   (bas du sprite, `Hud.thumbnail_region`), son nom et son coût ; la case
   choisie est dorée, celles qu'on ne peut pas payer sont rougies.
