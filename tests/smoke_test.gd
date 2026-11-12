@@ -12,6 +12,7 @@ func _initialize() -> void:
 		quit(1))
 	# Les tests ne touchent jamais les vraies sauvegardes du joueur.
 	SaveGame.slot_base = "user://test_save"
+	Settings.path = "user://test_settings.cfg"
 	SaveGame.path = "user://test_save.json"
 	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -799,6 +800,16 @@ func _initialize() -> void:
 	menu.free()
 	MainMenu.slot = 0
 	SaveGame.path = test_path
+	# Options : volume des bruitages et plein écran, gardés dans le fichier de réglages.
+	screen.volume_slider.value = 0.0
+	_check(Sfx.volume_db <= -79.0, "volume à zéro : silence")
+	screen.volume_slider.value = 1.0
+	screen.fullscreen_toggle.button_pressed = true
+	Settings.volume = 0.3
+	Settings.fullscreen = false
+	Settings.load_file()
+	_check(is_equal_approx(Settings.volume, 1.0) and Settings.fullscreen and is_equal_approx(Sfx.volume_db, 0.0), "les options sont gardées dans le fichier de réglages")
+	DirAccess.remove_absolute(Settings.path)
 	# Laisse le serveur audio relâcher les sons en cours avant de quitter.
 	Sfx._release()
 	await create_timer(0.2).timeout

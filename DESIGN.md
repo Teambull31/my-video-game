@@ -141,6 +141,12 @@ emplacements de sauvegarde (liste avec niveau et nombre de bâtiments) :
 l'emplacement 1 reste `user://save.json`, les autres `save_2.json`,
 `save_3.json`. Les tests utilisent `user://test_save*`.
 
+## Réglages
+
+`scripts/settings.gd` : volume des bruitages (0 à 1, échelle en dB) et
+plein écran, dans les options (Échap), gardés dans `user://settings.cfg`
+pour toutes les parties, appliqués dès le menu principal.
+
 ## Contrôles
 
 | Action | Clavier | Manette |

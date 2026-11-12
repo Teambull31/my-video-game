@@ -13,6 +13,7 @@ static var slot: int = 0
 
 
 func _ready() -> void:
+	Settings.load_file()
 	for index: int in SaveGame.SLOTS:
 		slot_choice.add_item(SaveGame.summary(index))
 	slot_choice.item_selected.connect(select_slot)

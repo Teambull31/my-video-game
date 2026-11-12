@@ -92,7 +92,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] P1. Menu principal « Terres d'Esprit » : continuer, nouvelle partie,
       quitter, sur une image composée des rendus Blender.
 - [x] P2. Trois emplacements de sauvegarde, résumés et choisis dans le menu.
-- [ ] P3. Options : volume, plein écran.
+- [x] P3. Options : volume des bruitages et plein écran, dans
+      `user://settings.cfg`, communs à toutes les sauvegardes.
 - [x] Q1. Graphismes : arbre, rocher et sol en herbe modélisés et rendus
       avec Blender (`tools/render_assets.py`).
 - [x] Q2. Graphismes : les trois autels modélisés avec Blender.

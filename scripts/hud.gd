@@ -41,6 +41,8 @@ signal trade_requested(merchant: Merchant, id: StringName, selling: bool)
 @export var keys_toggle: CheckButton
 @export var class_choice: OptionButton
 @export var class_label: Label
+@export var volume_slider: HSlider
+@export var fullscreen_toggle: CheckButton
 @export var shop_panel: Control
 @export var shop_rows: VBoxContainer
 ## Aide des touches selon la situation ; les {actions} sont remplacées par leur touche.
@@ -70,6 +72,18 @@ func _ready() -> void:
 		slot.clicked.connect(func(_id: StringName) -> void: equipment_clicked.emit(slot_name))
 		equipment_row.add_child(slot)
 	keys_toggle.toggled.connect(func(shown: bool) -> void: keys_panel.visible = shown)
+	Settings.load_file()
+	volume_slider.set_value_no_signal(Settings.volume)
+	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
+	volume_slider.value_changed.connect(func(value: float) -> void:
+		Settings.volume = value
+		Settings.apply()
+		Settings.save_file()
+		Sfx.play(&"coin"))
+	fullscreen_toggle.toggled.connect(func(on: bool) -> void:
+		Settings.fullscreen = on
+		Settings.apply()
+		Settings.save_file())
 	for id: StringName in HeroClass.CLASSES:
 		class_choice.add_item(HeroClass.CLASSES[id]["name"])
 		class_choice.set_item_metadata(class_choice.item_count - 1, id)
