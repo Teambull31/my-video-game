@@ -12,7 +12,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 
 ## Mécaniques
 
-- **Récolte** : frapper une ressource (tas de bois, ruine de pierre) plusieurs fois pour
+- **Récolte** : frapper une ressource (arbre, rocher) plusieurs fois pour
   obtenir des matériaux. Les ressources repoussent.
 - **Construction** : poser des bâtiments sur la grille isométrique contre des
   matériaux. Démolir rembourse.
@@ -100,11 +100,14 @@ Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
 `SpriteFrames` des personnages sont générés par
 `tools/make_sprite_frames.py`.
 
+Décors originaux : modèles 3D rendus en sprites isométriques par
+`tools/render_assets.py` (Blender), dans `assets/generated/` : herbe (4
+variantes), arbre, rocher, chemin et eau (ces deux derniers pas encore
+utilisés, prévus pour les étapes G et H).
+
 Visuels provisoires, à remplacer :
 
-- Tas de bois et colonne de pierre à la place d'arbres et de rochers
-  (absents de ces packs).
 - Mur rond teinté en violet pour l'autel d'invocation.
 - Mannequin teinté pour l'invocation (cyan), le gardien (doré) et les
   ennemis (rouge). Pas d'animation d'attaque : geste de ramassage.
-- Sol uniforme en terre.
+- Sol uniforme en herbe.

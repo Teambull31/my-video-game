@@ -1,0 +1,173 @@
+"""Modélise des décors originaux et les rend en sprites isométriques.
+
+Usage : blender -b --python tools/render_assets.py [-- nom ...]
+Sans nom, rend tout. Sortie : assets/generated/<nom>.png (256x512, fond
+transparent), au même cadrage que les tuiles du jeu : centre de la case au
+pixel (128, 437), case de 256x128 pixels.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+OUT = Path(__file__).resolve().parent.parent / "assets" / "generated"
+WIDTH, HEIGHT = 256, 512
+# Pixel du centre de la case, mesuré depuis le centre de l'image.
+ORIGIN_BELOW_CENTER = 437 - HEIGHT // 2
+
+
+def reset() -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 96
+    scene.cycles.use_denoising = False
+    scene.render.film_transparent = True
+    scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
+    scene.render.resolution_percentage = 100
+    scene.view_settings.view_transform = "Standard"
+
+    # Isométrique 2:1 : caméra orthographique inclinée de 30° sur l'horizon.
+    camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
+    camera.data.type = "ORTHO"
+    # La diagonale d'une case (racine de 2) occupe la largeur de l'image.
+    camera.data.ortho_scale = math.sqrt(2.0) * HEIGHT / WIDTH
+    camera.data.shift_y = ORIGIN_BELOW_CENTER / HEIGHT
+    camera.rotation_euler = (math.radians(60.0), 0.0, math.radians(45.0))
+    camera.location = camera.rotation_euler.to_matrix() @ Vector((0.0, 0.0, 20.0))
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+
+    sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
+    sun.data.energy = 1.9
+    sun.data.angle = math.radians(8.0)
+    sun.rotation_euler = (math.radians(50.0), 0.0, math.radians(-20.0))
+    scene.collection.objects.link(sun)
+
+    world = bpy.data.worlds.new("World")
+    world.use_nodes = True
+    background = world.node_tree.nodes["Background"]
+    background.inputs["Color"].default_value = (0.8, 0.85, 1.0, 1.0)
+    background.inputs["Strength"].default_value = 0.3
+    scene.world = world
+
+
+def material(name: str, color: tuple, roughness: float = 0.9) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+    return mat
+
+
+def noisy_material(name: str, dark: tuple, light: tuple, scale: float, seed: float) -> bpy.types.Material:
+    """Couleur mouchetée entre deux teintes, pour les sols."""
+    mat = material(name, dark)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 6.0
+    coords = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.inputs["Location"].default_value = (seed, seed * 2.0, 0.0)
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.35
+    ramp.color_ramp.elements[0].color = (*dark, 1.0)
+    ramp.color_ramp.elements[1].position = 0.7
+    ramp.color_ramp.elements[1].color = (*light, 1.0)
+    links.new(coords.outputs["Object"], mapping.inputs["Vector"])
+    links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
+def add(obj: bpy.types.Object, mat: bpy.types.Material) -> bpy.types.Object:
+    obj.data.materials.append(mat)
+    return obj
+
+
+def blob(location: tuple, scale: tuple, mat: bpy.types.Material, rng: random.Random, jitter: float) -> None:
+    """Icosphère bosselée à facettes : feuillage ou rocher."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, location=location)
+    obj = add(bpy.context.object, mat)
+    obj.scale = scale
+    for vertex in obj.data.vertices:
+        vertex.co *= 1.0 + rng.uniform(-jitter, jitter)
+
+
+def slab(mat: bpy.types.Material, side: tuple) -> None:
+    """Dalle d'une case : dessus à z = 0, tranche de terre visible."""
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, -0.035))
+    top = add(bpy.context.object, mat)
+    top.scale = (1.0, 1.0, 0.07)
+    top.data.materials.append(material("Side", side))
+    for polygon in top.data.polygons:
+        if abs(polygon.normal.z) < 0.5:
+            polygon.material_index = 1
+
+
+def grass(seed: int) -> None:
+    slab(noisy_material("Grass", (0.16, 0.36, 0.09), (0.36, 0.56, 0.16), 9.0, seed * 3.7), (0.33, 0.22, 0.12))
+    rng = random.Random(seed)
+    tuft = material("Tuft", (0.2, 0.44, 0.1))
+    for _ in range(14):
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.018, depth=0.07,
+                                        location=(rng.uniform(-0.42, 0.42), rng.uniform(-0.42, 0.42), 0.035))
+        add(bpy.context.object, tuft)
+
+
+def path() -> None:
+    slab(noisy_material("Path", (0.5, 0.4, 0.27), (0.68, 0.58, 0.42), 14.0, 1.0), (0.33, 0.22, 0.12))
+    rng = random.Random(7)
+    stone = material("Pebble", (0.62, 0.6, 0.56))
+    for _ in range(9):
+        blob((rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.0), (rng.uniform(0.04, 0.09),) * 2 + (0.02,), stone, rng, 0.15)
+
+
+def water() -> None:
+    slab(noisy_material("Water", (0.07, 0.3, 0.52), (0.2, 0.55, 0.75), 5.0, 2.0), (0.06, 0.22, 0.4))
+
+
+def tree() -> None:
+    rng = random.Random(3)
+    bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=0.11, radius2=0.06, depth=0.55, location=(0.0, 0.0, 0.275))
+    add(bpy.context.object, material("Trunk", (0.3, 0.19, 0.1)))
+    leaves = [material("LeafDark", (0.1, 0.33, 0.1)), material("Leaf", (0.17, 0.46, 0.13)), material("LeafLight", (0.3, 0.58, 0.17))]
+    for location, size, shade in [((0.0, 0.0, 0.8), 0.36, 1), ((0.2, -0.05, 0.68), 0.25, 0), ((-0.18, 0.1, 0.7), 0.26, 0),
+                                  ((0.02, -0.16, 1.02), 0.25, 2), ((-0.08, 0.08, 1.14), 0.2, 2)]:
+        blob(location, (size, size, size * 0.9), leaves[shade], rng, 0.12)
+
+
+def rock() -> None:
+    rng = random.Random(5)
+    stone = [material("Stone", (0.47, 0.47, 0.5), 0.8), material("StoneDark", (0.34, 0.34, 0.38), 0.8)]
+    for location, scale, shade in [((0.0, 0.03, 0.17), (0.3, 0.26, 0.26), 0), ((0.22, -0.12, 0.1), (0.17, 0.15, 0.14), 1),
+                                   ((-0.2, -0.14, 0.08), (0.13, 0.14, 0.11), 1), ((-0.08, 0.2, 0.11), (0.16, 0.13, 0.15), 0)]:
+        blob(location, scale, stone[shade], rng, 0.16)
+
+
+ASSETS = {
+    "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
+    "path": path, "water": water, "tree": tree, "rock": rock,
+}
+
+if __name__ == "__main__":
+    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        reset()
+        ASSETS[name]()
+        bpy.context.scene.render.filepath = str(OUT / f"{name}.png")
+        bpy.ops.render.render(write_still=True)
+        # Auto-vérification du cadrage : le sprite doit toucher le sol près du centre de la case.
+        image = bpy.data.images.load(str(OUT / f"{name}.png"))
+        alpha = list(image.pixels)[3::4]
+        rows = [y for y in range(HEIGHT) if any(a > 0.5 for a in alpha[y * WIDTH:(y + 1) * WIDTH])]
+        lowest_from_top = HEIGHT - 1 - rows[0]
+        assert 420 <= lowest_from_top <= 511, f"{name} : cadrage inattendu (bas du sprite à y={lowest_from_top})"
+        print(f"RENDU {name} : bas à y={lowest_from_top}, haut à y={HEIGHT - 1 - rows[-1]}")

@@ -67,5 +67,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [ ] N. Jauge de restauration du monde alimentée par la base.
 - [ ] O. Son et retours visuels : particules, secousses, bruitages libres.
 - [ ] P. Menu principal, options, plusieurs sauvegardes.
+- [x] Q1. Graphismes : arbre, rocher et sol en herbe modélisés et rendus
+      avec Blender (`tools/render_assets.py`).
 - [ ] Q. Graphismes : remplacer les visuels provisoires (personnages,
       arbres, rochers) par un jeu d'assets libres cohérent.
