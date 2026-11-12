@@ -653,6 +653,33 @@ func _initialize() -> void:
 	stroller_npc._process(0.5)
 	_check(stroller_npc.position.distance_to(walker_home) > 10.0, "le villageois marche vers son but")
 	stroller_npc.free()
+
+	# Quêtes : accepter, livrer, être payé, quête de combat comptée depuis l'acceptation.
+	var board: Quests = main.get_node("Quests")
+	bag.items.clear()
+	board.index = 0
+	board.active = false
+	board.talk()
+	_check(board.active and screen.quest_label.text.contains("0 / 5"), "parler accepte la quête")
+	board.talk()
+	_check(board.active and bag.items.get(Merchant.COIN, 0) == 0, "pas de paie sans les objets")
+	bag.add(&"bois", 7)
+	board.talk()
+	_check(not board.active and board.index == 1 and bag.items[&"bois"] == 2 and bag.items[Merchant.COIN] == 6, "livrer paie et passe à la quête suivante")
+	board.index = 2
+	var kills_now: int = main.get_node("Achievements").stats.get(&"kills", 0)
+	board.talk()
+	main.get_node("Achievements").stats[&"kills"] = kills_now + 1
+	board.talk()
+	_check(board.active, "une victoire ne suffit pas pour en demander deux")
+	main.get_node("Achievements").stats[&"kills"] = kills_now + 2
+	board.talk()
+	_check(not board.active and bag.items[Merchant.COIN] == 21, "la quête de combat compte les victoires depuis l'acceptation")
+	var board_save: Dictionary = JSON.parse_string(JSON.stringify(board.save_data()))
+	board.load_data({"index": 99.0, "active": "oui"})
+	_check(board.index == Quests.QUESTS.size() - 1, "un index de quête invalide est borné")
+	board.load_data(board_save)
+	_check(board.index == 3 and not board.active, "les quêtes sont sauvegardées")
 	var village: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_check(village.build_village and village.merchant_scene != null and village.house_scene != null and village.villager_scene != null, "le monde a un village")
 	village.free()

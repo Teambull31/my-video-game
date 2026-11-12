@@ -46,6 +46,9 @@ const PERSIST_GROUP := &"persist"
 @export var house_cells: Array[Vector2i] = [Vector2i(19, 13), Vector2i(17, 11)]
 ## Un villageois par maison, posé sur la case devant sa porte.
 @export var villager_scene: PackedScene
+## Distance (pixels) sous laquelle E parle à un villageois.
+@export var talk_distance: float = 220.0
+@export var quests: Quests
 @export_group("")
 @export var buildable_scenes: Array[PackedScene] = []
 @export var player: Player
@@ -208,6 +211,15 @@ func _interact() -> void:
 		_upgrade_tool(target as Workbench)
 	elif target is Building and (target as Building).is_bed:
 		home_set.emit(target.position)
+	elif target == null and _villager_near() != null:
+		quests.talk()
+
+
+func _villager_near() -> Villager:
+	for child: Node in get_children():
+		if child is Villager and (child as Villager).position.distance_to(player.position) <= talk_distance:
+			return child
+	return null
 
 
 ## Marchand et maisons sur leurs cases si elles sont libres, un villageois par maison.

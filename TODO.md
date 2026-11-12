@@ -76,7 +76,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       matériaux, acheter de l'équipement (E, fenêtre de boutique).
 - [x] L2. Village : deux chaumières Blender près du marchand, un villageois
       (aventurier en bleu, sans hachette) qui flâne autour de chacune.
-- [ ] L3. Quêtes données par les villageois, payées en pièces.
+- [x] L3. Quêtes des villageois (E près d'eux) : livraisons et combats,
+      payées en pièces, six quêtes en boucle.
 - [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
 - [ ] N. Jauge de restauration du monde alimentée par la base.
 - [x] O1. Retours visuels : chiffres de dégâts, éclair rouge, secousse de caméra.

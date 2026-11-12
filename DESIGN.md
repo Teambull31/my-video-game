@@ -108,6 +108,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   et un villageois par maison (`scripts/villager.gd`) qui flâne à 3 cases
   autour, s'arrête 1,5 à 4 s, contourne les obstacles. Maisons
   indestructibles, non sauvegardées (recréées au lancement).
+- **Quêtes** (`scripts/quests.gd`) : E près d'un villageois accepte la
+  quête en cours, lui reparler une fois l'objectif rempli la paie en
+  pièces. Six quêtes en boucle : livrer bois, planches, maïs, briques, ou
+  vaincre 2 ennemis, capturer une créature (comptés depuis l'acceptation).
+  Affichée sous l'objectif du tutoriel, sauvegardée.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles

@@ -39,10 +39,11 @@
 [ext_resource type="Script" path="res://scripts/spells.gd" id="spells"]
 [ext_resource type="Script" path="res://scripts/equipment.gd" id="equipment"]
 [ext_resource type="Script" path="res://scripts/hero_class.gd" id="hero_class"]
+[ext_resource type="Script" path="res://scripts/quests.gd" id="quests"]
 [ext_resource type="Script" path="res://scripts/range_overlay.gd" id="overlay"]
 [ext_resource type="PackedScene" path="res://scenes/tamed.tscn" id="tamed"]
 
-[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "ground", "cursor", "respawn_timer", "autosave_timer")]
+[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "ground", "cursor", "respawn_timer", "autosave_timer", "quests")]
 y_sort_enabled = true
 script = ExtResource("1")
 resource_scenes = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
@@ -52,6 +53,7 @@ water_scene = ExtResource("water_scene")
 merchant_scene = ExtResource("merchant_scene")
 house_scene = ExtResource("house_scene")
 villager_scene = ExtResource("villager_scene")
+quests = NodePath("Quests")
 buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("road_scene"), ExtResource("spirit_altar")])
 player = NodePath("Player")
 inventory = NodePath("Inventory")
@@ -115,6 +117,12 @@ hud = NodePath("../Hud")
 script = ExtResource("tutorial")
 achievements = NodePath("../Achievements")
 inventory = NodePath("../Inventory")
+hud = NodePath("../Hud")
+
+[node name="Quests" type="Node" parent="." node_paths=PackedStringArray("inventory", "achievements", "hud")]
+script = ExtResource("quests")
+inventory = NodePath("../Inventory")
+achievements = NodePath("../Achievements")
 hud = NodePath("../Hud")
 
 [node name="Combat" type="Node" parent="." node_paths=PackedStringArray("world", "player", "spawn_timer", "turn_battle", "hud")]
