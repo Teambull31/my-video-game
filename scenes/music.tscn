@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/music.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ambient.wav" id="2"]
+
+[node name="Music" type="AudioStreamPlayer"]
+stream = ExtResource("2")
+script = ExtResource("1")

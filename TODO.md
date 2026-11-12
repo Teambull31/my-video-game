@@ -92,7 +92,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       orangés, fenêtres et lanternes allumées la nuit, horloge, sauvegardé.
 - [x] Q15. Décors Blender dispersés sur 15 % des cases : fougère,
       champignons, souche, fleurs sur l'herbe ; cailloux, souche sur la terre.
-- [ ] O4. Musique d'ambiance.
+- [x] O4. Musique d'ambiance composée et synthétisée (`tools/make_music.py`,
+      CC0), en boucle au menu et en jeu, volume réglable dans les options.
 - [x] P1. Menu principal « Terres d'Esprit » : continuer, nouvelle partie,
       quitter, sur une image composée des rendus Blender.
 - [x] P2. Trois emplacements de sauvegarde, résumés et choisis dans le menu.

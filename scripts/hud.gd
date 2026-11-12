@@ -43,6 +43,7 @@ signal trade_requested(merchant: Merchant, id: StringName, selling: bool)
 @export var class_choice: OptionButton
 @export var class_label: Label
 @export var volume_slider: HSlider
+@export var music_slider: HSlider
 @export var fullscreen_toggle: CheckButton
 @export var shop_panel: Control
 @export var shop_rows: VBoxContainer
@@ -75,6 +76,11 @@ func _ready() -> void:
 	keys_toggle.toggled.connect(func(shown: bool) -> void: keys_panel.visible = shown)
 	Settings.load_file()
 	volume_slider.set_value_no_signal(Settings.volume)
+	music_slider.set_value_no_signal(Settings.music_volume)
+	music_slider.value_changed.connect(func(value: float) -> void:
+		Settings.music_volume = value
+		Settings.apply()
+		Settings.save_file())
 	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
 	volume_slider.value_changed.connect(func(value: float) -> void:
 		Settings.volume = value

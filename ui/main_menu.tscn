@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/generated/title.png" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/main.tscn" id="3"]
 
+[ext_resource type="PackedScene" path="res://scenes/music.tscn" id="music"]
+
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 24.0
 content_margin_top = 18.0
@@ -31,6 +33,8 @@ continue_button = NodePath("Panel/Box/Continue")
 new_button = NodePath("Panel/Box/New")
 quit_button = NodePath("Panel/Box/Quit")
 slot_choice = NodePath("Panel/Box/Slot")
+
+[node name="Music" parent="." instance=ExtResource("music")]
 
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 1

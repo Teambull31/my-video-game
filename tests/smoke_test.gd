@@ -843,9 +843,19 @@ func _initialize() -> void:
 	Settings.fullscreen = false
 	Settings.load_file()
 	_check(is_equal_approx(Settings.volume, 1.0) and Settings.fullscreen and is_equal_approx(Sfx.volume_db, 0.0), "les options sont gardées dans le fichier de réglages")
+	var tune: Music = main.get_node("Music")
+	_check(tune.playing and (tune.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "la musique joue en boucle")
+	screen.music_slider.value = 0.0
+	_check(tune.volume_db <= -79.0, "musique à zéro : silence")
+	screen.music_slider.value = 0.8
+	Settings.music_volume = 0.1
+	Settings.load_file()
+	_check(is_equal_approx(Settings.music_volume, 0.8) and tune.volume_db > -10.0, "le volume de la musique est gardé")
 	DirAccess.remove_absolute(Settings.path)
 	# Laisse le serveur audio relâcher les sons en cours avant de quitter.
 	Sfx._release()
+	for tune_node: Node in get_nodes_in_group(Music.GROUP):
+		(tune_node as Music).stop()
 	await create_timer(0.2).timeout
 
 	print("ÉCHEC" if _failed else "OK")

@@ -40,7 +40,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "health_label", "xp_bar", "progress_label", "shelter_label", "combat_label", "objective_label", "quest_label", "restoration_label", "clock_label", "spells_label", "tool_label", "inventory_label", "build_bar", "help_panel", "toast_label", "achievements_panel", "achievements_label", "inventory_panel", "inventory_grid", "equipment_row", "equipment_title", "keys_panel", "keys_label", "options_panel", "keys_toggle", "class_choice", "class_label", "volume_slider", "fullscreen_toggle", "shop_panel", "shop_rows")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "health_label", "xp_bar", "progress_label", "shelter_label", "combat_label", "objective_label", "quest_label", "restoration_label", "clock_label", "spells_label", "tool_label", "inventory_label", "build_bar", "help_panel", "toast_label", "achievements_panel", "achievements_label", "inventory_panel", "inventory_grid", "equipment_row", "equipment_title", "keys_panel", "keys_label", "options_panel", "keys_toggle", "class_choice", "class_label", "volume_slider", "music_slider", "fullscreen_toggle", "shop_panel", "shop_rows")]
 script = ExtResource("1")
 health_bar = NodePath("Status/Box/HealthRow/Bar")
 health_label = NodePath("Status/Box/HealthRow/Value")
@@ -72,6 +72,7 @@ keys_toggle = NodePath("OptionsPanel/Box/KeysToggle")
 class_choice = NodePath("OptionsPanel/Box/ClassChoice")
 class_label = NodePath("OptionsPanel/Box/ClassLabel")
 volume_slider = NodePath("OptionsPanel/Box/Volume")
+music_slider = NodePath("OptionsPanel/Box/MusicVolume")
 fullscreen_toggle = NodePath("OptionsPanel/Box/Fullscreen")
 shop_panel = NodePath("ShopPanel")
 shop_rows = NodePath("ShopPanel/Box/Rows")
@@ -368,6 +369,17 @@ layout_mode = 2
 max_value = 1.0
 step = 0.05
 value = 0.7
+
+[node name="MusicTitle" type="Label" parent="OptionsPanel/Box"]
+layout_mode = 2
+text = "Volume de la musique"
+
+[node name="MusicVolume" type="HSlider" parent="OptionsPanel/Box"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.5
 
 [node name="ClassTitle" type="Label" parent="OptionsPanel/Box"]
 layout_mode = 2

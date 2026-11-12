@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/quests.gd" id="quests"]
 [ext_resource type="Script" path="res://scripts/restoration.gd" id="restoration"]
 [ext_resource type="Script" path="res://scripts/day_night.gd" id="day_night"]
+[ext_resource type="PackedScene" path="res://scenes/music.tscn" id="music"]
 [ext_resource type="Texture2D" path="res://assets/generated/decor/fern.png" id="decor_fern"]
 [ext_resource type="Texture2D" path="res://assets/generated/decor/mushrooms.png" id="decor_mushrooms"]
 [ext_resource type="Texture2D" path="res://assets/generated/decor/stump.png" id="decor_stump"]
@@ -132,6 +133,8 @@ script = ExtResource("tutorial")
 achievements = NodePath("../Achievements")
 inventory = NodePath("../Inventory")
 hud = NodePath("../Hud")
+
+[node name="Music" parent="." instance=ExtResource("music")]
 
 [node name="DayNight" type="CanvasModulate" parent="." node_paths=PackedStringArray("hud")]
 script = ExtResource("day_night")

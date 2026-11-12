@@ -153,6 +153,13 @@ l'emplacement 1 reste `user://save.json`, les autres `save_2.json`,
 plein écran, dans les options (Échap), gardés dans `user://settings.cfg`
 pour toutes les parties, appliqués dès le menu principal.
 
+## Musique
+
+`tools/make_music.py` compose une boucle de 25 s (domaine public) :
+nappe d'accords do, la mineur, fa, sol, basse, mélodie pentatonique tirée
+d'une graine fixe, écho. `scenes/music.tscn` la joue en boucle au menu et
+en jeu ; son volume se règle dans les options (`Settings.music_volume`).
+
 ## Contrôles
 
 | Action | Clavier | Manette |
