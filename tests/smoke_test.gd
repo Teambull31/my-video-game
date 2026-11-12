@@ -537,6 +537,8 @@ func _initialize() -> void:
 	var foe_hp: int = foe.health.hp
 	fighter.position = foe.position - Vector2(128, 64) * 3.0
 	_check(magic.cast(0) and foe.health.hp == foe_hp - 6, "l'éclair touche à distance")
+	var bolt_fx := magic.world.get_node_or_null("SpellEffect") as Sprite2D
+	_check(bolt_fx != null and bolt_fx.texture == magic.bolt_texture and bolt_fx.position == foe.position, "l'éclair s'affiche sur la cible")
 	_check(not magic.cast(0) and foe.health.hp == foe_hp - 6, "un sort en recharge ne part pas")
 	fighter.position = foe.position - Vector2(128, 64) * 8.0
 	magic._ready_at_msec[0] = 0

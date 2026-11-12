@@ -1095,6 +1095,77 @@ def decor_pebbles() -> None:
         smooth(bpy.context.object)
 
 
+def beam(start: Vector, end: Vector, radius: float, mat: bpy.types.Material) -> None:
+    """Cylindre lumineux tendu entre deux points."""
+    direction = end - start
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=radius, depth=direction.length, location=(start + end) / 2)
+    bpy.context.object.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+    add(bpy.context.object, mat)
+
+
+# Effets de sorts : sprites lumineux posés au centre de la case visée.
+def fx_bolt() -> None:
+    """Éclair : zigzag tombant du ciel, gerbe d'étincelles au sol."""
+    rng = random.Random(61)
+    core = glowing("BoltCore", (0.75, 0.9, 1.0), 3.0)
+    glow = glowing("BoltGlow", (0.2, 0.45, 1.0), 1.5)
+    points = [Vector((0.0, 0.0, 0.0))]
+    for i in range(1, 9):
+        points.append(Vector((rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), i * 0.24)))
+    for start, end in zip(points, points[1:]):
+        beam(start, end, 0.025, core)
+        beam(start, end, 0.05, glow)
+    # Branche secondaire.
+    beam(points[5], points[5] + Vector((0.25, -0.1, -0.3)), 0.018, core)
+    for i in range(10):
+        angle = i * math.tau / 10 + rng.uniform(-0.2, 0.2)
+        tip = Vector((math.cos(angle) * 0.3, math.sin(angle) * 0.3, rng.uniform(0.05, 0.2)))
+        beam(Vector((0.0, 0.0, 0.02)), tip, 0.012, glow)
+
+
+def fx_heal() -> None:
+    """Soin : anneau vert au sol et feuilles de lumière qui montent en spirale."""
+    rng = random.Random(62)
+    green = glowing("HealGlow", (0.25, 0.95, 0.35), 1.5)
+    pale = glowing("HealCore", (0.8, 1.0, 0.7), 2.5)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.38, minor_radius=0.025, location=(0.0, 0.0, 0.02))
+    add(bpy.context.object, green)
+    for i in range(14):
+        angle = i * 0.9
+        height = 0.1 + i * 0.09
+        radius = 0.32 - i * 0.015
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.045 - i * 0.002,
+                                              location=(math.cos(angle) * radius, math.sin(angle) * radius, height))
+        leaf = add(bpy.context.object, pale if i % 3 == 0 else green)
+        leaf.scale = (1.0, 0.5, 1.6)
+        leaf.rotation_euler = (rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), angle)
+    # Croix de soin flottante au-dessus du cercle.
+    for size in [(0.06, 0.06, 0.22), (0.22, 0.06, 0.06)]:
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 1.55))
+        cross = add(bpy.context.object, pale)
+        cross.scale = size
+        cross.rotation_euler = (0.0, 0.0, math.radians(45.0))
+
+
+def fx_summon() -> None:
+    """Renfort : cercle runique violet et colonnes de lumière."""
+    violet = glowing("SummonGlow", (0.55, 0.25, 1.0), 1.5)
+    pale = glowing("SummonCore", (0.85, 0.7, 1.0), 2.5)
+    for radius in (0.42, 0.32):
+        bpy.ops.mesh.primitive_torus_add(major_radius=radius, minor_radius=0.018, location=(0.0, 0.0, 0.02))
+        add(bpy.context.object, violet)
+    # Étoile à six branches inscrite dans le cercle intérieur.
+    corners = [Vector((math.cos(i * math.tau / 6) * 0.32, math.sin(i * math.tau / 6) * 0.32, 0.02)) for i in range(6)]
+    for i in range(6):
+        beam(corners[i], corners[(i + 2) % 6], 0.012, pale)
+    for i in range(6):
+        angle = i * math.tau / 6 + math.tau / 12
+        bpy.ops.mesh.primitive_cube_add(size=0.05, location=(math.cos(angle) * 0.37, math.sin(angle) * 0.37, 0.03))
+        add(bpy.context.object, pale).rotation_euler = (0.0, 0.0, angle)
+        beam(Vector((math.cos(angle) * 0.37, math.sin(angle) * 0.37, 0.05)),
+             Vector((math.cos(angle) * 0.37, math.sin(angle) * 0.37, 0.5 + 0.25 * (i % 2))), 0.01, violet)
+
+
 def _creature_assets(kind: str, folder: str) -> dict:
     return {f"{folder}/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: creature(s, k, f, kind))
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
@@ -1109,6 +1180,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,
+    "fx/bolt": fx_bolt, "fx/heal": fx_heal, "fx/summon": fx_summon,
 }
 
 if __name__ == "__main__":

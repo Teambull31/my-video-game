@@ -71,6 +71,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   cases, 2 s ou 3 PA), Soin (8 PV, 6 s ou 3 PA), Renfort (créature alliée
   pendant 25 s, 30 s ou 4 PA). Puissance +1 par niveau. L'état des sorts
   s'affiche dans le panneau d'état. La cible est l'ennemi le plus proche.
+  Chaque sort pose un effet rendu avec Blender (`fx_bolt`, `fx_heal`,
+  `fx_summon` dans `assets/generated/fx/`) : éclair en zigzag sur la
+  cible, anneau vert et feuilles de lumière sous le joueur, cercle runique
+  violet sous le renfort. Mélange additif, il grandit puis s'efface en 0,6 s.
 - **Capture** : un ennemi dont les PV sont à la moitié ou moins se capture
   (C, 3 pierre ; 3 PA au tour par tour). Il donne un « esprit ». L'« Autel
   de l'esprit » (1 esprit, 4 pierre) invoque la créature, qui combat pour

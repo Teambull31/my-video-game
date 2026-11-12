@@ -28,8 +28,13 @@ var cooldown_factor: float = 1.0
 @export var summon_scene: PackedScene
 ## Durée de vie du renfort, en secondes de jeu.
 @export var summon_lifetime: float = 25.0
-@export var bolt_color: Color = Color(0.6, 0.85, 1.0)
-@export var bolt_duration: float = 0.2
+@export_group("Effets visuels")
+## Sprites rendus avec Blender (tools/render_assets.py, fx/*).
+@export var bolt_texture: Texture2D = preload("res://assets/generated/fx/bolt.png")
+@export var heal_texture: Texture2D = preload("res://assets/generated/fx/heal.png")
+@export var summon_texture: Texture2D = preload("res://assets/generated/fx/summon.png")
+@export var effect_duration: float = 0.6
+@export_group("")
 
 var _ready_at_msec: Array[int] = [0, 0, 0]
 
@@ -90,17 +95,19 @@ func cast(index: int, target: Fighter = null) -> bool:
 			if target == null:
 				hud.show_toast("%s : aucun ennemi à moins de %d cases" % [spell["name"], spell["range"]])
 				return false
-			_flash(target.position)
+			_effect(bolt_texture, target.position)
 			player.strike(target, power)
 		Kind.HEAL:
 			if player.health.hp >= player.health.max_hp:
 				hud.show_toast("%s : tes PV sont déjà au maximum" % spell["name"])
 				return false
 			player.health.heal(power)
+			_effect(heal_texture, player.position)
 		Kind.SUMMON:
 			var ally := summon_scene.instantiate() as AiFighter
 			ally.position = Iso.cell_center(_free_cell_near_player())
 			world.add_child(ally)
+			_effect(summon_texture, ally.position)
 			# Minuteur de jeu : il s'arrête pendant un combat au tour par tour.
 			get_tree().create_timer(summon_lifetime, false).timeout.connect(
 				func() -> void:
@@ -147,14 +154,22 @@ func _free_cell_near_player() -> Vector2i:
 	return origin
 
 
-## Trait lumineux provisoire entre le joueur et la cible.
-func _flash(target: Vector2) -> void:
-	var line := Line2D.new()
-	line.points = [player.position + Vector2(0, -90), target + Vector2(0, -90)]
-	line.default_color = bolt_color
-	line.width = 10.0
-	line.z_index = 10
-	world.add_child(line)
-	var tween := create_tween()
-	tween.tween_property(line, "modulate:a", 0.0, bolt_duration)
-	tween.tween_callback(line.queue_free)
+## Effet de sort au pied de la cible : apparaît en grandissant puis s'efface.
+## Mélange additif pour la lueur ; le tween tourne aussi pendant le tour par tour.
+func _effect(texture: Texture2D, at: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.name = "SpellEffect"
+	sprite.texture = texture
+	sprite.offset = Vector2(0.0, -181.0)
+	sprite.position = at
+	sprite.z_index = 10
+	var additive := CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sprite.material = additive
+	sprite.scale = Vector2(0.8, 0.8)
+	world.add_child(sprite)
+	var tween := sprite.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
+	tween.tween_property(sprite, "scale", Vector2.ONE, effect_duration * 0.3)
+	tween.tween_property(sprite, "modulate:a", 0.0, effect_duration).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(sprite.queue_free)
+	return sprite
