@@ -99,4 +99,6 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] Q12. Graphismes : joueur en aventurier original Blender (tunique,
       sac à dos, hachette), marche et coup de hachette en 8 directions.
 - [x] Q13. Graphismes : icônes du sac rendues avec Blender (9 objets).
+- [x] Q14. Graphismes : créature, pousse et golem rendus à nouveau (peau
+      duveteuse mouchetée, yeux brillants, cornes et pierre grenues).
 - [x] Q. Graphismes : plus aucun visuel Kenney dans le jeu.

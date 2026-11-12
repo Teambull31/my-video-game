@@ -573,7 +573,14 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     hop, lunge, stretch = CREATURE_FRAMES[state][frame]
     root = bpy.data.objects.new("Creature", None)
     bpy.context.scene.collection.objects.link(root)
-    skin = material("Skin", {"horned": (0.86, 0.86, 0.86), "sprout": (0.62, 0.82, 0.88), "golem": (0.5, 0.48, 0.46)}[kind], 0.6)
+    # Peau mouchetée et duveteuse (reflet velouté), ou pierre grenue pour le golem.
+    dark, light = {"horned": ((0.8, 0.8, 0.8), (0.94, 0.94, 0.94)), "sprout": ((0.57, 0.77, 0.85), (0.7, 0.88, 0.94)),
+                   "golem": ((0.36, 0.34, 0.33), (0.6, 0.58, 0.55))}[kind]
+    skin = noisy_material("Skin", dark, light, 9.0 if kind != "golem" else 14.0, 1.0)
+    bumpy(skin, 45.0 if kind != "golem" else 22.0, 0.05 if kind != "golem" else 0.5)
+    if kind != "golem":
+        skin.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = 0.6
+        skin.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
     parts = []
     if kind == "golem":
         bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 0.24))
@@ -596,26 +603,27 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
             eye.scale = (0.01, 0.035, 0.02)
             # Poing de pierre à l'avant de chaque flanc.
             bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=(0.1, 0.27 * side, 0.14))
-            fist = add(bpy.context.object, material("Fist", (0.4, 0.38, 0.37), 0.8))
+            fist = add(bpy.context.object, bumpy(noisy_material("Fist", (0.28, 0.27, 0.26), (0.48, 0.46, 0.44), 14.0, 4.0), 22.0, 0.5))
             fist.scale = (0.08, 0.07, 0.08)
             parts += [eye, fist]
             continue
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.19, 0.09 * side, 0.27))
-        eye = add(bpy.context.object, material("Eye", (1.0, 1.0, 1.0), 0.3))
+        # Yeux brillants : faible rugosité, reflet net du soleil.
+        eye = add(bpy.context.object, material("Eye", (1.0, 1.0, 1.0), 0.05))
         eye.scale = (0.05, 0.05, 0.06)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, location=(0.23, 0.09 * side, 0.27))
-        pupil = add(bpy.context.object, material("Pupil", (0.02, 0.02, 0.03), 0.3))
+        pupil = add(bpy.context.object, material("Pupil", (0.02, 0.02, 0.03), 0.05))
         pupil.scale = (0.025, 0.025, 0.035)
         parts += [eye, pupil]
         if kind == "horned":
             bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.045, radius2=0.0, depth=0.16, location=(0.04, 0.12 * side, 0.43))
-            horn = add(bpy.context.object, material("Horn", (0.45, 0.42, 0.4), 0.5))
+            horn = add(bpy.context.object, bumpy(noisy_material("Horn", (0.3, 0.26, 0.22), (0.62, 0.56, 0.48), 20.0, 2.0), 60.0, 0.3))
             horn.rotation_euler = (math.radians(-18.0 * side), 0.0, 0.0)
             parts.append(horn)
         else:
             # Feuille aplatie inclinée de chaque côté de la tige.
             bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.0, 0.09 * side, 0.5))
-            leaf = add(bpy.context.object, material("Leaf", (0.25, 0.62, 0.2), 0.5))
+            leaf = add(bpy.context.object, bumpy(noisy_material("Leaf", (0.15, 0.45, 0.1), (0.32, 0.66, 0.2), 25.0, 2.0), 80.0, 0.2))
             leaf.scale = (0.05, 0.1, 0.02)
             leaf.rotation_euler = (math.radians(25.0 * side), 0.0, 0.0)
             parts.append(leaf)
