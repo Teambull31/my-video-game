@@ -51,6 +51,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   clavier lues dans l'Input Map. Masquable dans les options (Échap), choix
   sauvegardé. Clic sur un ennemi : frapper s'il est à portée, sinon
   s'approcher. Une attaque sans cible à portée affiche un conseil.
+- **Rues** : le « Chemin » (1 pierre) se pose comme un bâtiment, se traverse
+  (alliés et ennemis) et multiplie par 1,5 la vitesse du joueur et des
+  invocations.
 - **Terrains** : herbe, terre et eau tirés d'un bruit (`scripts/ground.gd`).
   L'eau bloque la marche, la construction et les chemins ; départ et bords
   restent au sec. Les arbres poussent sur l'herbe, les rochers sur la terre
@@ -111,8 +114,7 @@ Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
 
 Décors originaux : modèles 3D rendus en sprites isométriques par
 `tools/render_assets.py` (Blender), dans `assets/generated/` : herbe (4
-variantes), arbre, rocher, eau, chemin (ce dernier pas encore utilisé,
-prévu pour l'étape H).
+variantes), arbre, rocher, eau, chemin.
 
 Visuels provisoires, à remplacer :
 

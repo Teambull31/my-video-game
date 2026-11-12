@@ -328,7 +328,7 @@ func _vacate(cell: Vector2i) -> void:
 
 func _refresh_paths(cell: Vector2i) -> void:
 	var building := building_at(cell)
-	_enemy_paths.set_point_solid(cell, _occupied.has(cell))
+	_enemy_paths.set_point_solid(cell, _occupied.has(cell) and not (building != null and building.open_to_all))
 	_ally_paths.set_point_solid(cell, _occupied.has(cell) and not (building != null and building.walkable))
 
 
@@ -348,6 +348,12 @@ func next_waypoint(from: Vector2, to: Vector2, through_doors: bool) -> Vector2:
 	var start := Vector2i(Iso.world_to_grid(from).floor())
 	var next := next_cell(start, Vector2i(Iso.world_to_grid(to).floor()), through_doors)
 	return to if next == start else Iso.cell_center(next)
+
+
+## Multiplicateur de vitesse de la case sous ce point (chemin).
+func speed_at(world_position: Vector2) -> float:
+	var building := building_at(Vector2i(Iso.world_to_grid(world_position).floor()))
+	return building.speed_bonus if building != null else 1.0
 
 
 func is_in_grid(cell: Vector2i) -> bool:

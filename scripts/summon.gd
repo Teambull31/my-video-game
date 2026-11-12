@@ -87,7 +87,7 @@ func _reach(point: Vector2, delta: float) -> bool:
 	var world := get_parent() as World
 	var waypoint := world.next_waypoint(global_position, point, true) if world != null else point
 	var step := waypoint - global_position
-	global_position += step.limit_length(speed * delta)
+	global_position += step.limit_length(speed * delta * (world.speed_at(global_position) if world != null else 1.0))
 	_sector = Iso.sector(step * Vector2(1.0, 2.0))
 	sprite.play("run_%d" % _sector)
 	return false

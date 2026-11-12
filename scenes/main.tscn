@@ -31,6 +31,7 @@
 [ext_resource type="Texture2D" path="res://assets/kenney/ground/dirt_E.png" id="dirt_e"]
 [ext_resource type="Texture2D" path="res://assets/generated/water.png" id="water_tile"]
 [ext_resource type="PackedScene" path="res://scenes/water.tscn" id="water_scene"]
+[ext_resource type="PackedScene" path="res://scenes/road.tscn" id="road_scene"]
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "ground", "cursor", "respawn_timer", "autosave_timer")]
 y_sort_enabled = true
@@ -39,7 +40,7 @@ resource_scenes = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
 grass_resource_scene = ExtResource("4")
 dirt_resource_scene = ExtResource("5")
 water_scene = ExtResource("water_scene")
-buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26")])
+buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("road_scene")])
 player = NodePath("Player")
 inventory = NodePath("Inventory")
 hud = NodePath("Hud")

@@ -13,6 +13,10 @@ const STORAGE_GROUP := &"storage"
 @export var is_room_boundary: bool = false
 ## Laisse passer le joueur et ses alliés (porte).
 @export var walkable: bool = false
+## Laisse aussi passer les ennemis (chemin).
+@export var open_to_all: bool = false
+## Multiplie la vitesse de marche du joueur et des invocations sur cette case.
+@export var speed_bonus: float = 1.0
 ## Confort apporté à la pièce qui le contient.
 @export var comfort: int = 0
 ## Point de retour du joueur quand il est vaincu.

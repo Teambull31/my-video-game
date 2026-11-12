@@ -36,7 +36,8 @@ func _physics_process(_delta: float) -> void:
 		face(Iso.sector(input))
 		_acting = false
 	# Vitesse verticale divisée par deux : les diagonales suivent les arêtes des cases.
-	velocity = input * Vector2(1.0, 0.5) * speed
+	var world := get_parent() as World
+	velocity = input * Vector2(1.0, 0.5) * speed * (world.speed_at(position) if world != null else 1.0)
 	move_and_slide()
 	# Bloqué contre un obstacle : on abandonne la destination.
 	if _walking and get_real_velocity().length() < speed * 0.05:

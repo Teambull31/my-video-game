@@ -58,7 +58,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] G2. Combat lisible : aide des touches à l'écran (exploration, combat,
       tour par tour), masquable dans les options (Échap) ; clic sur un ennemi
       pour l'attaquer ; message quand l'attaque ne peut pas porter.
-- [ ] H. Rues : chemins constructibles qui accélèrent la marche.
+- [x] H. Rues : chemins constructibles qui accélèrent la marche.
 - [ ] I. Créatures sauvages à capturer puis invoquer, avec explication
       en jeu.
 - [ ] J. Équipement (arme, armure, amulette) et butin des ennemis,

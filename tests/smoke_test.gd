@@ -440,6 +440,27 @@ func _initialize() -> void:
 			matching = matching and (grown.resource_id == &"pierre") == (ground.terrain_at(spawned) == Ground.Terrain.DIRT)
 	_check(main._resource_count > 20 and matching, "la pierre pousse sur la terre, le bois sur l'herbe")
 
+	# Rues : chemin praticable par tous, marche plus rapide.
+	var road_cell: Vector2i = main.grid_size / 2 + Vector2i(2, 0)
+	var road: Building = main.buildable_scenes[10].instantiate()
+	main._add_building(road, road_cell)
+	_check(main.is_walkable(road_cell) and not main._is_free(road_cell), "un chemin se traverse mais occupe sa case")
+	_check(not main._ally_paths.is_point_solid(road_cell) and not main._enemy_paths.is_point_solid(road_cell), "alliés et ennemis empruntent le chemin")
+	_check(main.speed_at(Iso.cell_center(road_cell)) == road.speed_bonus and road.speed_bonus > 1.0 and main.speed_at(Iso.cell_center(road_cell + Vector2i(0, 2))) == 1.0, "le chemin accélère la marche")
+	var stroller: Player = main.player
+	stroller.position = Iso.cell_center(road_cell)
+	Input.action_press(&"move_right")
+	await physics_frame
+	await physics_frame
+	var road_speed: float = stroller.velocity.length()
+	stroller.position = Iso.cell_center(road_cell + Vector2i(0, 2))
+	await physics_frame
+	await physics_frame
+	Input.action_release(&"move_right")
+	_check(is_equal_approx(road_speed, stroller.velocity.length() * road.speed_bonus), "le joueur va plus vite sur un chemin")
+	stroller.position = Iso.cell_center(main.grid_size / 2)
+	await physics_frame
+
 	# Combat lisible : aide des touches, clic sur l'ennemi, retours quand l'attaque échoue.
 	var screen: Hud = main.hud
 	var fighter: Player = main.player
