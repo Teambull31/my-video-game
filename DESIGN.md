@@ -131,6 +131,13 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   tour.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
+## Menu principal
+
+`ui/main_menu.tscn` (scène de départ) : titre provisoire « Terres
+d'Esprit », boutons Continuer (grisé sans sauvegarde), Nouvelle partie
+(efface la sauvegarde), Quitter. Fond : `assets/generated/title.png`,
+composé par `tools/make_title.py` à partir des sprites rendus.
+
 ## Contrôles
 
 | Action | Clavier | Manette |

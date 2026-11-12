@@ -89,7 +89,10 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] O3. Bruitages synthétisés (`tools/make_sounds.py`, CC0) : coups,
       récolte bois/pierre, pièces, sorts, construction, blessure.
 - [ ] O4. Musique d'ambiance.
-- [ ] P. Menu principal, options, plusieurs sauvegardes.
+- [x] P1. Menu principal « Terres d'Esprit » : continuer, nouvelle partie,
+      quitter, sur une image composée des rendus Blender.
+- [ ] P2. Plusieurs emplacements de sauvegarde.
+- [ ] P3. Options : volume, plein écran.
 - [x] Q1. Graphismes : arbre, rocher et sol en herbe modélisés et rendus
       avec Blender (`tools/render_assets.py`).
 - [x] Q2. Graphismes : les trois autels modélisés avec Blender.

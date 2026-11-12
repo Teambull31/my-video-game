@@ -770,6 +770,19 @@ func _initialize() -> void:
 	_check(not duel.active and not paused, "le combat se termine quand l'ennemi tombe")
 	ally.free()
 	SaveGame.erase()
+	# Menu principal : « Continuer » seulement avec une sauvegarde, « Nouvelle partie » l'efface.
+	SaveGame.write({"items": {}})
+	var menu: MainMenu = (load("res://ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	_check(not menu.continue_button.disabled and menu.game_scene != null, "le menu propose de continuer la partie")
+	menu.prepare(true)
+	_check(not FileAccess.file_exists(SaveGame.path), "nouvelle partie efface la sauvegarde")
+	menu.free()
+	menu = (load("res://ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	_check(menu.continue_button.disabled, "sans sauvegarde, pas de « Continuer »")
+	menu.free()
+	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://ui/main_menu.tscn", "le jeu s'ouvre sur le menu")
 	# Laisse le serveur audio relâcher les sons en cours avant de quitter.
 	Sfx._release()
 	await create_timer(0.2).timeout
