@@ -41,6 +41,7 @@
 [ext_resource type="Script" path="res://scripts/equipment.gd" id="equipment"]
 [ext_resource type="Script" path="res://scripts/hero_class.gd" id="hero_class"]
 [ext_resource type="Script" path="res://scripts/quests.gd" id="quests"]
+[ext_resource type="Script" path="res://scripts/restoration.gd" id="restoration"]
 [ext_resource type="Script" path="res://scripts/range_overlay.gd" id="overlay"]
 [ext_resource type="PackedScene" path="res://scenes/tamed.tscn" id="tamed"]
 
@@ -118,6 +119,13 @@ hud = NodePath("../Hud")
 script = ExtResource("tutorial")
 achievements = NodePath("../Achievements")
 inventory = NodePath("../Inventory")
+hud = NodePath("../Hud")
+
+[node name="Restoration" type="Node" parent="." node_paths=PackedStringArray("achievements", "world", "ground", "hud")]
+script = ExtResource("restoration")
+achievements = NodePath("../Achievements")
+world = NodePath("..")
+ground = NodePath("../Ground")
 hud = NodePath("../Hud")
 
 [node name="Quests" type="Node" parent="." node_paths=PackedStringArray("inventory", "achievements", "hud")]

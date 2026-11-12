@@ -82,7 +82,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       dans le sac, démolir rend le contenu, contenu sauvegardé.
 - [x] M2. Autel de transport (6 bois, 4 planches, cristal orange) : sa
       pousse orange vide les coffres et rapporte à l'autel, donc au sac.
-- [ ] N. Jauge de restauration du monde alimentée par la base.
+- [x] N. Jauge de restauration : 5 paliers nourris par production,
+      livraisons, constructions, captures ; sol ravivé, +15 ressources max.
 - [x] O1. Retours visuels : chiffres de dégâts, éclair rouge, secousse de caméra.
 - [x] O2. Éclats de récolte (verts pour l'arbre, gris pour le rocher).
 - [ ] O. Son : bruitages libres.

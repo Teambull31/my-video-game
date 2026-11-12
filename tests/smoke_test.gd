@@ -700,6 +700,21 @@ func _initialize() -> void:
 	_check(board.index == Quests.QUESTS.size() - 1, "un index de quête invalide est borné")
 	board.load_data(board_save)
 	_check(board.index == 3 and not board.active, "les quêtes sont sauvegardées")
+
+	# Restauration : paliers selon la production de la base, sol ravivé, plus de ressources.
+	var gauge: Restoration = main.get_node("Restoration")
+	var feats: Achievements = main.get_node("Achievements")
+	var gauge_stats := feats.stats.duplicate()
+	feats.stats.clear()
+	gauge.update()
+	var barren_max: int = main.max_resources
+	_check(gauge.tier == 0 and main.get_node("Ground").modulate.is_equal_approx(gauge.barren_tint) and screen.restoration_label.text.contains("Désolé"), "monde désolé au départ")
+	feats.add(&"crafted", 20)
+	_check(gauge.tier == 1 and main.max_resources == barren_max + gauge.resources_per_tier and screen.restoration_label.text.contains("Renaissant"), "produire fait renaître le monde")
+	feats.add(&"builds", 400)
+	_check(gauge.tier == gauge.thresholds.size() and main.get_node("Ground").modulate.is_equal_approx(Color.WHITE), "dernier palier : couleurs pleines")
+	feats.stats.assign(gauge_stats)
+	gauge.update()
 	var village: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_check(village.build_village and village.merchant_scene != null and village.house_scene != null and village.villager_scene != null, "le monde a un village")
 	village.free()

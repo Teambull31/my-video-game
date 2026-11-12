@@ -19,6 +19,7 @@ signal trade_requested(merchant: Merchant, id: StringName, selling: bool)
 @export var combat_label: Label
 @export var objective_label: Label
 @export var quest_label: Label
+@export var restoration_label: Label
 @export var spells_label: Label
 @export var tool_label: Label
 @export var inventory_label: Label
@@ -261,6 +262,10 @@ func show_spells(text: String) -> void:
 
 func show_objective(text: String) -> void:
 	objective_label.text = text
+
+
+func show_restoration(text: String) -> void:
+	restoration_label.text = text
 
 
 func show_quest(text: String) -> void:

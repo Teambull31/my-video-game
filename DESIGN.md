@@ -118,6 +118,12 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   pièces. Six quêtes en boucle : livrer bois, planches, maïs, briques, ou
   vaincre 2 ennemis, capturer une créature (comptés depuis l'acceptation).
   Affichée sous l'objectif du tutoriel, sauvegardée.
+- **Restauration du monde** (`scripts/restoration.gd`) : points = 2 par
+  objet produit, 1 par livraison, 3 par construction, 10 par capture.
+  Paliers 40 / 150 / 400 / 1000 : Désolé, Renaissant, Verdoyant,
+  Florissant, Luxuriant. Chaque palier ravive la teinte du sol (de
+  `barren_tint` au blanc) et ajoute 15 ressources au maximum du monde.
+  Calculée sur les compteurs des succès : rien à sauvegarder.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles
