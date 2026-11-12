@@ -1239,6 +1239,24 @@ def fx_summon() -> None:
              Vector((math.cos(angle) * 0.37, math.sin(angle) * 0.37, 0.5 + 0.25 * (i % 2))), 0.01, violet)
 
 
+def shadow() -> None:
+    """Ombre douce posée sous les personnages : une boule invisible à la caméra
+    projette son ombre sur un sol « attrape-ombre » ; seule l'ombre est rendue."""
+    scene = bpy.context.scene
+    bpy.data.objects.remove(bpy.data.objects["Fill"])
+    sun = bpy.data.objects["Sun"]
+    sun.rotation_euler = (0.0, 0.0, 0.0)
+    sun.data.angle = math.radians(40.0)
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
+    # Sol juste assez grand pour l'ombre : ailleurs, le débruitage laisserait un voile.
+    bpy.ops.mesh.primitive_circle_add(vertices=32, radius=0.45, fill_type="NGON")
+    bpy.context.object.is_shadow_catcher = True
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.2, location=(0.0, 0.0, 0.3))
+    blocker = bpy.context.object
+    blocker.scale = (1.0, 1.0, 0.6)
+    blocker.visible_camera = False
+
+
 def _creature_assets(kind: str, folder: str) -> dict:
     return {f"{folder}/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: creature(s, k, f, kind))
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
@@ -1253,7 +1271,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,
-    "pine": pine, "crystal": crystal_cluster,
+    "pine": pine, "crystal": crystal_cluster, "shadow": shadow,
     "fx/bolt": fx_bolt, "fx/heal": fx_heal, "fx/summon": fx_summon,
 }
 

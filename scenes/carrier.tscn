@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shadow"]
 [ext_resource type="Script" path="res://scripts/carrier.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/sprout_frames.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/progression.gd" id="9"]
@@ -8,6 +9,8 @@
 script = ExtResource("1")
 sprite = NodePath("Sprite")
 progression = NodePath("Progression")
+
+[node name="Shadow" parent="." instance=ExtResource("shadow")]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 modulate = Color(1, 0.7, 0.4, 1)

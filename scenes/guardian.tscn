@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shadow"]
 [ext_resource type="Script" path="res://scripts/ai_fighter.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/golem_frames.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
@@ -21,6 +22,8 @@ attack_damage = 4
 attack_cooldown = 0.8
 speed = 260.0
 aggro_range = 700.0
+
+[node name="Shadow" parent="." instance=ExtResource("shadow")]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 modulate = Color(1, 0.92, 0.75, 1)

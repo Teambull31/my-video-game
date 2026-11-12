@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shadow"]
 [ext_resource type="Script" path="res://scripts/ai_fighter.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/creature_frames.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
@@ -19,6 +20,8 @@ sprite = NodePath("Sprite")
 attack_damage = 3
 attack_cooldown = 1.0
 speed = 170.0
+
+[node name="Shadow" parent="." instance=ExtResource("shadow")]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 modulate = Color(1, 0.35, 0.3, 1)

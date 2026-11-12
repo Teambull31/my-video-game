@@ -137,7 +137,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 
 - [x] S1. Sylvestre (Blender) : gardien moussu de la forêt de l'est,
       robuste et lent, apparaît sur les bords de la forêt.
-- [ ] S2. Ombres douces sous les personnages et les créatures.
+- [x] S2. Ombres douces sous les personnages et les créatures.
 - [ ] S3. Eau animée : reflets qui ondulent (plusieurs images Blender).
 - [ ] S4. Lanternes et feux de camp décoratifs dans le village, allumés la nuit.
 - [ ] S5. Taille du cristal : un atelier qui change les cristaux en

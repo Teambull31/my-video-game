@@ -1,11 +1,14 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shadow"]
 [ext_resource type="Script" path="res://scripts/villager.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/villager_frames.tres" id="2"]
 
 [node name="Villager" type="Node2D" node_paths=PackedStringArray("sprite")]
 script = ExtResource("1")
 sprite = NodePath("Sprite")
+
+[node name="Shadow" parent="." instance=ExtResource("shadow")]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = ExtResource("2")

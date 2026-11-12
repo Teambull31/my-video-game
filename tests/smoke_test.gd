@@ -882,6 +882,14 @@ func _initialize() -> void:
 	sylvan.free()
 	plain_foe.free()
 	main.ground.forest_from_x = -1
+	# Ombre douce sous chaque personnage, dessinée avant (donc sous) son sprite.
+	var shadows_ok := true
+	for character: String in ["player", "enemy", "night_enemy", "forest_enemy", "summon", "guardian", "tamed", "carrier", "villager"]:
+		var body: Node = (load("res://scenes/%s.tscn" % character) as PackedScene).instantiate()
+		var shade := body.get_node_or_null(^"Shadow") as Sprite2D
+		shadows_ok = shadows_ok and shade != null and shade.texture != null and shade.get_index() < body.get_node(^"Sprite").get_index()
+		body.free()
+	_check(shadows_ok, "chaque personnage a une ombre sous ses pieds")
 	hunt.night_enemy_chance = 0.6
 	var prowler: AiFighter = hunt.night_enemy_scene.instantiate()
 	var brute: AiFighter = hunt.enemy_scene.instantiate()
