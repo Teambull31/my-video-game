@@ -13,6 +13,7 @@ func _initialize() -> void:
 	SaveGame.path = "user://test_save.json"
 	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.merchant_scene = null
 	main.initial_resources = 0
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
@@ -392,6 +393,7 @@ func _initialize() -> void:
 	main.save_state()
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.merchant_scene = null
 	main.initial_resources = 0
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
@@ -410,6 +412,7 @@ func _initialize() -> void:
 	corrupt.close()
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.merchant_scene = null
 	main.initial_resources = 0
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
@@ -420,6 +423,7 @@ func _initialize() -> void:
 	SaveGame.erase()
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.merchant_scene = null
 	main.initial_resources = 0
 	main.zone_bias = 1.0
 	root.add_child(main)
@@ -618,6 +622,26 @@ func _initialize() -> void:
 	job.load_data({"class": "dragon"})
 	_check(job.current == &"dompteur", "une classe inconnue est ignorée")
 	job.choose(&"aventurier")
+
+	# Marchand : vente, achat, refus, boutique du HUD.
+	var trader: Merchant = (load("res://scenes/merchant.tscn") as PackedScene).instantiate()
+	bag.items.clear()
+	bag.add(&"planche", 2)
+	_check(trader.sell_to(bag, &"planche") and bag.items[&"planche"] == 1 and bag.items[Merchant.COIN] == 3, "vendre une planche donne 3 pièces")
+	_check(not trader.sell_to(bag, &"esprit") and not trader.buy_from(bag, &"épée") and bag.items[Merchant.COIN] == 3, "pas de vente refusée ni d'achat sans pièces")
+	bag.add(Merchant.COIN, 22)
+	_check(trader.buy_from(bag, &"épée") and bag.items[&"épée"] == 1 and bag.items[Merchant.COIN] == 0, "acheter une épée coûte 25 pièces")
+	screen.toggle_shop(trader)
+	var sell_buttons := screen.shop_rows.get_children().filter(func(row: Node) -> bool: return row is Button)
+	(sell_buttons[2] as Button).pressed.emit()
+	_check(screen.shop_panel.visible and bag.items[&"planche"] == 0 and bag.items[Merchant.COIN] == 3, "le bouton de la boutique vend")
+	_check(((screen.shop_rows.get_children().filter(func(row: Node) -> bool: return row is Button))[2] as Button).disabled, "la boutique se met à jour")
+	screen.toggle_shop(trader)
+	_check(not screen.shop_panel.visible, "la boutique se ferme")
+	trader.free()
+	var village: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_check(village.merchant_scene != null, "le monde a un marchand")
+	village.free()
 	gear.unequip(&"bijou")
 	screen.keys_toggle.button_pressed = false
 	_check(not screen.keys_panel.visible and screen.save_data() == {"show_keys": false}, "l'option masque l'aide des touches")

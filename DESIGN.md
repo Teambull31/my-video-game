@@ -98,6 +98,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   rapide. Dompteur : capture sous 70 % des PV, Renfort deux fois plus
   long. Les bonus s'ajoutent à ceux de l'équipement (`Fighter.set_bonus`
   par source). Changement libre pour l'instant.
+- **Marchand** (`scripts/merchant.gd`, `scenes/merchant.tscn`) : étal posé
+  au lancement sur la case `World.merchant_cell` (18, 13), indestructible.
+  E dessus ouvre la boutique (E ou Échap la ferme). Il achète bois 1,
+  pierre 1, planche 3, brique 3, maïs 2 pièces, et vend épée 25, plastron
+  25, amulette 30 pièces. La « pièce » est un objet du sac.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles
@@ -127,6 +132,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 | `scenes/wall.tscn`, `scenes/door.tscn`, `scenes/bed.tscn`, `scenes/workbench.tscn` | Bâtiments |
 | `scenes/altar.tscn` | Autel d'invocation : crée une invocation, sert de dépôt |
 | `scenes/chest.tscn` | Coffre : dépôt pour les invocations |
+| `scenes/merchant.tscn` | Étal du marchand : boutique en pièces |
 | `scenes/summon.tscn` | Invocation récolteuse |
 | `scenes/guard_altar.tscn` | Autel du gardien : crée une invocation combattante |
 | `scenes/guardian.tscn`, `scenes/enemy.tscn` | Combattants autonomes |

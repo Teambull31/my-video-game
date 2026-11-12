@@ -668,7 +668,8 @@ def part(parent: bpy.types.Object, obj: bpy.types.Object) -> bpy.types.Object:
     return smooth(obj)
 
 
-def hero(state: str, sector: int, frame: int) -> None:
+def hero(state: str, sector: int, frame: int, tunic_colors: tuple = ((0.05, 0.26, 0.09), (0.1, 0.36, 0.13)),
+         axe: bool = True) -> bpy.types.Object:
     """Aventurier original : tunique verte, ceinture, bottes, sac à dos,
     hachette dans la main droite. Regarde vers +x avant rotation.
     Secteur 0 = vers la droite de l'écran, puis sens horaire.
@@ -678,7 +679,7 @@ def hero(state: str, sector: int, frame: int) -> None:
     root = bpy.data.objects.new("Hero", None)
     bpy.context.scene.collection.objects.link(root)
     skin = material("HeroSkin", (0.86, 0.64, 0.5), 0.6)
-    tunic = fabric("Tunic", (0.05, 0.26, 0.09), (0.1, 0.36, 0.13))
+    tunic = fabric("Tunic", *tunic_colors)
     trousers = fabric("Trousers", (0.52, 0.44, 0.32), (0.64, 0.56, 0.42))
     leather = bumpy(material("Leather", (0.3, 0.17, 0.08), 0.55), 50.0, 0.2)
     hair = material("Hair", (0.25, 0.14, 0.07), 0.7)
@@ -733,7 +734,7 @@ def hero(state: str, sector: int, frame: int) -> None:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, location=(0.0, 0.0, -0.27))
         hand = part(shoulder, add(bpy.context.object, skin))
         hand.scale = (0.035, 0.035, 0.035)
-        if side < 0:
+        if side < 0 and axe:
             # Hachette tenue vers l'avant.
             bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.012, depth=0.26, location=(0.08, 0.0, -0.27),
                                                 rotation=(0.0, math.radians(90.0), 0.0))
@@ -747,6 +748,7 @@ def hero(state: str, sector: int, frame: int) -> None:
     root.rotation_euler = (0.0, 0.0, angle)
     root.location = (0.0, 0.0, bob)
     root.scale = (1.15, 1.15, 1.15)
+    return root
 
 
 def steel() -> bpy.types.Material:
@@ -880,7 +882,72 @@ def icon_amulet() -> None:
     gem.rotation_euler = (math.radians(60.0), 0.0, math.radians(30.0))
 
 
-ICONS = {"icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
+def stripes(name: str, a: tuple, b: tuple, scale: float) -> bpy.types.Material:
+    """Toile rayée : bandes nettes entre deux couleurs."""
+    mat = fabric(name, a, a)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    wave = nodes.new("ShaderNodeTexWave")
+    wave.bands_direction = "Y"
+    wave.inputs["Scale"].default_value = scale
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    ramp.color_ramp.elements[0].color = (*a, 1.0)
+    ramp.color_ramp.elements[1].position = 0.5
+    ramp.color_ramp.elements[1].color = (*b, 1.0)
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], wave.inputs["Vector"])
+    links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
+def merchant() -> None:
+    """Étal du marchand : comptoir, auvent rayé, marchandises, marchand derrière."""
+    post = wood("StallPost", (0.3, 0.19, 0.09), (0.46, 0.31, 0.17))
+    # Pas de poteau à l'avant : le marchand reste visible sous le dais.
+    for x, y in [(0.4, 0.4), (-0.4, 0.4), (-0.4, -0.4)]:
+        box((x, y, 0.65), (0.06, 0.06, 1.3), post)
+    # Comptoir sur les deux faces vues par la caméra (+x et -y).
+    counter = wood("Counter", (0.45, 0.3, 0.15), (0.66, 0.48, 0.27))
+    box((0.3, 0.0, 0.2), (0.14, 0.8, 0.4), counter)
+    box((0.0, -0.3, 0.2), (0.6, 0.14, 0.4), counter)
+    top = wood("CounterTop", (0.55, 0.38, 0.2), (0.75, 0.56, 0.32))
+    box((0.3, 0.0, 0.42), (0.18, 0.86, 0.04), top)
+    box((0.0, -0.3, 0.42), (0.66, 0.18, 0.04), top)
+    # Dais rayé sur l'arrière de l'étal, incliné vers l'avant.
+    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(-0.12, 0.12, 1.32))
+    awning = add(bpy.context.object, stripes("Awning", (0.75, 0.12, 0.1), (0.95, 0.9, 0.8), 2.5))
+    awning.scale = (0.8, 0.8, 1.0)
+    awning.rotation_euler = (math.radians(-10.0), math.radians(10.0), 0.0)
+    awning.modifiers.new("Solid", "SOLIDIFY").thickness = 0.02
+    # Marchandises : pommes, sac de grain, caisse, pièces.
+    rng = random.Random(31)
+    apple = material("Apple", (0.7, 0.08, 0.06), 0.35)
+    for _ in range(9):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8,
+                                             location=(0.3 + rng.uniform(-0.05, 0.05), -0.25 + rng.uniform(-0.08, 0.08), 0.47))
+        smooth(add(bpy.context.object, apple)).scale = (0.03,) * 3
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, location=(0.3, 0.22, 0.5))
+    sack = smooth(add(bpy.context.object, fabric("Sack", (0.6, 0.5, 0.33), (0.72, 0.62, 0.42))))
+    sack.scale = (0.08, 0.08, 0.1)
+    box((-0.15, -0.3, 0.5), (0.14, 0.12, 0.12), wood("Crate", (0.5, 0.36, 0.2), (0.7, 0.54, 0.32)))
+    for i in range(4):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.025, depth=0.006, location=(0.08 + 0.02 * i, -0.28, 0.443 + 0.006 * i))
+        add(bpy.context.object, gold())
+    # Marchand derrière le comptoir, tourné vers l'avant (+x, -y).
+    keeper = hero("idle", 0, 0, ((0.35, 0.12, 0.3), (0.48, 0.2, 0.4)), axe=False)
+    keeper.location = (-0.12, 0.12, 0.0)
+    keeper.rotation_euler = (0.0, 0.0, math.radians(-45.0))
+
+
+def icon_coin() -> None:
+    for i in range(4):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.2, depth=0.05,
+                                            location=(0.04 * i - 0.06, 0.03 * i, 0.03 + 0.055 * i))
+        coin = add(bpy.context.object, gold())
+        bevel(coin, 0.012, 3)
+
+
+ICONS = {"icons/piece": icon_coin, "icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
          "icons/mais": icon_corn, "icons/esprit": icon_spirit, "icons/epee": icon_sword, "icons/plastron": icon_breastplate,
          "icons/amulette": icon_amulet}
 ICON_SIZE = 128
@@ -913,7 +980,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
-    "bed": bed, "field": field, "wall": wall, "door": door,
+    "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant,
 }
 
 if __name__ == "__main__":

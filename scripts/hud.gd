@@ -8,6 +8,8 @@ signal item_clicked(id: StringName)
 signal equipment_clicked(slot: StringName)
 ## Une classe a été choisie dans les options.
 signal class_selected(id: StringName)
+## Un bouton de la boutique : vendre (selling vrai) ou acheter une unité.
+signal trade_requested(merchant: Merchant, id: StringName, selling: bool)
 
 @export var health_bar: ProgressBar
 @export var health_label: Label
@@ -37,6 +39,8 @@ signal class_selected(id: StringName)
 @export var keys_toggle: CheckButton
 @export var class_choice: OptionButton
 @export var class_label: Label
+@export var shop_panel: Control
+@export var shop_rows: VBoxContainer
 ## Aide des touches selon la situation ; les {actions} sont remplacées par leur touche.
 @export var key_hints: Dictionary[StringName, String] = {
 	&"explore": "Touches\n{move_up}{move_left}{move_down}{move_right} ou clic sur le sol : bouger\n{interact} ou clic : récolter, utiliser\n{build} : construire   {build_next} : bâtiment suivant\n{demolish} : démolir\n{inventory} : sac   {options} : options",
@@ -54,6 +58,7 @@ var _toast_tween: Tween
 var _costs: Array[Dictionary] = []
 var _selected: int = 0
 var _items: Dictionary[StringName, int] = {}
+var _shop: Merchant
 
 
 func _ready() -> void:
@@ -103,7 +108,9 @@ func load_data(data: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"options"):
+	if event.is_action_pressed(&"options") and shop_panel.visible:
+		shop_panel.visible = false
+	elif event.is_action_pressed(&"options"):
 		options_panel.visible = not options_panel.visible
 		if options_panel.visible:
 			keys_toggle.grab_focus()
@@ -147,6 +154,48 @@ func show_inventory(items: Dictionary[StringName, int]) -> void:
 		else:
 			slot.show_item(&"", 0)
 	_refresh_build_bar()
+	if shop_panel.visible:
+		_fill_shop()
+
+
+## Ouvre la boutique du marchand, ou la ferme si elle est ouverte.
+func toggle_shop(merchant: Merchant) -> void:
+	_shop = merchant
+	shop_panel.visible = not shop_panel.visible
+	if shop_panel.visible:
+		_fill_shop()
+
+
+func _fill_shop() -> void:
+	# Le bouton cliqué émet encore son signal : le libérer plus tard.
+	for row: Node in shop_rows.get_children():
+		shop_rows.remove_child(row)
+		row.queue_free()
+	var coins: int = _items.get(Merchant.COIN, 0)
+	_add_shop_label("Tu as %d pièce(s)" % coins)
+	_add_shop_label("Vendre (1 unité)")
+	for id: StringName in _shop.buys:
+		_add_shop_button("%s : +%d  (en sac : %d)" % [Items.get_item(id)["name"], _shop.buys[id], _items.get(id, 0)], id, true, _items.get(id, 0) > 0)
+	_add_shop_label("Acheter")
+	for id: StringName in _shop.sells:
+		_add_shop_button("%s : %d pièces" % [Items.get_item(id)["name"], _shop.sells[id]], id, false, coins >= _shop.sells[id])
+
+
+func _add_shop_label(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	shop_rows.add_child(label)
+
+
+func _add_shop_button(text: String, id: StringName, selling: bool, enabled: bool) -> void:
+	var button := Button.new()
+	button.text = text
+	button.disabled = not enabled
+	button.icon = load(Items.get_item(id)["icon"])
+	button.expand_icon = true
+	button.custom_minimum_size = Vector2(0.0, 32.0)
+	button.pressed.connect(func() -> void: trade_requested.emit(_shop, id, selling))
+	shop_rows.add_child(button)
 
 
 ## Crée une case par bâtiment. Chaque entrée : {"name": String, "cost": Dictionary}.

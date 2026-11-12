@@ -72,7 +72,10 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       ennemi pour le viser.
 - [x] K. Classes de personnage : Aventurier, Guerrier, Mage, Dompteur,
       choisies dans les options (Échap), sauvegardées.
-- [ ] L. Village : PNJ, marchand, monnaie, quêtes.
+- [x] L1. Marchand (étal Blender près du départ) et monnaie : vendre des
+      matériaux, acheter de l'équipement (E, fenêtre de boutique).
+- [ ] L2. Villageois : PNJ qui se promènent, maisons du village.
+- [ ] L3. Quêtes données par les villageois, payées en pièces.
 - [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
 - [ ] N. Jauge de restauration du monde alimentée par la base.
 - [x] O1. Retours visuels : chiffres de dégâts, éclair rouge, secousse de caméra.

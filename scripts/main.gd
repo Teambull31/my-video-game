@@ -36,6 +36,9 @@ const PERSIST_GROUP := &"persist"
 @export var zone_bias: float = 0.8
 ## Obstacle invisible posé sur chaque case d'eau.
 @export var water_scene: PackedScene
+## Étal du marchand, posé au lancement près du départ (null : pas de marchand).
+@export var merchant_scene: PackedScene
+@export var merchant_cell: Vector2i = Vector2i(18, 13)
 @export var buildable_scenes: Array[PackedScene] = []
 @export var player: Player
 @export var inventory: Inventory
@@ -64,7 +67,10 @@ func _ready() -> void:
 		for y in grid_size.y:
 			if ground.terrain_at(Vector2i(x, y)) == Ground.Terrain.WATER:
 				_place(water_scene.instantiate(), Vector2i(x, y))
+	if merchant_scene != null and _is_free(merchant_cell):
+		_place(merchant_scene.instantiate(), merchant_cell)
 	inventory.changed.connect(hud.show_inventory)
+	hud.trade_requested.connect(_trade)
 	respawn_timer.timeout.connect(_spawn_resource)
 	autosave_timer.timeout.connect(save_state)
 	_load_state()
@@ -187,11 +193,20 @@ func _interact() -> void:
 	var target: Node2D = _occupied.get(cell)
 	if target is ResourceNode:
 		_harvest(target as ResourceNode)
+	elif target is Merchant:
+		hud.toggle_shop(target as Merchant)
 	elif target is Workbench:
 		player.play_action()
 		_upgrade_tool(target as Workbench)
 	elif target is Building and (target as Building).is_bed:
 		home_set.emit(target.position)
+
+
+## Vente (selling vrai) ou achat d'une unité auprès du marchand ouvert.
+func _trade(merchant: Merchant, id: StringName, selling: bool) -> void:
+	var done := merchant.sell_to(inventory, id) if selling else merchant.buy_from(inventory, id)
+	if not done:
+		hud.show_toast("Il te manque des pièces." if not selling else "Tu n'en as plus à vendre.")
 
 
 func _harvest(resource: ResourceNode) -> void:

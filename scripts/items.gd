@@ -8,6 +8,7 @@ const DATA: Dictionary[StringName, Dictionary] = {
 	&"brique": {"name": "Brique", "description": "Pierre taillée. Sert à l'autel du gardien.", "icon": "res://assets/generated/icons/brique.png"},
 	&"maïs": {"name": "Maïs", "description": "Nourriture produite par les champs. Mangé tout seul quand tu es blessé.", "icon": "res://assets/generated/icons/mais.png"},
 	&"esprit": {"name": "Esprit", "description": "Créature capturée. Sert à bâtir un autel de l'esprit, qui l'invoque à tes côtés.", "icon": "res://assets/generated/icons/esprit.png"},
+	&"pièce": {"name": "Pièce", "description": "Monnaie. Le marchand en donne contre des matériaux et vend de l'équipement.", "icon": "res://assets/generated/icons/piece.png"},
 	&"épée": {"name": "Épée", "description": "Arme. Attaque +3. Clique dessus dans le sac pour l'équiper.", "icon": "res://assets/generated/icons/epee.png", "slot": &"arme", "attack": 3},
 	&"plastron": {"name": "Plastron", "description": "Armure. PV max +10. Clique dessus dans le sac pour l'équiper.", "icon": "res://assets/generated/icons/plastron.png", "slot": &"armure", "hp": 10},
 	&"amulette": {"name": "Amulette", "description": "Bijou. Attaque +1, PV max +5. Clique dessus dans le sac pour l'équiper.", "icon": "res://assets/generated/icons/amulette.png", "slot": &"bijou", "attack": 1, "hp": 5},
