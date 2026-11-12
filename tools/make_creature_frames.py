@@ -10,12 +10,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = sys.argv[1] if len(sys.argv) > 1 else "creature"
-# état : (nombre d'images, boucle, images/s)
-STATES = {"idle": (1, True, 5.0), "run": (4, True, 10.0), "pickup": (4, False, 12.0)}
+# état : (boucle, durée du cycle en s) ; le nombre d'images vient des fichiers rendus
+# (8 par pas pour le héros et les villageois, 4 pour les créatures).
+STATES = {"idle": (True, 0.2), "run": (True, 0.4), "pickup": (False, 1.0 / 3.0)}
 
 ext, anims, n = [], [], 0
-for state, (count, loop, fps) in STATES.items():
+for state, (loop, cycle) in STATES.items():
     for sector in range(8):
+        count = len(list((ROOT / f"assets/generated/{FOLDER}").glob(f"{state}_{sector}_*.png")))
+        assert count > 0, (state, sector)
+        fps = round(count / cycle, 2)
         frames = []
         for i in range(count):
             n += 1

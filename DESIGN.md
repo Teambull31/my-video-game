@@ -240,7 +240,9 @@ aux créatures capturées (teinte verte). Peau mouchetée au reflet
 velouté, yeux brillants, cornes grenues ; golem en pierre grenue. Le
 joueur est un aventurier
 original (tunique verte, ceinture, bottes, sac à dos, hachette), articulé
-aux hanches et aux épaules (`hero()`, `HERO_FRAMES`) : repos, marche, coup
+aux hanches et aux épaules (`hero()`, `HERO_FRAMES`) : repos, marche en
+8 images par pas (jambes et bras en cosinus, rebond à chaque appui, 0,4 s
+par cycle ; aussi pour les villageois), coup
 de hachette par-dessus la tête, dans `assets/generated/hero/`. Variante « pousse » (corps bleu
 pâle, tige et deux feuilles, sans cornes ni queue) pour l'invocation
 récolteuse, dans `assets/generated/sprout/` (`make_creature_frames.py

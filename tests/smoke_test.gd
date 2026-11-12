@@ -805,6 +805,10 @@ func _initialize() -> void:
 	for slot: Node in screen.build_bar.get_children():
 		thumbs_ok = thumbs_ok and (slot.get_node("Thumbnail") as TextureRect).texture is AtlasTexture
 	_check(thumbs_ok, "chaque bâtiment a sa vignette dans la barre")
+	# Marche fluide : 8 images par pas pour le héros et les villageois.
+	var walk_frames: SpriteFrames = load("res://assets/hero_frames.tres")
+	var villager_frames: SpriteFrames = load("res://assets/villager_frames.tres")
+	_check(walk_frames.get_frame_count(&"run_3") == 8 and villager_frames.get_frame_count(&"run_5") == 8, "marche en 8 images par pas")
 	# Décors : environ decor_chance des cases d'herbe ou de terre, jamais sur l'eau, fixes.
 	var soil: Ground = main.get_node("Ground")
 	var decorated := 0

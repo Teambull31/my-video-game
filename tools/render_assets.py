@@ -666,7 +666,9 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
 # Héros : (balancement des jambes, des bras, rebond, penchement, bras droit) en degrés / unités.
 HERO_FRAMES = {
     "idle": [(0.0, 0.0, 0.0, 0.0, -15.0)],
-    "run": [(32.0, -28.0, 0.0, 8.0, None), (0.0, 0.0, 0.03, 8.0, None), (-32.0, 28.0, 0.0, 8.0, None), (0.0, 0.0, 0.03, 8.0, None)],
+    # Pas complet en 8 images : jambes et bras en cosinus, rebond à chaque appui.
+    "run": [(32.0 * math.cos(i * math.pi / 4), -28.0 * math.cos(i * math.pi / 4), 0.03 * abs(math.sin(i * math.pi / 4)), 8.0, None)
+            for i in range(8)],
     # Angle positif = main vers l'arrière : le coup passe par-dessus la tête.
     "pickup": [(0.0, 0.0, 0.0, -6.0, 150.0), (6.0, 0.0, 0.0, 6.0, 205.0), (12.0, 0.0, -0.02, 22.0, 275.0), (4.0, 0.0, 0.0, 10.0, 310.0)],
 }
