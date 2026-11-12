@@ -92,6 +92,12 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   caméra. Réglages en `@export` dans `fighter.gd` et `player.gd` ; les
   tweens tournent aussi pendant la pause du tour par tour. Chaque coup de
   récolte projette des éclats (`chip_color` de la ressource).
+- **Classes** (`scripts/hero_class.gd`) : choisies dans les options
+  (Échap), sauvegardées. Aventurier : sans spécialité (défaut). Guerrier :
+  PV max +15, attaque +2. Mage : sorts +3 de puissance, recharge 30 % plus
+  rapide. Dompteur : capture sous 70 % des PV, Renfort deux fois plus
+  long. Les bonus s'ajoutent à ceux de l'équipement (`Fighter.set_bonus`
+  par source). Changement libre pour l'instant.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles

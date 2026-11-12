@@ -70,7 +70,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] K2. Tour par tour : cases de déplacement (bleu) et portée de l'Éclair
       (rouge) affichées ; clic sur une case pour s'y rendre, clic sur un
       ennemi pour le viser.
-- [ ] K. Classes de personnage.
+- [x] K. Classes de personnage : Aventurier, Guerrier, Mage, Dompteur,
+      choisies dans les options (Échap), sauvegardées.
 - [ ] L. Village : PNJ, marchand, monnaie, quêtes.
 - [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
 - [ ] N. Jauge de restauration du monde alimentée par la base.

@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://scenes/spirit_altar.tscn" id="spirit_altar"]
 [ext_resource type="Script" path="res://scripts/spells.gd" id="spells"]
 [ext_resource type="Script" path="res://scripts/equipment.gd" id="equipment"]
+[ext_resource type="Script" path="res://scripts/hero_class.gd" id="hero_class"]
 [ext_resource type="Script" path="res://scripts/range_overlay.gd" id="overlay"]
 [ext_resource type="PackedScene" path="res://scenes/tamed.tscn" id="tamed"]
 
@@ -138,6 +139,13 @@ player = NodePath("../Player")
 hud = NodePath("../Hud")
 turn_battle = NodePath("../Combat/TurnBattle")
 summon_scene = ExtResource("tamed")
+
+[node name="HeroClass" type="Node" parent="." node_paths=PackedStringArray("player", "spells", "combat", "hud")]
+script = ExtResource("hero_class")
+player = NodePath("../Player")
+spells = NodePath("../Spells")
+combat = NodePath("../Combat")
+hud = NodePath("../Hud")
 
 [node name="Equipment" type="Node" parent="." node_paths=PackedStringArray("inventory", "player", "hud")]
 script = ExtResource("equipment")

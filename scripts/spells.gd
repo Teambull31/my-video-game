@@ -22,6 +22,9 @@ const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3"]
 ]
 ## Dégâts ou soins en plus par niveau du joueur.
 @export var power_per_level: int = 1
+## Réglés par la classe du joueur.
+var power_bonus: int = 0
+var cooldown_factor: float = 1.0
 @export var summon_scene: PackedScene
 ## Durée de vie du renfort, en secondes de jeu.
 @export var summon_lifetime: float = 25.0
@@ -77,7 +80,7 @@ func cast(index: int, target: Fighter = null) -> bool:
 	elif Time.get_ticks_msec() < _ready_at_msec[index]:
 		hud.show_toast("%s : pas encore prêt" % spell["name"])
 		return false
-	var power: int = spell["power"] + power_per_level * (player.progression.level - 1)
+	var power: int = spell["power"] + power_per_level * (player.progression.level - 1) + power_bonus
 	match spell["kind"]:
 		Kind.BOLT:
 			if target == null:
@@ -108,7 +111,7 @@ func cast(index: int, target: Fighter = null) -> bool:
 	if turn_battle.active:
 		turn_battle.spend(spell["cost"])
 	else:
-		_ready_at_msec[index] = Time.get_ticks_msec() + int(spell["cooldown"] * 1000.0)
+		_ready_at_msec[index] = Time.get_ticks_msec() + int(spell["cooldown"] * cooldown_factor * 1000.0)
 	hud.show_toast(spell["name"] + " !")
 	cast_done.emit(index)
 	return true

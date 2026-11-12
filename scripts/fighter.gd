@@ -36,6 +36,8 @@ var _base_damage: int
 var _base_hp: int
 var _bonus_damage: int = 0
 var _bonus_hp: int = 0
+# Bonus par source (équipement, classe) : [dégâts, PV].
+var _bonuses: Dictionary[StringName, Vector2i] = {}
 
 
 func _ready() -> void:
@@ -48,10 +50,14 @@ func _ready() -> void:
 		_apply_level(progression.level, 0, 0)
 
 
-## Bonus d'équipement ajoutés aux statistiques du niveau.
-func set_bonus(damage: int, hp: int) -> void:
-	_bonus_damage = damage
-	_bonus_hp = hp
+## Bonus ajoutés aux statistiques du niveau ; chaque source remplace son ancien bonus.
+func set_bonus(damage: int, hp: int, source: StringName = &"equipment") -> void:
+	_bonuses[source] = Vector2i(damage, hp)
+	_bonus_damage = 0
+	_bonus_hp = 0
+	for bonus: Vector2i in _bonuses.values():
+		_bonus_damage += bonus.x
+		_bonus_hp += bonus.y
 	_apply_level(progression.level if progression != null else 1, 0, 0)
 
 

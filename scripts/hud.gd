@@ -6,6 +6,8 @@ extends CanvasLayer
 signal item_clicked(id: StringName)
 ## Un emplacement d'équipement occupé a été cliqué.
 signal equipment_clicked(slot: StringName)
+## Une classe a été choisie dans les options.
+signal class_selected(id: StringName)
 
 @export var health_bar: ProgressBar
 @export var health_label: Label
@@ -33,6 +35,8 @@ signal equipment_clicked(slot: StringName)
 @export var keys_label: Label
 @export var options_panel: Control
 @export var keys_toggle: CheckButton
+@export var class_choice: OptionButton
+@export var class_label: Label
 ## Aide des touches selon la situation ; les {actions} sont remplacées par leur touche.
 @export var key_hints: Dictionary[StringName, String] = {
 	&"explore": "Touches\n{move_up}{move_left}{move_down}{move_right} ou clic sur le sol : bouger\n{interact} ou clic : récolter, utiliser\n{build} : construire   {build_next} : bâtiment suivant\n{demolish} : démolir\n{inventory} : sac   {options} : options",
@@ -59,6 +63,10 @@ func _ready() -> void:
 		slot.clicked.connect(func(_id: StringName) -> void: equipment_clicked.emit(slot_name))
 		equipment_row.add_child(slot)
 	keys_toggle.toggled.connect(func(shown: bool) -> void: keys_panel.visible = shown)
+	for id: StringName in HeroClass.CLASSES:
+		class_choice.add_item(HeroClass.CLASSES[id]["name"])
+		class_choice.set_item_metadata(class_choice.item_count - 1, id)
+	class_choice.item_selected.connect(func(index: int) -> void: class_selected.emit(class_choice.get_item_metadata(index)))
 	show_key_hints(&"explore")
 
 
@@ -190,6 +198,11 @@ func show_equipment(equipped: Dictionary[StringName, StringName], attack: int) -
 		slot.show_item(id, 1 if id != &"" else 0)
 		if id == &"":
 			slot.name_label.text = String(Equipment.SLOTS[index]).capitalize()
+
+
+func show_class(id: StringName) -> void:
+	class_choice.select(HeroClass.CLASSES.keys().find(id))
+	class_label.text = HeroClass.CLASSES[id]["description"]
 
 
 func show_spells(text: String) -> void:
