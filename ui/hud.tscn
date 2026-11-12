@@ -40,7 +40,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "health_label", "xp_bar", "progress_label", "shelter_label", "combat_label", "objective_label", "spells_label", "tool_label", "inventory_label", "build_bar", "help_panel", "toast_label", "achievements_panel", "achievements_label", "inventory_panel", "inventory_grid", "keys_panel", "keys_label", "options_panel", "keys_toggle")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "health_label", "xp_bar", "progress_label", "shelter_label", "combat_label", "objective_label", "spells_label", "tool_label", "inventory_label", "build_bar", "help_panel", "toast_label", "achievements_panel", "achievements_label", "inventory_panel", "inventory_grid", "equipment_row", "equipment_title", "keys_panel", "keys_label", "options_panel", "keys_toggle")]
 script = ExtResource("1")
 health_bar = NodePath("Status/Box/HealthRow/Bar")
 health_label = NodePath("Status/Box/HealthRow/Value")
@@ -60,6 +60,8 @@ achievements_label = NodePath("AchievementsPanel/Label")
 inventory_panel = NodePath("InventoryPanel")
 inventory_grid = NodePath("InventoryPanel/Box/Grid")
 item_slot_scene = ExtResource("2")
+equipment_row = NodePath("InventoryPanel/Box/EquipmentRow")
+equipment_title = NodePath("InventoryPanel/Box/EquipmentTitle")
 keys_panel = NodePath("KeysPanel")
 keys_label = NodePath("KeysPanel/Label")
 options_panel = NodePath("OptionsPanel")
@@ -196,7 +198,7 @@ R : bâtiment suivant
 X : démolir (remboursé)
 T : combat en temps réel ou au tour par tour
 Entrée : fin du tour
-I : ouvrir le sac (survoler un objet pour sa fiche)
+I : ouvrir le sac (survoler un objet pour sa fiche, cliquer une pièce d'équipement pour la mettre)
 Tab : succès
 Échap : options (afficher ou masquer les touches)
 F9 : nouvelle partie
@@ -256,6 +258,15 @@ horizontal_alignment = 1
 [node name="Grid" type="GridContainer" parent="InventoryPanel/Box"]
 layout_mode = 2
 columns = 5
+
+[node name="EquipmentTitle" type="Label" parent="InventoryPanel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+
+[node name="EquipmentRow" type="HBoxContainer" parent="InventoryPanel/Box"]
+layout_mode = 2
+alignment = 1
 
 [node name="KeysPanel" type="PanelContainer" parent="."]
 anchors_preset = 2

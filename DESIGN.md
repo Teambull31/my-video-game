@@ -51,6 +51,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   clavier lues dans l'Input Map. Masquable dans les options (Échap), choix
   sauvegardé. Clic sur un ennemi : frapper s'il est à portée, sinon
   s'approcher. Une attaque sans cible à portée affiche un conseil.
+- **Équipement** (`scripts/equipment.gd`) : trois emplacements (arme,
+  armure, bijou). Épée : attaque +3. Plastron : PV max +10. Amulette :
+  attaque +1, PV max +5. Dans le sac (I), cliquer une pièce l'équipe,
+  cliquer un emplacement la retire. Sauvegardé.
 - **Butin** : un ennemi vaincu lâche, selon `Combat.enemy_loot`, pierre
   (60 %), maïs (40 %), épée (12 %), plastron (12 %), amulette (8 %). Le
   butin va droit dans le sac. Une créature capturée ne lâche rien.

@@ -2,6 +2,11 @@ class_name Hud
 extends CanvasLayer
 ## Interface : état du joueur, barre de construction, succès, messages.
 
+## Un objet du sac a été cliqué.
+signal item_clicked(id: StringName)
+## Un emplacement d'équipement occupé a été cliqué.
+signal equipment_clicked(slot: StringName)
+
 @export var health_bar: ProgressBar
 @export var health_label: Label
 @export var xp_bar: ProgressBar
@@ -20,6 +25,8 @@ extends CanvasLayer
 @export var inventory_panel: Control
 @export var inventory_grid: GridContainer
 @export var item_slot_scene: PackedScene
+@export var equipment_row: HBoxContainer
+@export var equipment_title: Label
 ## Nombre de cases du sac affichées.
 @export var inventory_slots: int = 20
 @export var keys_panel: Control
@@ -47,6 +54,10 @@ var _items: Dictionary[StringName, int] = {}
 
 func _ready() -> void:
 	add_to_group(World.PERSIST_GROUP)
+	for slot_name: StringName in Equipment.SLOTS:
+		var slot := item_slot_scene.instantiate() as ItemSlot
+		slot.clicked.connect(func(_id: StringName) -> void: equipment_clicked.emit(slot_name))
+		equipment_row.add_child(slot)
 	keys_toggle.toggled.connect(func(shown: bool) -> void: keys_panel.visible = shown)
 	show_key_hints(&"explore")
 
@@ -117,7 +128,9 @@ func show_inventory(items: Dictionary[StringName, int]) -> void:
 	inventory_label.text = "Sac : " + format_items(items)
 	# shortcut: les objets au-delà de inventory_slots sortes ne sont pas affichés, à paginer si le catalogue dépasse 20.
 	while inventory_grid.get_child_count() < inventory_slots:
-		inventory_grid.add_child(item_slot_scene.instantiate())
+		var added := item_slot_scene.instantiate() as ItemSlot
+		added.clicked.connect(item_clicked.emit)
+		inventory_grid.add_child(added)
 	var ids := items.keys().filter(func(id: StringName) -> bool: return items[id] > 0)
 	for index: int in inventory_slots:
 		var slot := inventory_grid.get_child(index) as ItemSlot
@@ -167,6 +180,16 @@ func show_shelter(text: String) -> void:
 
 func show_combat(text: String) -> void:
 	combat_label.text = text
+
+
+func show_equipment(equipped: Dictionary[StringName, StringName], attack: int) -> void:
+	equipment_title.text = "Équipement (attaque %d) : clic pour retirer" % attack
+	for index: int in Equipment.SLOTS.size():
+		var slot := equipment_row.get_child(index) as ItemSlot
+		var id: StringName = equipped.get(Equipment.SLOTS[index], &"")
+		slot.show_item(id, 1 if id != &"" else 0)
+		if id == &"":
+			slot.name_label.text = String(Equipment.SLOTS[index]).capitalize()
 
 
 func show_spells(text: String) -> void:

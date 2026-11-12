@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/road.tscn" id="road_scene"]
 [ext_resource type="PackedScene" path="res://scenes/spirit_altar.tscn" id="spirit_altar"]
 [ext_resource type="Script" path="res://scripts/spells.gd" id="spells"]
+[ext_resource type="Script" path="res://scripts/equipment.gd" id="equipment"]
 [ext_resource type="PackedScene" path="res://scenes/tamed.tscn" id="tamed"]
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "ground", "cursor", "respawn_timer", "autosave_timer")]
@@ -131,3 +132,9 @@ player = NodePath("../Player")
 hud = NodePath("../Hud")
 turn_battle = NodePath("../Combat/TurnBattle")
 summon_scene = ExtResource("tamed")
+
+[node name="Equipment" type="Node" parent="." node_paths=PackedStringArray("inventory", "player", "hud")]
+script = ExtResource("equipment")
+inventory = NodePath("../Inventory")
+player = NodePath("../Player")
+hud = NodePath("../Hud")

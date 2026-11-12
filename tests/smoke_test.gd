@@ -553,6 +553,36 @@ func _initialize() -> void:
 	for spawned: AiFighter in with_loot:
 		spawned.free()
 	await process_frame
+
+	# Équipement : emplacements, bonus, échange, retrait, sauvegarde, clic.
+	var gear: Equipment = main.get_node("Equipment")
+	var bare_attack: int = fighter.attack_damage
+	var bare_hp: int = fighter.health.max_hp
+	bag.items.clear()
+	bag.add(&"bois", 1)
+	bag.add(&"épée", 2)
+	bag.add(&"plastron", 1)
+	_check(not gear.equip(&"bois") and bag.items[&"bois"] == 1 and not gear.equip(&"amulette"), "seul un équipement possédé s'équipe")
+	_check(gear.equip(&"épée") and fighter.attack_damage == bare_attack + 3 and bag.items[&"épée"] == 1, "l'épée augmente l'attaque et quitte le sac")
+	_check(gear.equip(&"épée") and bag.items[&"épée"] == 1 and fighter.attack_damage == bare_attack + 3, "rééquiper le même emplacement rend l'ancien objet")
+	fighter.health.restore()
+	_check(gear.equip(&"plastron") and fighter.health.max_hp == bare_hp + 10 and fighter.health.hp == bare_hp + 10, "le plastron augmente les PV")
+	var gear_slots := screen.equipment_row.get_children()
+	_check((gear_slots[0] as ItemSlot).item_id == &"épée" and (gear_slots[2] as ItemSlot).item_id == &"" and screen.equipment_title.text.contains(str(bare_attack + 3)), "le sac montre l'équipement porté et l'attaque")
+	var gear_save: Dictionary = JSON.parse_string(JSON.stringify(gear.save_data()))
+	(gear_slots[1] as ItemSlot).clicked.emit(&"plastron")
+	_check(fighter.health.max_hp == bare_hp and fighter.health.hp == bare_hp and bag.items[&"plastron"] == 1, "cliquer un emplacement retire l'objet")
+	gear.unequip(&"arme")
+	_check(fighter.attack_damage == bare_attack and gear.equipped.is_empty(), "tout retirer rend les statistiques de base")
+	gear.load_data(gear_save)
+	_check(fighter.attack_damage == bare_attack + 3 and fighter.health.max_hp == bare_hp + 10, "l'équipement sauvegardé est rechargé")
+	gear.load_data({"equipped": {"arme": "bois", "tête": "épée"}})
+	_check(gear.equipped.is_empty() and fighter.attack_damage == bare_attack, "un équipement sauvegardé invalide est ignoré")
+	bag.items.clear()
+	bag.add(&"amulette", 1)
+	(screen.inventory_grid.get_child(0) as ItemSlot).clicked.emit(&"amulette")
+	_check(gear.equipped.get(&"bijou") == &"amulette" and fighter.attack_damage == bare_attack + 1, "cliquer un objet du sac l'équipe")
+	gear.unequip(&"bijou")
 	screen.keys_toggle.button_pressed = false
 	_check(not screen.keys_panel.visible and screen.save_data() == {"show_keys": false}, "l'option masque l'aide des touches")
 	screen.load_data({"show_keys": true})

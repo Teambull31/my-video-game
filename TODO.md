@@ -63,7 +63,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       en jeu.
 - [x] J1. Butin : les ennemis vaincus lâchent pierre, maïs et pièces
       d'équipement (épée, plastron, amulette) selon une table de chances.
-- [ ] J2. Équipement : trois emplacements (arme, armure, bijou), bonus
+- [x] J2. Équipement : trois emplacements (arme, armure, bijou), bonus
       d'attaque et de PV.
 - [x] K1. Trois sorts (1, 2, 3) : Éclair à distance, Soin, Renfort. Temps
       de recharge en temps réel, coût en PA au tour par tour.

@@ -27,6 +27,8 @@ var sector: int = 2
 var _ready_at_msec: int = 0
 var _base_damage: int
 var _base_hp: int
+var _bonus_damage: int = 0
+var _bonus_hp: int = 0
 
 
 func _ready() -> void:
@@ -38,11 +40,21 @@ func _ready() -> void:
 		_apply_level(progression.level, 0, 0)
 
 
+## Bonus d'équipement ajoutés aux statistiques du niveau.
+func set_bonus(damage: int, hp: int) -> void:
+	_bonus_damage = damage
+	_bonus_hp = hp
+	_apply_level(progression.level if progression != null else 1, 0, 0)
+
+
 func _apply_level(level: int, _xp: int, _xp_needed: int) -> void:
-	attack_damage = _base_damage + damage_per_level * (level - 1)
-	var gained := _base_hp + hp_per_level * (level - 1) - health.max_hp
+	attack_damage = _base_damage + damage_per_level * (level - 1) + _bonus_damage
+	var gained := _base_hp + hp_per_level * (level - 1) + _bonus_hp - health.max_hp
 	health.max_hp += gained
-	health.heal(gained)
+	# Un bonus retiré baisse le maximum sans jamais achever le combattant.
+	if gained < 0:
+		health.hp = clampi(health.hp, mini(health.hp, 1), health.max_hp)
+	health.heal(maxi(gained, 0))
 
 
 func can_strike() -> bool:

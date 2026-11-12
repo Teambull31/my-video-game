@@ -2,6 +2,8 @@ class_name ItemSlot
 extends PanelContainer
 ## Case d'inventaire : icône, quantité, et fiche de l'objet au survol.
 
+signal clicked(id: StringName)
+
 @export var icon: ColorRect
 @export var count_label: Label
 @export var name_label: Label
@@ -18,3 +20,8 @@ func show_item(id: StringName, count: int) -> void:
 	count_label.text = str(count) if count > 0 else ""
 	name_label.text = item["name"] if count > 0 else ""
 	tooltip_text = "%s\n%s" % [item["name"], item["description"]] if count > 0 else ""
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"harvest_click") and item_id != &"":
+		clicked.emit(item_id)
