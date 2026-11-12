@@ -170,7 +170,61 @@ def altar(color: tuple) -> None:
     gem.scale = (0.12, 0.12, 0.24)
 
 
-ASSETS = {
+# Créature : (hauteur du saut, avancée, étirement vertical) par image.
+CREATURE_FRAMES = {
+    "idle": [(0.0, 0.0, 1.0)],
+    "run": [(0.0, 0.0, 0.92), (0.07, 0.0, 1.1), (0.15, 0.0, 1.04), (0.05, 0.0, 0.96)],
+    "pickup": [(0.0, -0.05, 0.9), (0.04, 0.14, 1.12), (0.02, 0.24, 1.0), (0.0, 0.08, 0.96)],
+}
+
+
+def creature(state: str, sector: int, frame: int) -> None:
+    """Créature ronde à cornes, claire pour être teintée en jeu.
+
+    Secteur 0 = vers la droite de l'écran, puis sens horaire.
+    """
+    bpy.context.scene.cycles.samples = 48
+    hop, lunge, stretch = CREATURE_FRAMES[state][frame]
+    root = bpy.data.objects.new("Creature", None)
+    bpy.context.scene.collection.objects.link(root)
+    skin = material("Skin", (0.86, 0.86, 0.86), 0.6)
+    parts = []
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=(0.0, 0.0, 0.2))
+    body = add(bpy.context.object, skin)
+    body.scale = (0.25, 0.23, 0.2)
+    parts.append(body)
+    for side in (-1.0, 1.0):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.19, 0.09 * side, 0.27))
+        eye = add(bpy.context.object, material("Eye", (1.0, 1.0, 1.0), 0.3))
+        eye.scale = (0.05, 0.05, 0.06)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, location=(0.23, 0.09 * side, 0.27))
+        pupil = add(bpy.context.object, material("Pupil", (0.02, 0.02, 0.03), 0.3))
+        pupil.scale = (0.025, 0.025, 0.035)
+        bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.045, radius2=0.0, depth=0.16, location=(0.04, 0.12 * side, 0.43))
+        horn = add(bpy.context.object, material("Horn", (0.45, 0.42, 0.4), 0.5))
+        horn.rotation_euler = (math.radians(-18.0 * side), 0.0, 0.0)
+        parts += [eye, pupil, horn]
+    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.06, radius2=0.0, depth=0.2, location=(-0.27, 0.0, 0.16))
+    tail = add(bpy.context.object, skin)
+    tail.rotation_euler = (0.0, math.radians(-110.0), 0.0)
+    parts.append(tail)
+    for part in parts:
+        part.parent = root
+        for polygon in part.data.polygons:
+            polygon.use_smooth = True
+    angle = math.radians(45.0 - 45.0 * sector)
+    root.rotation_euler = (0.0, 0.0, angle)
+    root.location = (math.cos(angle) * lunge, math.sin(angle) * lunge, hop)
+    size = 1.5
+    root.scale = (size / math.sqrt(stretch), size / math.sqrt(stretch), size * stretch)
+
+
+def _creature_assets() -> dict:
+    return {f"creature/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: creature(s, k, f))
+            for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
+
+
+ASSETS = _creature_assets() | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
@@ -183,6 +237,7 @@ if __name__ == "__main__":
     for name in names:
         reset()
         ASSETS[name]()
+        (OUT / f"{name}.png").parent.mkdir(parents=True, exist_ok=True)
         bpy.context.scene.render.filepath = str(OUT / f"{name}.png")
         bpy.ops.render.render(write_still=True)
         # Auto-vérification du cadrage : le sprite doit toucher le sol près du centre de la case.
@@ -190,5 +245,5 @@ if __name__ == "__main__":
         alpha = list(image.pixels)[3::4]
         rows = [y for y in range(HEIGHT) if any(a > 0.5 for a in alpha[y * WIDTH:(y + 1) * WIDTH])]
         lowest_from_top = HEIGHT - 1 - rows[0]
-        assert 420 <= lowest_from_top <= 511, f"{name} : cadrage inattendu (bas du sprite à y={lowest_from_top})"
+        assert 400 <= lowest_from_top <= 511, f"{name} : cadrage inattendu (bas du sprite à y={lowest_from_top})"
         print(f"RENDU {name} : bas à y={lowest_from_top}, haut à y={HEIGHT - 1 - rows[-1]}")

@@ -136,9 +136,13 @@ Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
 Décors originaux : modèles 3D rendus en sprites isométriques par
 `tools/render_assets.py` (Blender), dans `assets/generated/` : herbe (4
 variantes), arbre, rocher, eau, chemin, et les trois autels (socle de
-pierre et cristal lumineux : violet, doré, vert).
+pierre et cristal lumineux : violet, doré, vert). Créature à cornes en 8
+directions (repos, bonds, attaque : 72 images dans
+`assets/generated/creature/`), assemblée par
+`tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et
+aux créatures capturées (teinte verte).
 
 Visuels provisoires, à remplacer :
 
-- Mannequin teinté pour l'invocation (cyan), le gardien (doré) et les
-  ennemis (rouge). Pas d'animation d'attaque : geste de ramassage.
+- Mannequin teinté pour l'invocation récolteuse (cyan) et le gardien (doré).
+  Le joueur n'a pas d'animation d'attaque : geste de ramassage.

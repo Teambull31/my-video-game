@@ -79,5 +79,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] Q1. Graphismes : arbre, rocher et sol en herbe modélisés et rendus
       avec Blender (`tools/render_assets.py`).
 - [x] Q2. Graphismes : les trois autels modélisés avec Blender.
+- [x] Q3. Graphismes : créature originale animée en 8 directions (ennemis
+      et créatures capturées), à la place du mannequin teinté.
 - [ ] Q. Graphismes : remplacer les visuels provisoires (personnages,
       arbres, rochers) par un jeu d'assets libres cohérent.

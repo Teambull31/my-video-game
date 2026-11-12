@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ai_fighter.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/human_frames.tres" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/creature_frames.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
 
@@ -25,7 +25,7 @@ modulate = Color(1, 0.35, 0.3, 1)
 scale = Vector2(1.0, 1.0)
 sprite_frames = ExtResource("2")
 animation = &"idle_2"
-offset = Vector2(0, -185)
+offset = Vector2(0, -181)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
