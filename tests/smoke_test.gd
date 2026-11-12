@@ -109,6 +109,18 @@ func _initialize() -> void:
 	reloaded_chest.load_data({"contents": {"dragon": 3.0, "bois": "x"}})
 	_check(reloaded_chest.contents.size() == 1 and reloaded_chest.contents.get(&"pierre") == 4, "le contenu du coffre est sauvegardé, les valeurs invalides ignorées")
 	reloaded_chest.free()
+	# Transporteuse : vide le coffre et rapporte à son autel, qui verse dans le sac.
+	(chest as Chest).store(&"bois", 3)
+	var carrier_altar: Altar = (load("res://scenes/carrier_altar.tscn") as PackedScene).instantiate()
+	main._add_building(carrier_altar, Vector2i(6, 2))
+	await process_frame
+	var hauler := carrier_altar.summon as Carrier
+	var wood_before: int = inv.items.get(&"bois", 0)
+	for i in 300:
+		hauler._process(0.1)
+	_check(hauler != null and (chest as Chest).contents.is_empty() and inv.items.get(&"bois", 0) == wood_before + 3, "la transporteuse vide le coffre dans le sac")
+	main._vacate(Vector2i(6, 2))
+	carrier_altar.free()
 	_check(summon.position.distance_to(chest.position) <= summon.work_range, "elle livre au dépôt le plus proche")
 	main.player.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 

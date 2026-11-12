@@ -14,7 +14,7 @@ Chaque étape est jouable seule.
       récolte seule (faite avant 2 et 3 pour voir l'automatisation tôt).
 - [x] 5. Transport : l'invocation porte son butin et le livre au dépôt le
       plus proche (coffre ou autel).
-- [ ] 5b. Coffres à contenu propre, invocations transporteuses dédiées.
+- [x] 5b. Coffres à contenu propre, invocations transporteuses dédiées (M).
 - [x] 6. Sauvegarde automatique (toutes les 20 s et à la fermeture) et
       chargement au lancement. F9 : nouvelle partie.
 - [x] 7. Combat en temps réel : PV, ennemis au bord de la carte, attaque,
@@ -80,7 +80,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       payées en pièces, six quêtes en boucle.
 - [x] M1. Coffres à contenu propre : les invocations y déposent, E les vide
       dans le sac, démolir rend le contenu, contenu sauvegardé.
-- [ ] M2. Invocation transporteuse : vide les coffres vers le sac.
+- [x] M2. Autel de transport (6 bois, 4 planches, cristal orange) : sa
+      pousse orange vide les coffres et rapporte à l'autel, donc au sac.
 - [ ] N. Jauge de restauration du monde alimentée par la base.
 - [x] O1. Retours visuels : chiffres de dégâts, éclair rouge, secousse de caméra.
 - [x] O2. Éclats de récolte (verts pour l'arbre, gris pour le rocher).

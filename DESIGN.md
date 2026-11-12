@@ -29,7 +29,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   le plus proche (coffre ou autel). Poser des coffres près des ressources
   raccourcit les trajets. Un coffre (`scripts/chest.gd`) garde ce qu'on y
   dépose : E dessus le vide dans le sac, le démolir rend son contenu ; un
-  autel verse directement dans le sac.
+  autel verse directement dans le sac. L'« Autel de transport » (6 bois,
+  4 planches) invoque une transporteuse (`scripts/carrier.gd`, pousse
+  orange) : elle prend jusqu'à sa capacité dans le coffre non vide le plus
+  proche et la rapporte à l'autel le plus proche.
 - **Automatisation** : chaîne complète. Les invocations récoltent et
   livrent ; la scierie change 2 bois en 1 planche, le tailleur 2 pierre en
   1 brique, le champ donne du maïs. Planches et briques servent à la porte,

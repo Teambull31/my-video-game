@@ -1023,7 +1023,7 @@ def _creature_assets(kind: str, folder: str) -> dict:
 
 ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _hero_assets() | _hero_assets("villager", tunic_colors=((0.08, 0.16, 0.38), (0.14, 0.26, 0.5)), axe=False) | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
-    "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
+    "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,

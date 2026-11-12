@@ -13,6 +13,21 @@ func store(id: StringName, amount: int) -> void:
 	stored.emit(amount)
 
 
+## Retire jusqu'à max_amount objets et les renvoie (pour une transporteuse).
+func take(max_amount: int) -> Dictionary[StringName, int]:
+	var taken: Dictionary[StringName, int] = {}
+	for id: StringName in contents.keys():
+		var amount := mini(contents[id], max_amount)
+		if amount <= 0:
+			break
+		taken[id] = amount
+		max_amount -= amount
+		contents[id] -= amount
+		if contents[id] == 0:
+			contents.erase(id)
+	return taken
+
+
 ## Vide le coffre dans l'inventaire. Renvoie le nombre d'objets pris.
 func take_all(inventory: Inventory) -> int:
 	var total := 0

@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://scenes/water.tscn" id="water_scene"]
 [ext_resource type="PackedScene" path="res://scenes/merchant.tscn" id="merchant_scene"]
 [ext_resource type="PackedScene" path="res://scenes/house.tscn" id="house_scene"]
+[ext_resource type="PackedScene" path="res://scenes/carrier_altar.tscn" id="carrier_altar"]
 [ext_resource type="PackedScene" path="res://scenes/villager.tscn" id="villager_scene"]
 [ext_resource type="PackedScene" path="res://scenes/road.tscn" id="road_scene"]
 [ext_resource type="PackedScene" path="res://scenes/spirit_altar.tscn" id="spirit_altar"]
@@ -54,7 +55,7 @@ merchant_scene = ExtResource("merchant_scene")
 house_scene = ExtResource("house_scene")
 villager_scene = ExtResource("villager_scene")
 quests = NodePath("Quests")
-buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("road_scene"), ExtResource("spirit_altar")])
+buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("road_scene"), ExtResource("spirit_altar"), ExtResource("carrier_altar")])
 player = NodePath("Player")
 inventory = NodePath("Inventory")
 hud = NodePath("Hud")
