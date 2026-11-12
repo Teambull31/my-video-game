@@ -1,6 +1,9 @@
 class_name Player
 extends Fighter
 
+## La touche d'attaque a été pressée sans adversaire à portée.
+signal attack_missed
+
 @export var speed: float = 440.0
 ## Portée en cases. Doit dépasser 1 + le dégagement du joueur (main.gd) :
 ## la case visée ne chevauche alors jamais le joueur.
@@ -47,6 +50,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		var target := nearest_hostile(attack_range)
 		if target != null:
 			strike(target)
+		else:
+			attack_missed.emit()
+
+
+## Frappe l'adversaire s'il est à portée, sinon marche vers lui (clic).
+func attack(target: Fighter) -> void:
+	if position.distance_to(target.position) > attack_range:
+		walk_to(target.position)
+	elif can_strike():
+		stop_walking()
+		strike(target)
 
 
 ## Marche vers le point en contournant les obstacles (clic).

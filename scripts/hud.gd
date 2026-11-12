@@ -21,6 +21,19 @@ extends CanvasLayer
 @export var item_slot_scene: PackedScene
 ## Nombre de cases du sac affichées.
 @export var inventory_slots: int = 20
+@export var keys_panel: Control
+@export var keys_label: Label
+@export var options_panel: Control
+@export var keys_toggle: CheckButton
+## Aide des touches selon la situation ; les {actions} sont remplacées par leur touche.
+@export var key_hints: Dictionary[StringName, String] = {
+	&"explore": "Touches\n{move_up}{move_left}{move_down}{move_right} ou clic sur le sol : bouger\n{interact} ou clic : récolter, utiliser\n{build} : construire   {build_next} : bâtiment suivant\n{demolish} : démolir\n{inventory} : sac   {options} : options",
+	&"combat": "COMBAT : un ennemi approche\n{attack} ou clic sur l'ennemi : frapper\nIl doit être tout près de toi\n{move_up}{move_left}{move_down}{move_right} : bouger, reculer pour récupérer\n{combat_mode} : passer au tour par tour\nVaincu, tu reviens à ton lit",
+	&"turn": "COMBAT AU TOUR PAR TOUR\n{move_up}{move_left}{move_down}{move_right} : avancer d'une case (1 PM)\n{attack} ou clic : frapper l'ennemi voisin (3 PA)\n{end_turn} : finir le tour\nL'ennemi doit être sur une case à côté,\npas en diagonale",
+}
+@export var combat_hint_color: Color = Color(1.0, 0.6, 0.5)
+## Noms français des touches que le moteur nomme en anglais.
+@export var key_names: Dictionary[String, String] = {"Space": "Espace", "Enter": "Entrée", "Escape": "Échap"}
 @export var toast_duration: float = 4.0
 @export var selected_color: Color = Color(1.0, 0.85, 0.3)
 @export var unaffordable_color: Color = Color(1.0, 0.45, 0.4, 0.75)
@@ -31,8 +44,52 @@ var _selected: int = 0
 var _items: Dictionary[StringName, int] = {}
 
 
+func _ready() -> void:
+	add_to_group(World.PERSIST_GROUP)
+	keys_toggle.toggled.connect(func(shown: bool) -> void: keys_panel.visible = shown)
+	show_key_hints(&"explore")
+
+
+## Remplace chaque {action} du texte par le nom de sa touche sur ce clavier.
+func keys(text: String) -> String:
+	var names: Dictionary[String, String] = {}
+	for action: StringName in InputMap.get_actions():
+		for event: InputEvent in InputMap.action_get_events(action):
+			var key := event as InputEventKey
+			if key != null:
+				# Sans écran, pas de disposition de clavier à lire : on garde la touche physique.
+				var code := key.physical_keycode
+				if DisplayServer.get_name() != "headless":
+					code = DisplayServer.keyboard_get_keycode_from_physical(code)
+				var label := OS.get_keycode_string(code if code != KEY_NONE else key.physical_keycode)
+				names[String(action)] = key_names.get(label, label)
+				break
+	return text.format(names)
+
+
+## Aide des touches : &"explore", &"combat" ou &"turn".
+func show_key_hints(mode: StringName) -> void:
+	keys_label.text = keys(key_hints[mode])
+	keys_label.modulate = Color.WHITE if mode == &"explore" else combat_hint_color
+
+
+func save_data() -> Dictionary:
+	return {"show_keys": keys_toggle.button_pressed}
+
+
+func load_data(data: Dictionary) -> void:
+	if data.get("show_keys") is bool:
+		keys_toggle.button_pressed = data["show_keys"]
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"achievements"):
+	if event.is_action_pressed(&"options"):
+		options_panel.visible = not options_panel.visible
+		if options_panel.visible:
+			keys_toggle.grab_focus()
+		else:
+			keys_toggle.release_focus()
+	elif event.is_action_pressed(&"achievements"):
 		achievements_panel.visible = not achievements_panel.visible
 	elif event.is_action_pressed(&"inventory"):
 		inventory_panel.visible = not inventory_panel.visible

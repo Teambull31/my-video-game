@@ -95,6 +95,12 @@ inventory={
 , Object(InputEventJoypadButton,"device":-1,"button_index":8)
 ]
 }
+options={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194305)
+, Object(InputEventJoypadButton,"device":-1,"button_index":7)
+]
+}
 harvest_click={
 "deadzone": 0.5,
 "events": [Object(InputEventMouseButton,"device":-1,"button_index":1)

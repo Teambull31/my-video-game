@@ -18,6 +18,8 @@ const PERSIST_GROUP := &"persist"
 @export var max_resources: int = 120
 ## Dégagement du joueur, en cases : rien n'apparaît sur une case qui le chevauche.
 @export var player_clearance: float = 0.25
+## Rayon (pixels) autour du buste d'un ennemi où un clic le vise.
+@export var click_enemy_radius: float = 110.0
 ## Portée de la récolte au clic, en cases.
 @export var click_reach: float = 2.5
 @export var xp_per_harvest: int = 2
@@ -200,8 +202,14 @@ func _harvest(resource: ResourceNode) -> void:
 		resource_harvested.emit()
 
 
-## Récolte la ressource cliquée si elle est à portée, sinon marche vers le point cliqué.
+## Attaque l'ennemi cliqué, récolte la ressource cliquée si elle est à portée,
+## sinon marche vers le point cliqué.
 func _click(world_position: Vector2) -> void:
+	for fighter: Fighter in get_tree().get_nodes_in_group(Fighter.GROUP):
+		# Le buste est à mi-hauteur du sprite, au-dessus des pieds.
+		if fighter.team == Fighter.Team.ENEMY and world_position.distance_to(fighter.position + Vector2(0.0, -90.0)) <= click_enemy_radius:
+			player.attack(fighter)
+			return
 	var cell := Vector2i(Iso.world_to_grid(world_position).floor())
 	# Un sprite dépasse d'une case vers le haut : cliquer dessus tombe sur la case de derrière.
 	for candidate: Vector2i in [cell, cell + Vector2i.ONE]:

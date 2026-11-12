@@ -55,6 +55,9 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] F. Fenêtre d'inventaire à cases (touche I), objets avec icône et
       description.
 - [x] G. Terrains : herbe, terre, eau, zones avec ressources propres (3b).
+- [x] G2. Combat lisible : aide des touches à l'écran (exploration, combat,
+      tour par tour), masquable dans les options (Échap) ; clic sur un ennemi
+      pour l'attaquer ; message quand l'attaque ne peut pas porter.
 - [ ] H. Rues : chemins constructibles qui accélèrent la marche.
 - [ ] I. Créatures sauvages à capturer puis invoquer, avec explication
       en jeu.

@@ -4,6 +4,8 @@ extends Node
 
 signal state_changed(text: String)
 signal finished
+## Conseil au joueur ; les {actions} sont remplacées par leur touche.
+signal hint(text: String)
 signal _turn_ended
 
 const ORTHOGONAL: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
@@ -40,7 +42,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _player_turn or _busy:
 		return
-	if event.is_action_pressed(&"attack"):
+	if event.is_action_pressed(&"attack") or event.is_action_pressed(&"harvest_click"):
 		_attack()
 	elif event.is_action_pressed(&"end_turn"):
 		_end_turn()
@@ -107,7 +109,7 @@ func _remove(unit: Fighter) -> void:
 
 
 func _report() -> void:
-	state_changed.emit("Tour par tour, à toi : %d PM, %d PA. F : attaquer (%d PA)   Entrée : fin du tour"
+	state_changed.emit("Tour par tour, à toi : %d PM, %d PA. {attack} : attaquer (%d PA)   {end_turn} : fin du tour"
 		% [_moves_left, _actions_left, attack_cost])
 
 
@@ -126,7 +128,11 @@ func _move_player(direction: Vector2i) -> void:
 
 func _attack() -> void:
 	var target := _adjacent_hostile(player)
-	if target == null or _actions_left < attack_cost:
+	if target == null:
+		hint.emit("Ennemi trop loin : avance avec {move_up}{move_left}{move_down}{move_right}, ou finis le tour avec {end_turn}")
+		return
+	if _actions_left < attack_cost:
+		hint.emit("Plus assez de PA : finis le tour avec {end_turn}")
 		return
 	_actions_left -= attack_cost
 	player.strike(target)

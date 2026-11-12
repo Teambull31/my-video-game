@@ -46,6 +46,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   amélioration d'outil et victoire ; +1 dégât et +5 PV par niveau.
   Invocation récolteuse (max 10) : XP par matériau livré ; plus rapide et
   porte plus. Gardien (max 10) : XP par victoire. 
+- **Aide des touches** : panneau en bas à gauche, selon la situation
+  (exploration, ennemi proche, tour par tour), avec les touches réelles du
+  clavier lues dans l'Input Map. Masquable dans les options (Échap), choix
+  sauvegardé. Clic sur un ennemi : frapper s'il est à portée, sinon
+  s'approcher. Une attaque sans cible à portée affiche un conseil.
 - **Terrains** : herbe, terre et eau tirés d'un bruit (`scripts/ground.gd`).
   L'eau bloque la marche, la construction et les chemins ; départ et bords
   restent au sec. Les arbres poussent sur l'herbe, les rochers sur la terre

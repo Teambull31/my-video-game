@@ -439,6 +439,50 @@ func _initialize() -> void:
 		if grown != null:
 			matching = matching and (grown.resource_id == &"pierre") == (ground.terrain_at(spawned) == Ground.Terrain.DIRT)
 	_check(main._resource_count > 20 and matching, "la pierre pousse sur la terre, le bois sur l'herbe")
+
+	# Combat lisible : aide des touches, clic sur l'ennemi, retours quand l'attaque échoue.
+	var screen: Hud = main.hud
+	var fighter: Player = main.player
+	_check(not screen.keys("{attack} {end_turn} {move_up}").contains("{") and screen.keys_label.text.begins_with("Touches"), "l'aide affiche les touches réelles")
+	var foe: AiFighter = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	foe.speed = 0.0
+	foe.attack_damage = 0
+	foe.position = fighter.position + Vector2(600, 0)
+	main.add_child(foe)
+	var misses: Array[int] = []
+	fighter.attack_missed.connect(func() -> void: misses.append(1))
+	for i in 3:
+		await physics_frame
+	_check(screen.keys_label.text.begins_with("COMBAT"), "l'aide passe en mode combat quand un ennemi approche")
+	var attack_event := InputEventAction.new()
+	attack_event.action = &"attack"
+	attack_event.pressed = true
+	fighter._unhandled_input(attack_event)
+	_check(misses.size() == 1 and foe.health.hp == foe.health.max_hp, "attaquer hors de portée prévient le joueur")
+	main._click(foe.position + Vector2(0, -90))
+	_check(fighter.is_walking(), "cliquer un ennemi lointain fait approcher")
+	fighter.stop_walking()
+	fighter.position = foe.position - Vector2(120, 0)
+	main._click(foe.position + Vector2(0, -90))
+	_check(foe.health.hp == foe.health.max_hp - fighter.attack_damage, "cliquer un ennemi proche le frappe")
+	screen.keys_toggle.button_pressed = false
+	_check(not screen.keys_panel.visible and screen.save_data() == {"show_keys": false}, "l'option masque l'aide des touches")
+	screen.load_data({"show_keys": true})
+	_check(screen.keys_panel.visible, "l'option est rechargée")
+	var duel: TurnBattle = main.get_node("Combat/TurnBattle")
+	var hints: Array[String] = []
+	duel.hint.connect(hints.append)
+	fighter.position = foe.position - Vector2(450, 0)
+	duel.start()
+	await process_frame
+	_check(screen.keys_label.text.begins_with("COMBAT AU TOUR PAR TOUR"), "l'aide suit le tour par tour")
+	duel._attack()
+	_check(hints.size() == 1 and hints[0].begins_with("Ennemi trop loin"), "au tour par tour, attaquer de loin explique quoi faire")
+	foe.health.damage(999)
+	duel._end_turn()
+	await process_frame
+	await process_frame
+	_check(not duel.active and not paused, "le combat se termine quand l'ennemi tombe")
 	SaveGame.erase()
 
 	print("ÉCHEC" if _failed else "OK")

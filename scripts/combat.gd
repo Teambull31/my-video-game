@@ -14,11 +14,15 @@ extends Node
 @export var hud: Hud
 ## En mode tour par tour, un ennemi plus proche que cette distance lance le combat.
 @export var engage_distance: float = 500.0
+## Un ennemi plus proche que cette distance fait passer l'aide en mode combat.
+@export var alert_distance: float = 900.0
 
 var turn_based: bool = false
 
 ## Point de retour quand le joueur est vaincu.
 var home: Vector2
+
+var _threatened: bool = false
 
 
 func _ready() -> void:
@@ -28,10 +32,18 @@ func _ready() -> void:
 	world.home_set.connect(func(spot: Vector2) -> void: home = spot)
 	player.health.died.connect(_on_player_died)
 	turn_battle.state_changed.connect(_show_state)
+	turn_battle.hint.connect(func(text: String) -> void: hud.show_toast(hud.keys(text)))
+	player.attack_missed.connect(func() -> void: hud.show_toast("Aucun ennemi à portée : approche-toi jusqu'à le toucher"))
 	_show_state("")
 
 
 func _physics_process(_delta: float) -> void:
+	var threatened := player.nearest_hostile(alert_distance) != null
+	if threatened != _threatened:
+		_threatened = threatened
+		hud.show_key_hints(&"combat" if threatened else &"explore")
+		if threatened:
+			hud.show_toast(hud.keys("Un ennemi approche ! {attack} ou clic sur lui pour frapper"))
 	if turn_based and not turn_battle.active and player.nearest_hostile(engage_distance) != null:
 		turn_battle.start()
 
@@ -53,8 +65,11 @@ func load_data(data: Dictionary) -> void:
 
 func _show_state(battle_text: String) -> void:
 	if battle_text.is_empty():
-		battle_text = "Combat : %s (T pour changer)" % ("tour par tour" if turn_based else "temps réel")
-	hud.show_combat(battle_text)
+		battle_text = "Combat : %s ({combat_mode} pour changer)" % ("tour par tour" if turn_based else "temps réel")
+		hud.show_key_hints(&"combat" if _threatened else &"explore")
+	else:
+		hud.show_key_hints(&"turn")
+	hud.show_combat(hud.keys(battle_text))
 
 
 func enemies() -> Array[Node]:

@@ -40,7 +40,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "health_label", "xp_bar", "progress_label", "shelter_label", "combat_label", "objective_label", "tool_label", "inventory_label", "build_bar", "help_panel", "toast_label", "achievements_panel", "achievements_label", "inventory_panel", "inventory_grid")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "health_label", "xp_bar", "progress_label", "shelter_label", "combat_label", "objective_label", "tool_label", "inventory_label", "build_bar", "help_panel", "toast_label", "achievements_panel", "achievements_label", "inventory_panel", "inventory_grid", "keys_panel", "keys_label", "options_panel", "keys_toggle")]
 script = ExtResource("1")
 health_bar = NodePath("Status/Box/HealthRow/Bar")
 health_label = NodePath("Status/Box/HealthRow/Value")
@@ -59,6 +59,10 @@ achievements_label = NodePath("AchievementsPanel/Label")
 inventory_panel = NodePath("InventoryPanel")
 inventory_grid = NodePath("InventoryPanel/Box/Grid")
 item_slot_scene = ExtResource("2")
+keys_panel = NodePath("KeysPanel")
+keys_label = NodePath("KeysPanel/Label")
+options_panel = NodePath("OptionsPanel")
+keys_toggle = NodePath("OptionsPanel/Box/KeysToggle")
 
 [node name="Status" type="PanelContainer" parent="."]
 offset_left = 8.0
@@ -138,7 +142,7 @@ autowrap_mode = 3
 modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "F1 : aide   I : sac   Tab : succès"
+text = "F1 : aide   I : sac   Tab : succès   Échap : options"
 
 [node name="BuildPanel" type="PanelContainer" parent="."]
 anchors_preset = 7
@@ -178,7 +182,7 @@ ZQSD / flèches : bouger
 E ou clic gauche : récolter
 Clic gauche sur le sol : marcher
 E : utiliser l'atelier, choisir un lit
-F : attaquer
+F ou clic sur l'ennemi : attaquer
 Espace : construire devant soi
 R : bâtiment suivant
 X : démolir (remboursé)
@@ -186,6 +190,7 @@ T : combat en temps réel ou au tour par tour
 Entrée : fin du tour
 I : ouvrir le sac (survoler un objet pour sa fiche)
 Tab : succès
+Échap : options (afficher ou masquer les touches)
 F9 : nouvelle partie
 F1 : fermer l'aide"
 
@@ -243,3 +248,49 @@ horizontal_alignment = 1
 [node name="Grid" type="GridContainer" parent="InventoryPanel/Box"]
 layout_mode = 2
 columns = 5
+
+[node name="KeysPanel" type="PanelContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -90.0
+offset_bottom = -90.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Label" type="Label" parent="KeysPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="OptionsPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Box" type="VBoxContainer" parent="OptionsPanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="OptionsPanel/Box"]
+layout_mode = 2
+text = "Options"
+horizontal_alignment = 1
+
+[node name="KeysToggle" type="CheckButton" parent="OptionsPanel/Box"]
+layout_mode = 2
+button_pressed = true
+text = "Afficher les touches à l'écran"
+
+[node name="Close" type="Label" parent="OptionsPanel/Box"]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Échap : fermer"
+horizontal_alignment = 1
