@@ -227,22 +227,92 @@ def water() -> None:
     slab(mat, (0.06, 0.22, 0.4))
 
 
+def bumpy(mat: bpy.types.Material, scale: float, strength: float) -> bpy.types.Material:
+    """Ajoute un relief de bruit au matériau : écorce, pierre, feuillage."""
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 8.0
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
+    return mat
+
+
+def smooth(obj: bpy.types.Object) -> bpy.types.Object:
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    return obj
+
+
 def tree() -> None:
+    """Feuillu : tronc d'écorce, racines, branches, houppier de touffes de feuilles."""
     rng = random.Random(3)
-    bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=0.11, radius2=0.06, depth=0.55, location=(0.0, 0.0, 0.275))
-    add(bpy.context.object, material("Trunk", (0.3, 0.19, 0.1)))
-    leaves = [material("LeafDark", (0.1, 0.33, 0.1)), material("Leaf", (0.17, 0.46, 0.13)), material("LeafLight", (0.3, 0.58, 0.17))]
-    for location, size, shade in [((0.0, 0.0, 0.8), 0.36, 1), ((0.2, -0.05, 0.68), 0.25, 0), ((-0.18, 0.1, 0.7), 0.26, 0),
-                                  ((0.02, -0.16, 1.02), 0.25, 2), ((-0.08, 0.08, 1.14), 0.2, 2)]:
-        blob(location, (size, size, size * 0.9), leaves[shade], rng, 0.12)
+    bark = bumpy(noisy_material("Trunk", (0.16, 0.1, 0.06), (0.34, 0.24, 0.15), 18.0, 2.0), 40.0, 0.4)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.1, radius2=0.055, depth=0.65, location=(0.0, 0.0, 0.325))
+    smooth(add(bpy.context.object, bark))
+    for k in range(5):
+        turn = k * math.tau / 5.0 + rng.uniform(-0.3, 0.3)
+        bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.045, radius2=0.01, depth=0.22,
+                                        location=(math.cos(turn) * 0.1, math.sin(turn) * 0.1, 0.03))
+        root = smooth(add(bpy.context.object, bark))
+        root.rotation_euler = (0.0, math.radians(70.0), turn)
+    clusters = [((0.0, 0.0, 0.85), 0.32), ((0.22, -0.06, 0.72), 0.22), ((-0.2, 0.1, 0.74), 0.23),
+                ((0.04, -0.17, 1.03), 0.22), ((-0.07, 0.09, 1.15), 0.19), ((0.15, 0.15, 0.95), 0.2)]
+    for (x, y, z), _ in clusters[1:]:
+        # Branche du tronc vers chaque touffe.
+        start = Vector((0.0, 0.0, 0.55))
+        direction = Vector((x, y, z)) - start
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.025, depth=direction.length, location=start + direction / 2.0)
+        branch = smooth(add(bpy.context.object, bark))
+        branch.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+    leaf = bumpy(noisy_material("Leaf", (0.05, 0.2, 0.04), (0.16, 0.38, 0.08), 6.0, 1.0), 60.0, 0.5)
+    leaf_light = bumpy(noisy_material("LeafLight", (0.14, 0.36, 0.07), (0.3, 0.52, 0.12), 6.0, 3.0), 60.0, 0.5)
+    for (x, y, z), size in clusters:
+        # Masse sombre au cœur, petites touffes claires en surface.
+        blob((x, y, z), (size * 0.85,) * 3, leaf, rng, 0.08)
+        smooth(bpy.context.object)
+        for _ in range(int(size * 110)):
+            direction = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1) + 0.4)).normalized()
+            spot = Vector((x, y, z)) + direction * size * rng.uniform(0.75, 0.95)
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, location=spot)
+            tuft = smooth(add(bpy.context.object, leaf_light if direction.z > 0.2 else leaf))
+            tuft.scale = (rng.uniform(0.05, 0.08),) * 3
 
 
 def rock() -> None:
+    """Rochers arrondis par un relief de nuages, lichen dans les creux."""
     rng = random.Random(5)
-    stone = [material("Stone", (0.47, 0.47, 0.5), 0.8), material("StoneDark", (0.34, 0.34, 0.38), 0.8)]
-    for location, scale, shade in [((0.0, 0.03, 0.17), (0.3, 0.26, 0.26), 0), ((0.22, -0.12, 0.1), (0.17, 0.15, 0.14), 1),
-                                   ((-0.2, -0.14, 0.08), (0.13, 0.14, 0.11), 1), ((-0.08, 0.2, 0.11), (0.16, 0.13, 0.15), 0)]:
-        blob(location, scale, stone[shade], rng, 0.16)
+    stone = noisy_material("Stone", (0.32, 0.32, 0.34), (0.58, 0.57, 0.56), 7.0, 3.0)
+    nodes, links = stone.node_tree.nodes, stone.node_tree.links
+    # Lichen : taches vertes mêlées à la pierre selon un second bruit.
+    lichen = nodes.new("ShaderNodeTexNoise")
+    lichen.inputs["Scale"].default_value = 4.0
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.6
+    ramp.color_ramp.elements[1].position = 0.75
+    mix = nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["B"].default_value = (0.36, 0.4, 0.22, 1.0)
+    bsdf = nodes["Principled BSDF"]
+    links.new(bsdf.inputs["Base Color"].links[0].from_socket, mix.inputs["A"])
+    links.new(lichen.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], mix.inputs["Factor"])
+    links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    bumpy(stone, 25.0, 0.5)
+    clouds = bpy.data.textures.new("RockClouds", "CLOUDS")
+    clouds.noise_scale = 0.18
+    for location, scale in [((0.0, 0.03, 0.15), (0.3, 0.26, 0.24)), ((0.22, -0.12, 0.08), (0.17, 0.15, 0.13)),
+                            ((-0.2, -0.14, 0.06), (0.13, 0.14, 0.1)), ((-0.08, 0.2, 0.09), (0.16, 0.13, 0.14))]:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, location=location)
+        obj = smooth(add(bpy.context.object, stone))
+        obj.scale = scale
+        displace = obj.modifiers.new("Displace", "DISPLACE")
+        displace.texture, displace.strength = clouds, 0.9
+        displace.mid_level = 0.6
+        displace.texture_coords = "GLOBAL"
+        obj.rotation_euler = (0.0, 0.0, rng.uniform(0.0, math.tau))
 
 
 def altar(color: tuple) -> None:

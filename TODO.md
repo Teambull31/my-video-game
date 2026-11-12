@@ -94,4 +94,6 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       modélisés avec Blender, un seul sprite par case.
 - [x] Q10. Graphismes : terre Blender (2 variantes), herbe plus fournie
       avec fleurs, eau brillante ondulée ; décors rendus à nouveau.
+- [x] Q11. Graphismes : arbre (écorce, racines, branches, touffes de
+      feuilles) et rochers (relief de nuages, lichen) plus réalistes.
 - [x] Q. Graphismes : seul le joueur reste en Kenney CC0.
