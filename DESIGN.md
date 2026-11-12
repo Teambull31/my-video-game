@@ -156,7 +156,9 @@ linteaux, seuil de planches, lanterne). Créature à cornes en 8
 directions (repos, bonds, attaque : 72 images dans
 `assets/generated/creature/`), assemblée par
 `tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et
-aux créatures capturées (teinte verte). Le joueur est un aventurier
+aux créatures capturées (teinte verte). Peau mouchetée au reflet
+velouté, yeux brillants, cornes grenues ; golem en pierre grenue. Le
+joueur est un aventurier
 original (tunique verte, ceinture, bottes, sac à dos, hachette), articulé
 aux hanches et aux épaules (`hero()`, `HERO_FRAMES`) : repos, marche, coup
 de hachette par-dessus la tête, dans `assets/generated/hero/`. Variante « pousse » (corps bleu
