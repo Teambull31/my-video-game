@@ -830,6 +830,18 @@ func _initialize() -> void:
 	var sky_save: Dictionary = JSON.parse_string(JSON.stringify(sky.save_data()))
 	sky.load_data({"time": 5.0, "day": -3.0})
 	_check(sky.time < 1.0 and sky.day == 1, "une heure sauvegardée invalide est bornée")
+	var hunt: Combat = main.get_node("Combat")
+	sky.time = 0.9
+	hunt.night_enemy_chance = 1.0
+	_check(hunt.pick_enemy_scene() == hunt.night_enemy_scene, "la nuit, les rôdeurs sortent")
+	sky.time = 0.5
+	_check(hunt.pick_enemy_scene() == hunt.enemy_scene, "le jour, jamais de rôdeur")
+	hunt.night_enemy_chance = 0.6
+	var prowler: AiFighter = hunt.night_enemy_scene.instantiate()
+	var brute: AiFighter = hunt.enemy_scene.instantiate()
+	_check(prowler.speed > brute.speed and prowler.team == Fighter.Team.ENEMY, "le rôdeur est un ennemi plus rapide")
+	prowler.free()
+	brute.free()
 	sky.load_data(sky_save)
 	sky.time = 0.5
 	sky.advance(0.0)

@@ -123,3 +123,12 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] Q14. Graphismes : créature, pousse et golem rendus à nouveau (peau
       duveteuse mouchetée, yeux brillants, cornes et pierre grenues).
 - [x] Q. Graphismes : plus aucun visuel Kenney dans le jeu.
+
+## Suite (après la première feuille de route)
+
+- [x] R1. Rôdeur épineux (Blender) : ennemi de nuit plus vif et plus
+      fragile, 60 % des apparitions nocturnes.
+- [ ] R2. Vignettes des bâtiments dans la barre de construction.
+- [ ] R3. Marche plus fluide : 8 images par pas pour le joueur et les PNJ.
+- [ ] R4. Effets de sorts rendus avec Blender (éclair, soin, renfort).
+- [ ] R5. Deuxième zone : forêt dense à l'est, ressources rares.

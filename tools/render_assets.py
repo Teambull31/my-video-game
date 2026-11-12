@@ -566,6 +566,7 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     """Créature ronde. "horned" : à cornes et queue, claire pour être teintée
     en jeu. "sprout" : petit esprit des champs, une pousse sur la tête.
     "golem" : bloc de pierre aux yeux dorés lumineux, deux poings.
+    "spiky" : rôdeur de nuit allongé, sombre, échine d'épines, yeux ambrés lumineux.
 
     Secteur 0 = vers la droite de l'écran, puis sens horaire.
     """
@@ -575,11 +576,11 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     bpy.context.scene.collection.objects.link(root)
     # Peau mouchetée et duveteuse (reflet velouté), ou pierre grenue pour le golem.
     dark, light = {"horned": ((0.8, 0.8, 0.8), (0.94, 0.94, 0.94)), "sprout": ((0.57, 0.77, 0.85), (0.7, 0.88, 0.94)),
-                   "golem": ((0.36, 0.34, 0.33), (0.6, 0.58, 0.55))}[kind]
+                   "golem": ((0.36, 0.34, 0.33), (0.6, 0.58, 0.55)), "spiky": ((0.05, 0.04, 0.08), (0.14, 0.11, 0.18))}[kind]
     skin = noisy_material("Skin", dark, light, 9.0 if kind != "golem" else 14.0, 1.0)
     bumpy(skin, 45.0 if kind != "golem" else 22.0, 0.05 if kind != "golem" else 0.5)
     if kind != "golem":
-        skin.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = 0.6
+        skin.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = 0.2 if kind == "spiky" else 0.6
         skin.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
     parts = []
     if kind == "golem":
@@ -591,7 +592,7 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     else:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=(0.0, 0.0, 0.2))
         body = add(bpy.context.object, skin)
-        body.scale = (0.25, 0.23, 0.2)
+        body.scale = (0.3, 0.2, 0.17) if kind == "spiky" else (0.25, 0.23, 0.2)
     parts.append(body)
     for side in (-1.0, 1.0):
         if kind == "golem":
@@ -606,6 +607,12 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
             fist = add(bpy.context.object, bumpy(noisy_material("Fist", (0.28, 0.27, 0.26), (0.48, 0.46, 0.44), 14.0, 4.0), 22.0, 0.5))
             fist.scale = (0.08, 0.07, 0.08)
             parts += [eye, fist]
+            continue
+        if kind == "spiky":
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.24, 0.07 * side, 0.26))
+            eye = add(bpy.context.object, glowing("NightEye", (1.0, 0.6, 0.1), 2.5))
+            eye.scale = (0.02, 0.035, 0.018)
+            parts.append(eye)
             continue
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.19, 0.09 * side, 0.27))
         # Yeux brillants : faible rugosité, reflet net du soleil.
@@ -627,7 +634,17 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
             leaf.scale = (0.05, 0.1, 0.02)
             leaf.rotation_euler = (math.radians(25.0 * side), 0.0, 0.0)
             parts.append(leaf)
-    if kind == "horned":
+    if kind == "spiky":
+        # Échine : épines de plus en plus courtes vers la queue.
+        thorn = bumpy(noisy_material("Thorn", (0.55, 0.5, 0.45), (0.8, 0.75, 0.68), 30.0, 3.0), 50.0, 0.3)
+        for k in range(6):
+            x = 0.16 - 0.07 * k
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.04, radius2=0.0, depth=0.2 - 0.02 * k,
+                                            location=(x, 0.0, 0.42 - 0.025 * k))
+            spike = add(bpy.context.object, thorn)
+            spike.rotation_euler = (0.0, math.radians(-25.0), 0.0)
+            parts.append(spike)
+    if kind in ("horned", "spiky"):
         bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.06, radius2=0.0, depth=0.2, location=(-0.27, 0.0, 0.16))
         tail = add(bpy.context.object, skin)
         tail.rotation_euler = (0.0, math.radians(-110.0), 0.0)
@@ -1081,7 +1098,7 @@ def _creature_assets(kind: str, folder: str) -> dict:
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
 
 
-ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _hero_assets() | _hero_assets("villager", tunic_colors=((0.08, 0.16, 0.38), (0.14, 0.26, 0.5)), axe=False) | {
+ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _creature_assets("spiky", "spiky") | _hero_assets() | _hero_assets("villager", tunic_colors=((0.08, 0.16, 0.38), (0.14, 0.26, 0.5)), axe=False) | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),

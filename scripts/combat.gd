@@ -6,6 +6,12 @@ extends Node
 @export var world: World
 @export var player: Player
 @export var enemy_scene: PackedScene
+## Rôdeur épineux : plus vif et plus fragile, il ne sort que la nuit.
+@export var night_enemy_scene: PackedScene
+## Part des apparitions nocturnes qui sont des rôdeurs.
+@export_range(0.0, 1.0) var night_enemy_chance: float = 0.6
+## Facultatif : sans cycle jour/nuit, jamais de rôdeur.
+@export var day_night: DayNight
 @export var max_enemies: int = 5
 ## Aucun ennemi n'apparaît plus près du joueur que cette distance.
 @export var safe_distance: float = 1200.0
@@ -123,10 +129,15 @@ func spawn_enemy() -> void:
 	var spot := Iso.cell_center(cell)
 	if not world.is_walkable(cell) or spot.distance_to(player.position) < safe_distance:
 		return
-	var enemy := enemy_scene.instantiate() as AiFighter
+	var enemy := pick_enemy_scene().instantiate() as AiFighter
 	enemy.position = spot
 	enemy.loot = enemy_loot
 	world.add_child(enemy)
+
+
+func pick_enemy_scene() -> PackedScene:
+	var night := day_night != null and day_night.is_night()
+	return night_enemy_scene if night and night_enemy_scene != null and randf() < night_enemy_chance else enemy_scene
 
 
 func _on_player_died() -> void:

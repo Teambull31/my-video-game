@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ai_fighter.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://assets/spiky_frames.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/health.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 24.0
+
+[node name="NightEnemy" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite")]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1")
+team = 1
+xp_reward = 8
+health = NodePath("Health")
+sprite = NodePath("Sprite")
+attack_damage = 4
+attack_cooldown = 0.8
+speed = 230.0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.0, 1.0)
+sprite_frames = ExtResource("2")
+animation = &"idle_2"
+offset = Vector2(0, -181)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3")
+max_hp = 11
+
+[node name="HealthBar" type="Node2D" parent="." node_paths=PackedStringArray("health")]
+position = Vector2(0, -150)
+script = ExtResource("4")
+health = NodePath("../Health")
+fill_color = Color(0.9, 0.25, 0.2, 1)

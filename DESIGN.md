@@ -134,7 +134,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   orangés). De 19 h à 5 h, les lumières du groupe `night_lights`
   (fenêtre des chaumières, lanterne du porche) s'allument. Horloge dans le
   panneau d'état ; heure et jour sauvegardés. Le temps s'arrête pendant le
-  tour par tour.
+  tour par tour. La nuit, 60 % des ennemis qui apparaissent sont des
+  rôdeurs épineux (`scenes/night_enemy.tscn`, modèle `spiky` : sombre,
+  échine d'épines, yeux ambrés lumineux) : 11 PV, 4 dégâts, plus rapides.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Menu principal
