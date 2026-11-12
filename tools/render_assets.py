@@ -210,6 +210,44 @@ def stonecutter() -> None:
             box((-0.3 + 0.08 * layer, -0.32 + 0.17 * i + 0.08 * layer, 0.045 + 0.09 * layer), (0.15, 0.15, 0.08), brick)
 
 
+def chest() -> None:
+    """Coffre de bois cerclé de fer, couvercle bombé, serrure dorée."""
+    wood = material("ChestWood", (0.55, 0.33, 0.16))
+    iron = material("Iron", (0.25, 0.25, 0.28), 0.4)
+    iron.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.8
+    box((0.0, 0.0, 0.14), (0.5, 0.34, 0.28), wood)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.17, depth=0.49, end_fill_type="TRIFAN",
+                                        location=(0.0, 0.0, 0.28), rotation=(0.0, math.radians(90.0), 0.0))
+    add(bpy.context.object, wood)
+    for x in (-0.18, 0.18):
+        box((x, 0.0, 0.14), (0.04, 0.35, 0.29), iron)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.175, depth=0.04, location=(x, 0.0, 0.28), rotation=(0.0, math.radians(90.0), 0.0))
+        add(bpy.context.object, iron)
+    gold = material("Lock", (0.95, 0.7, 0.2), 0.3)
+    gold.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0
+    box((0.0, -0.18, 0.24), (0.07, 0.03, 0.09), gold)
+
+
+def workbench() -> None:
+    """Établi : plateau épais, scie et marteau posés, étau, outils au mur."""
+    wood = material("BenchWood", (0.6, 0.42, 0.24))
+    dark = material("BenchDark", (0.35, 0.22, 0.12))
+    metal = material("Steel", (0.7, 0.72, 0.75), 0.3)
+    metal.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.9
+    for x, y in [(0.32, 0.18), (0.32, -0.18), (-0.32, 0.18), (-0.32, -0.18)]:
+        box((x, y, 0.16), (0.07, 0.07, 0.32), dark)
+    box((0.0, 0.0, 0.06), (0.66, 0.36, 0.03), dark)
+    box((0.0, 0.0, 0.35), (0.8, 0.46, 0.07), wood)
+    # Scie : lame et poignée.
+    box((-0.12, 0.05, 0.39), (0.34, 0.1, 0.008), metal, rot_z=15.0)
+    box((0.08, 0.1, 0.4), (0.08, 0.06, 0.03), dark, rot_z=15.0)
+    # Marteau.
+    box((0.25, -0.08, 0.4), (0.04, 0.22, 0.03), wood, rot_z=-30.0)
+    box((0.3, 0.01, 0.41), (0.1, 0.05, 0.05), metal, rot_z=-30.0)
+    # Étau sur le bord avant.
+    box((0.3, -0.24, 0.36), (0.12, 0.06, 0.1), material("Vice", (0.2, 0.35, 0.55), 0.5))
+
+
 # Créature : (hauteur du saut, avancée, étirement vertical) par image.
 CREATURE_FRAMES = {
     "idle": [(0.0, 0.0, 1.0)],
@@ -304,7 +342,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter,
+    "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
 }
 
 if __name__ == "__main__":

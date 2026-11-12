@@ -143,7 +143,8 @@ Décors originaux : modèles 3D rendus en sprites isométriques par
 variantes), arbre, rocher, eau, chemin, et les trois autels (socle de
 pierre et cristal lumineux : violet, doré, vert), la scierie (établi,
 rondin, lame circulaire, planches) et le tailleur (billot, bloc, maillet,
-pile de briques). Créature à cornes en 8
+pile de briques), le coffre (bois cerclé de fer, serrure dorée) et
+l'atelier (établi, scie, marteau, étau). Créature à cornes en 8
 directions (repos, bonds, attaque : 72 images dans
 `assets/generated/creature/`), assemblée par
 `tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et
