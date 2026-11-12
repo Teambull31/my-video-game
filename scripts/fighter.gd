@@ -21,6 +21,13 @@ const GROUP := &"fighters"
 @export var damage_per_level: int = 1
 @export var hp_per_level: int = 5
 @export var sprite: AnimatedSprite2D
+@export_group("Retours visuels")
+@export var hit_flash_color: Color = Color(1.0, 0.35, 0.3)
+@export var hit_flash_time: float = 0.15
+@export var damage_number_color: Color = Color(1.0, 0.9, 0.4)
+@export var damage_number_rise: float = 90.0
+@export var damage_number_time: float = 0.8
+@export_group("")
 
 var sector: int = 2
 
@@ -33,6 +40,7 @@ var _bonus_hp: int = 0
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	health.damaged.connect(_on_damaged)
 	_base_damage = attack_damage
 	_base_hp = health.max_hp
 	if progression != null:
@@ -75,6 +83,31 @@ func strike(target: Fighter, damage: int = -1) -> void:
 		defeated.emit(target)
 		if progression != null:
 			progression.add_xp(target.xp_reward)
+
+
+## Chiffre de dégâts qui monte et s'efface, et éclair rouge sur le sprite.
+## Les tweens tournent aussi pendant la pause du tour par tour.
+func _on_damaged(amount: int) -> void:
+	sprite.self_modulate = hit_flash_color
+	create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(sprite, "self_modulate", Color.WHITE, hit_flash_time)
+	var parent := get_parent()
+	if parent == null:
+		return
+	var label := Label.new()
+	label.name = "DamageNumber"
+	label.text = str(amount)
+	label.add_theme_font_size_override(&"font_size", 40)
+	label.add_theme_color_override(&"font_color", damage_number_color)
+	label.add_theme_constant_override(&"outline_size", 8)
+	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	label.position = position + Vector2(-20.0, -230.0)
+	label.z_index = 10
+	parent.add_child(label)
+	# Tween porté par le chiffre : il survit à la mort du combattant.
+	var tween := label.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
+	tween.tween_property(label, "position:y", label.position.y - damage_number_rise, damage_number_time)
+	tween.tween_property(label, "modulate:a", 0.0, damage_number_time).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(label.queue_free)
 
 
 ## Combattant adverse vivant le plus proche, ou null au-delà de max_distance.

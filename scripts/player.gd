@@ -12,6 +12,10 @@ signal attack_missed
 @export var harvest_power: int = 1
 ## Distance (pixels) sous laquelle la destination cliquée est atteinte.
 @export var arrive_distance: float = 12.0
+@export var camera: Camera2D
+## Amplitude (pixels) et durée de la secousse quand le joueur est blessé.
+@export var shake_strength: float = 14.0
+@export var shake_time: float = 0.25
 
 var facing: Vector2i = Iso.GRID_DIRS[2]
 
@@ -22,7 +26,20 @@ var _walking: bool = false
 
 func _ready() -> void:
 	super()
+	health.damaged.connect(func(_amount: int) -> void: shake())
 	sprite.animation_finished.connect(func() -> void: _acting = false)
+
+
+
+## Secoue la caméra en quatre à-coups décroissants.
+func shake() -> void:
+	if camera == null:
+		return
+	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	for step: int in 4:
+		var push := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake_strength * (1.0 - step / 4.0)
+		tween.tween_property(camera, "offset", push, shake_time / 5.0)
+	tween.tween_property(camera, "offset", Vector2.ZERO, shake_time / 5.0)
 
 
 func _physics_process(_delta: float) -> void:

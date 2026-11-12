@@ -10,9 +10,10 @@
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 24.0
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite", "progression")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite", "progression", "camera")]
 collision_layer = 2
 script = ExtResource("1")
+camera = NodePath("Camera2D")
 attack_damage = 5
 attack_range = 170.0
 attack_cooldown = 0.4

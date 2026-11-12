@@ -87,6 +87,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   d'état, chacun avec une récompense en matériaux.
 - **Succès** : 15 objectifs (récolte, construction, invocation, livraison,
   combat, outil, confort, niveau), liste dans `scripts/achievements.gd`.
+- **Retours de coup** : chaque blessure affiche un chiffre qui monte et
+  s'efface, et le sprite rougit brièvement ; le joueur blessé secoue la
+  caméra. Réglages en `@export` dans `fighter.gd` et `player.gd` ; les
+  tweens tournent aussi pendant la pause du tour par tour.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles

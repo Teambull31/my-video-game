@@ -124,6 +124,9 @@ func _initialize() -> void:
 	_check(hero.health.hp == hero.health.max_hp - enemy.attack_damage, "le délai entre deux coups est respecté")
 	hero.strike(enemy)
 	_check(enemy.health.hp == enemy.health.max_hp - hero.attack_damage, "le joueur blesse l'ennemi")
+	var number := enemy.get_parent().get_child(-1) as Label
+	_check(number != null and number.text == str(hero.attack_damage), "un chiffre de dégâts apparaît")
+	_check(enemy.sprite.self_modulate != Color.WHITE, "l'ennemi blessé clignote")
 	enemy.health.damage(999)
 	await process_frame
 	_check(not is_instance_valid(enemy) and combat.enemies().is_empty(), "l'ennemi vaincu disparaît")

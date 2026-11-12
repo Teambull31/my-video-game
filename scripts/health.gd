@@ -3,6 +3,8 @@ extends Node
 ## Points de vie d'une entité.
 
 signal changed(hp: int, max_hp: int)
+## Émis à chaque blessure, avant changed.
+signal damaged(amount: int)
 signal died
 
 @export var max_hp: int = 20
@@ -30,6 +32,7 @@ func damage(amount: int) -> void:
 	if hp <= 0:
 		return
 	hp = maxi(hp - amount, 0)
+	damaged.emit(amount)
 	changed.emit(hp, max_hp)
 	if hp == 0:
 		died.emit()
