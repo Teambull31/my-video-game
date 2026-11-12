@@ -85,4 +85,5 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       et créatures capturées), à la place du mannequin teinté.
 - [x] Q4. Graphismes : invocation récolteuse en « pousse » Blender animée.
 - [x] Q5. Graphismes : gardien en golem de pierre Blender animé.
+- [x] Q6. Graphismes : scierie et tailleur modélisés avec Blender.
 - [x] Q. Graphismes : joueur et murs gardés en Kenney CC0 (cohérents).

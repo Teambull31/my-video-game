@@ -170,6 +170,46 @@ def altar(color: tuple) -> None:
     gem.scale = (0.12, 0.12, 0.24)
 
 
+def box(location: tuple, size: tuple, mat: bpy.types.Material, rot_z: float = 0.0) -> bpy.types.Object:
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location, rotation=(0.0, 0.0, math.radians(rot_z)))
+    obj = add(bpy.context.object, mat)
+    obj.scale = size
+    return obj
+
+
+def sawmill() -> None:
+    """Scierie : établi de bois, rondin en cours de coupe, lame circulaire, planches."""
+    wood = material("Wood", (0.5, 0.33, 0.18))
+    dark = material("WoodDark", (0.32, 0.2, 0.1))
+    plank = material("Plank", (0.78, 0.6, 0.38))
+    for x, y in [(0.3, 0.2), (0.3, -0.2), (-0.3, 0.2), (-0.3, -0.2)]:
+        box((x, y, 0.13), (0.06, 0.06, 0.26), dark)
+    box((0.0, 0.0, 0.28), (0.75, 0.5, 0.06), wood)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.1, depth=0.6, location=(0.0, 0.08, 0.41), rotation=(0.0, math.radians(90.0), 0.0))
+    add(bpy.context.object, material("Bark", (0.36, 0.23, 0.12)))
+    blade = material("Blade", (0.75, 0.77, 0.8), 0.25)
+    blade.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.9
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.17, depth=0.015, location=(0.0, -0.12, 0.38), rotation=(math.radians(90.0), 0.0, 0.0))
+    add(bpy.context.object, blade)
+    for i in range(3):
+        box((-0.05 + 0.03 * i, -0.45, 0.025 + 0.05 * i), (0.6, 0.12, 0.04), plank, rot_z=6.0 * (i - 1))
+
+
+def stonecutter() -> None:
+    """Tailleur : bloc brut sur un billot, maillet, pile de briques."""
+    stone = material("Stone", (0.5, 0.5, 0.53), 0.8)
+    rng = random.Random(9)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.24, depth=0.22, location=(0.05, 0.1, 0.11))
+    add(bpy.context.object, material("Stump", (0.42, 0.28, 0.15)))
+    blob((0.05, 0.1, 0.33), (0.18, 0.16, 0.13), stone, rng, 0.12)
+    box((0.27, 0.3, 0.035), (0.08, 0.3, 0.07), material("Handle", (0.55, 0.38, 0.2)), rot_z=30.0)
+    box((0.2, 0.17, 0.06), (0.1, 0.07, 0.12), material("Mallet", (0.3, 0.3, 0.33), 0.5), rot_z=30.0)
+    brick = material("Brick", (0.66, 0.32, 0.22), 0.85)
+    for layer in range(3):
+        for i in range(3 - layer):
+            box((-0.3 + 0.08 * layer, -0.32 + 0.17 * i + 0.08 * layer, 0.045 + 0.09 * layer), (0.15, 0.15, 0.08), brick)
+
+
 # Créature : (hauteur du saut, avancée, étirement vertical) par image.
 CREATURE_FRAMES = {
     "idle": [(0.0, 0.0, 1.0)],
@@ -264,6 +304,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "tree": tree, "rock": rock,
+    "sawmill": sawmill, "stonecutter": stonecutter,
 }
 
 if __name__ == "__main__":
