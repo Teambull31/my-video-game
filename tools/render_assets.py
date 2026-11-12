@@ -1016,6 +1016,66 @@ def house() -> None:
         blob((x, -0.44, 0.11), (0.015, 0.015, 0.015), material("Bloom", (0.9, 0.3, 0.5), 0.5), rng, 0.1)
 
 
+# Décors bas posés sur le sol (sans dalle), dessinés par le sol du jeu.
+def decor_fern() -> None:
+    rng = random.Random(51)
+    frond = bumpy(noisy_material("Fern", (0.08, 0.3, 0.06), (0.2, 0.48, 0.12), 20.0, 1.0), 60.0, 0.3)
+    for k in range(9):
+        turn = k * math.tau / 9.0 + rng.uniform(-0.2, 0.2)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, location=(math.cos(turn) * 0.12, math.sin(turn) * 0.12, 0.07))
+        leaf = smooth(add(bpy.context.object, frond))
+        leaf.scale = (0.14, 0.035, 0.01)
+        leaf.rotation_euler = (0.0, math.radians(-25.0), turn)
+
+
+def decor_mushrooms() -> None:
+    rng = random.Random(52)
+    cap = bumpy(noisy_material("Cap", (0.6, 0.12, 0.08), (0.8, 0.22, 0.12), 30.0, 1.0), 40.0, 0.2)
+    stem = material("MushStem", (0.9, 0.86, 0.76), 0.6)
+    spots = material("Spots", (0.98, 0.97, 0.92), 0.5)
+    for _ in range(5):
+        x, y, h = rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0.05, 0.1)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.015, depth=h, location=(x, y, h / 2.0))
+        add(bpy.context.object, stem)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, location=(x, y, h))
+        top = smooth(add(bpy.context.object, cap))
+        top.scale = (0.045, 0.045, 0.025)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=6, ring_count=4, location=(x + 0.02, y - 0.015, h + 0.02))
+        smooth(add(bpy.context.object, spots)).scale = (0.008,) * 3
+
+
+def decor_stump() -> None:
+    bark, rings = log_materials()
+    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.11, depth=0.12, location=(0.0, 0.0, 0.06))
+    stump = add(bpy.context.object, bark)
+    stump.data.materials.append(rings)
+    for polygon in stump.data.polygons:
+        polygon.material_index = 1 if polygon.normal.z > 0.9 else 0
+    moss = noisy_material("StumpMoss", (0.12, 0.28, 0.06), (0.25, 0.42, 0.1), 30.0, 1.0)
+    blob((-0.08, 0.06, 0.07), (0.06, 0.05, 0.04), moss, random.Random(53), 0.3)
+
+
+def decor_flowers() -> None:
+    rng = random.Random(54)
+    stem = material("FlowerStem", (0.2, 0.45, 0.12), 0.6)
+    petals = [material("PetalBlue", (0.35, 0.45, 0.95), 0.5), material("PetalYellow", (1.0, 0.82, 0.2), 0.5),
+              material("PetalWhite", (0.96, 0.96, 0.92), 0.5)]
+    for _ in range(12):
+        x, y, h = rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), rng.uniform(0.05, 0.11)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=5, radius=0.005, depth=h, location=(x, y, h / 2.0))
+        add(bpy.context.object, stem)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, location=(x, y, h))
+        smooth(add(bpy.context.object, rng.choice(petals))).scale = (0.022, 0.022, 0.01)
+
+
+def decor_pebbles() -> None:
+    rng = random.Random(55)
+    stone = noisy_material("Pebbles", (0.36, 0.34, 0.32), (0.6, 0.58, 0.55), 20.0, 2.0)
+    for _ in range(6):
+        blob((rng.uniform(-0.22, 0.22), rng.uniform(-0.22, 0.22), 0.0), (rng.uniform(0.03, 0.07),) * 2 + (0.03,), stone, rng, 0.25)
+        smooth(bpy.context.object)
+
+
 def _creature_assets(kind: str, folder: str) -> dict:
     return {f"{folder}/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: creature(s, k, f, kind))
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
@@ -1028,6 +1088,8 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "path": path, "water": water, "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
+    "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
+    "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,
 }
 
 if __name__ == "__main__":

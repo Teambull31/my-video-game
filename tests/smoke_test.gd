@@ -800,6 +800,22 @@ func _initialize() -> void:
 	menu.free()
 	MainMenu.slot = 0
 	SaveGame.path = test_path
+	# Décors : environ decor_chance des cases d'herbe ou de terre, jamais sur l'eau, fixes.
+	var soil: Ground = main.get_node("Ground")
+	var decorated := 0
+	var land := 0
+	var decor_ok := true
+	for x in 30:
+		for y in 30:
+			var spot := Vector2i(x, y)
+			var decor := soil.decor_at(spot)
+			if soil.terrain_at(spot) == Ground.Terrain.WATER:
+				decor_ok = decor_ok and decor == null
+			else:
+				land += 1
+				decorated += 1 if decor != null else 0
+			decor_ok = decor_ok and decor == soil.decor_at(spot)
+	_check(decor_ok and decorated > land * 0.07 and decorated < land * 0.25, "décors dispersés sur la terre ferme, toujours les mêmes")
 	# Jour et nuit : teinte du monde, lumières de nuit, horloge, jours qui passent, sauvegarde.
 	var sky: DayNight = main.get_node("DayNight")
 	var lamp: Node2D = (load("res://scenes/house.tscn") as PackedScene).instantiate()

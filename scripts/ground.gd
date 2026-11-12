@@ -7,6 +7,11 @@ enum Terrain { GRASS, DIRT, WATER }
 @export var grass_textures: Array[Texture2D] = []
 @export var dirt_textures: Array[Texture2D] = []
 @export var water_texture: Texture2D
+## Petits décors (sans effet sur le jeu) dessinés sur une partie des cases.
+@export var grass_decor: Array[Texture2D] = []
+@export var dirt_decor: Array[Texture2D] = []
+## Part des cases d'herbe ou de terre qui reçoivent un décor.
+@export_range(0.0, 1.0) var decor_chance: float = 0.15
 ## Pixel de l'image qui correspond au centre de la case.
 @export var texture_origin: Vector2 = Vector2(128.0, 437.0)
 @export var terrain_seed: int = 11
@@ -53,3 +58,24 @@ func _draw() -> void:
 				Terrain.DIRT:
 					texture = dirt_textures[hash(cell) % dirt_textures.size()]
 			draw_texture(texture, Iso.cell_center(cell) - texture_origin)
+	# Deuxième passe : les décors dépassent un peu de leur case, rien ne doit les couper.
+	for y in grid_size.y:
+		for x in grid_size.x:
+			var decor := decor_at(Vector2i(x, y))
+			if decor != null:
+				draw_texture(decor, Iso.cell_center(Vector2i(x, y)) - texture_origin)
+
+
+## Décor de la case, ou null. Fixé par la position : il ne change pas d'une partie à l'autre.
+func decor_at(cell: Vector2i) -> Texture2D:
+	var roll := hash(cell + Vector2i(7919, 104729))
+	if float(roll % 1000) / 1000.0 >= decor_chance:
+		return null
+	var choices: Array[Texture2D] = []
+	match terrain_at(cell):
+		Terrain.GRASS:
+			choices = grass_decor
+		Terrain.DIRT:
+			choices = dirt_decor
+	@warning_ignore("integer_division")
+	return null if choices.is_empty() else choices[(roll / 1000) % choices.size()]

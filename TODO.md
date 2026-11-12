@@ -9,7 +9,7 @@ Chaque étape est jouable seule.
 - [x] 2b. Recettes : assurées par les bâtiments de production (étape 12).
 - [x] 3. Vue isométrique : carte de 30 × 30 cases, caméra qui suit, sprites
       Kenney CC0, personnages animés dans 8 directions.
-- [ ] 3b. Plusieurs zones, sol varié (herbe, eau, chemins).
+- [x] 3b. Plusieurs zones, sol varié (herbe, eau, chemins) : voir G, H, Q15.
 - [x] 4. Première invocation : l'autel d'invocation crée une créature qui
       récolte seule (faite avant 2 et 3 pour voir l'automatisation tôt).
 - [x] 5. Transport : l'invocation porte son butin et le livre au dépôt le
@@ -90,6 +90,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       récolte bois/pierre, pièces, sorts, construction, blessure.
 - [x] O5. Cycle jour/nuit (6 min) : teinte du monde, aube et crépuscule
       orangés, fenêtres et lanternes allumées la nuit, horloge, sauvegardé.
+- [x] Q15. Décors Blender dispersés sur 15 % des cases : fougère,
+      champignons, souche, fleurs sur l'herbe ; cailloux, souche sur la terre.
 - [ ] O4. Musique d'ambiance.
 - [x] P1. Menu principal « Terres d'Esprit » : continuer, nouvelle partie,
       quitter, sur une image composée des rendus Blender.

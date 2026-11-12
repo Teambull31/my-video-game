@@ -189,6 +189,14 @@ pour toutes les parties, appliqués dès le menu principal.
 
 
 
+## Décors du sol
+
+`Ground.decor_at` place un petit décor sur environ 15 % des cases d'herbe
+(fougère, champignons, souche, fleurs) ou de terre (cailloux, souche),
+choisi par la position : toujours le même d'une partie à l'autre. Dessinés
+par le sol, sous tout le reste : ils ne gênent ni la marche ni la
+construction.
+
 ## Graphismes
 
 Vue isométrique : `scripts/iso.gd` convertit grille et monde. Le monde est
