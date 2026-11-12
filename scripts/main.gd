@@ -204,6 +204,9 @@ func _interact() -> void:
 	var target: Node2D = _occupied.get(cell)
 	if target is ResourceNode:
 		_harvest(target as ResourceNode)
+	elif target is Chest:
+		var taken := (target as Chest).take_all(inventory)
+		hud.show_toast("Coffre : %d objet(s) pris." % taken if taken > 0 else "Coffre vide.")
 	elif target is Merchant:
 		hud.toggle_shop(target as Merchant)
 	elif target is Workbench:
@@ -296,7 +299,9 @@ func _demolish() -> void:
 	if building == null:
 		return
 	player.play_action()
-	# Démolir rembourse le coût complet.
+	# Démolir rembourse le coût complet, et rend le contenu d'un coffre.
+	if building is Chest:
+		(building as Chest).take_all(inventory)
 	for id: StringName in building.cost:
 		inventory.add(id, building.cost[id])
 	_vacate(cell)
@@ -332,6 +337,8 @@ func _run_processor(processor: Processor) -> void:
 func _add_building(building: Building, cell: Vector2i) -> void:
 	if building is Processor:
 		(building as Processor).cycle_ready.connect(_run_processor)
+	if building is Chest:
+		(building as Chest).stored.connect(materials_delivered.emit)
 	if building is Altar:
 		(building as Altar).delivered.connect(inventory.add)
 		(building as Altar).delivered.connect(func(_id: StringName, amount: int) -> void: materials_delivered.emit(amount))

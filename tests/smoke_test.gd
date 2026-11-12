@@ -100,7 +100,15 @@ func _initialize() -> void:
 	_check(inv.items.get(&"pierre", 0) == stone_before, "pas de livraison à distance")
 	for i in 200:
 		summon._process(0.1)
-	_check(inv.items.get(&"pierre", 0) == stone_before + 4, "l'invocation livre au coffre")
+	_check(inv.items.get(&"pierre", 0) == stone_before and (chest as Chest).contents.get(&"pierre") == 4, "l'invocation livre dans le coffre, pas dans le sac")
+	var chest_save: Dictionary = JSON.parse_string(JSON.stringify((chest as Chest).save_data()))
+	main._interact()
+	_check(inv.items.get(&"pierre", 0) == stone_before + 4 and (chest as Chest).contents.is_empty(), "E sur le coffre le vide dans le sac")
+	var reloaded_chest := Chest.new()
+	reloaded_chest.load_data(chest_save)
+	reloaded_chest.load_data({"contents": {"dragon": 3.0, "bois": "x"}})
+	_check(reloaded_chest.contents.size() == 1 and reloaded_chest.contents.get(&"pierre") == 4, "le contenu du coffre est sauvegardé, les valeurs invalides ignorées")
+	reloaded_chest.free()
 	_check(summon.position.distance_to(chest.position) <= summon.work_range, "elle livre au dépôt le plus proche")
 	main.player.position = Iso.cell_center(cell - Iso.GRID_DIRS[2])
 

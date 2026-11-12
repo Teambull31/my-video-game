@@ -27,7 +27,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   transport, craft, combat). Elles gagnent des niveaux.
 - **Transport** : une invocation porte 4 matériaux, puis les livre au dépôt
   le plus proche (coffre ou autel). Poser des coffres près des ressources
-  raccourcit les trajets. L'inventaire reste global.
+  raccourcit les trajets. Un coffre (`scripts/chest.gd`) garde ce qu'on y
+  dépose : E dessus le vide dans le sac, le démolir rend son contenu ; un
+  autel verse directement dans le sac.
 - **Automatisation** : chaîne complète. Les invocations récoltent et
   livrent ; la scierie change 2 bois en 1 planche, le tailleur 2 pierre en
   1 brique, le champ donne du maïs. Planches et briques servent à la porte,

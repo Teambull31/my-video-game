@@ -78,7 +78,9 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       (aventurier en bleu, sans hachette) qui flâne autour de chacune.
 - [x] L3. Quêtes des villageois (E près d'eux) : livraisons et combats,
       payées en pièces, six quêtes en boucle.
-- [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
+- [x] M1. Coffres à contenu propre : les invocations y déposent, E les vide
+      dans le sac, démolir rend le contenu, contenu sauvegardé.
+- [ ] M2. Invocation transporteuse : vide les coffres vers le sac.
 - [ ] N. Jauge de restauration du monde alimentée par la base.
 - [x] O1. Retours visuels : chiffres de dégâts, éclair rouge, secousse de caméra.
 - [x] O2. Éclats de récolte (verts pour l'arbre, gris pour le rocher).

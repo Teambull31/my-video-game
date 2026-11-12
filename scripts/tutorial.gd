@@ -10,7 +10,7 @@ const STEPS: Array[Dictionary] = [
 	{"text": "Construis un mur : Espace pose le bâtiment choisi devant toi, R change de bâtiment.", "stat": &"builds", "goal": 1, "reward": {&"bois": 6, &"pierre": 4}},
 	{"text": "Pose un atelier, puis appuie sur E dessus pour améliorer ton outil.", "stat": &"tool", "goal": 2, "reward": {&"bois": 8, &"pierre": 6}},
 	{"text": "Pose un autel d'invocation : une créature récoltera à ta place.", "stat": &"summons", "goal": 1, "reward": {&"bois": 4}},
-	{"text": "Pose un coffre près des ressources : ton invocation y livre ses récoltes.", "stat": &"deliveries", "goal": 4, "reward": {&"bois": 6, &"pierre": 2}},
+	{"text": "Pose un coffre près des ressources : ton invocation y livre ses récoltes, E dessus pour les prendre.", "stat": &"deliveries", "goal": 4, "reward": {&"bois": 6, &"pierre": 2}},
 	{"text": "Pose une scierie : elle change le bois en planches toute seule.", "stat": &"crafted", "goal": 4, "reward": {&"planche": 4}},
 	{"text": "Ferme une pièce avec des murs et une porte, puis entre : tu y récupères tes PV plus vite.", "stat": &"comfort", "goal": 1, "reward": {&"planche": 3}},
 	{"text": "Des ennemis arrivent du bord de la carte. F pour attaquer, T pour passer au tour par tour.", "stat": &"kills", "goal": 1, "reward": {&"bois": 10, &"pierre": 10}},

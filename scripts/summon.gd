@@ -73,7 +73,11 @@ func _deliver(delta: float) -> void:
 	if storage == null or not _reach(storage.global_position, delta):
 		return
 	for id: StringName in _carried:
-		delivered.emit(id, _carried[id])
+		# Un coffre garde sa part ; un autel la verse dans le sac.
+		if storage is Chest:
+			(storage as Chest).store(id, _carried[id])
+		else:
+			delivered.emit(id, _carried[id])
 	progression.add_xp(_carried_count)
 	_carried.clear()
 	_carried_count = 0
