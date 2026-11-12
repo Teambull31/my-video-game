@@ -638,12 +638,120 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     root.scale = (size / math.sqrt(stretch), size / math.sqrt(stretch), size * stretch)
 
 
+# Héros : (balancement des jambes, des bras, rebond, penchement, bras droit) en degrés / unités.
+HERO_FRAMES = {
+    "idle": [(0.0, 0.0, 0.0, 0.0, -15.0)],
+    "run": [(32.0, -28.0, 0.0, 8.0, None), (0.0, 0.0, 0.03, 8.0, None), (-32.0, 28.0, 0.0, 8.0, None), (0.0, 0.0, 0.03, 8.0, None)],
+    # Angle positif = main vers l'arrière : le coup passe par-dessus la tête.
+    "pickup": [(0.0, 0.0, 0.0, -6.0, 150.0), (6.0, 0.0, 0.0, 6.0, 205.0), (12.0, 0.0, -0.02, 22.0, 275.0), (4.0, 0.0, 0.0, 10.0, 310.0)],
+}
+
+
+def joint(parent: bpy.types.Object, location: tuple) -> bpy.types.Object:
+    """Pivot d'articulation : ses enfants tournent autour de lui."""
+    pivot = bpy.data.objects.new("Joint", None)
+    bpy.context.scene.collection.objects.link(pivot)
+    pivot.parent, pivot.location = parent, location
+    return pivot
+
+
+def part(parent: bpy.types.Object, obj: bpy.types.Object) -> bpy.types.Object:
+    obj.parent = parent
+    return smooth(obj)
+
+
+def hero(state: str, sector: int, frame: int) -> None:
+    """Aventurier original : tunique verte, ceinture, bottes, sac à dos,
+    hachette dans la main droite. Regarde vers +x avant rotation.
+    Secteur 0 = vers la droite de l'écran, puis sens horaire.
+    """
+    bpy.context.scene.cycles.samples = 48
+    legs_swing, arms_swing, bob, lean, right_arm = HERO_FRAMES[state][frame]
+    root = bpy.data.objects.new("Hero", None)
+    bpy.context.scene.collection.objects.link(root)
+    skin = material("HeroSkin", (0.86, 0.64, 0.5), 0.6)
+    tunic = fabric("Tunic", (0.05, 0.26, 0.09), (0.1, 0.36, 0.13))
+    trousers = fabric("Trousers", (0.52, 0.44, 0.32), (0.64, 0.56, 0.42))
+    leather = bumpy(material("Leather", (0.3, 0.17, 0.08), 0.55), 50.0, 0.2)
+    hair = material("Hair", (0.25, 0.14, 0.07), 0.7)
+    for side in (-1.0, 1.0):
+        hip = joint(root, (0.0, 0.06 * side, 0.42))
+        hip.rotation_euler = (0.0, math.radians(legs_swing * side), 0.0)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.045, depth=0.34, location=(0.0, 0.0, -0.17))
+        part(hip, add(bpy.context.object, trousers))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.052, depth=0.14, location=(0.0, 0.0, -0.31))
+        part(hip, add(bpy.context.object, leather))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.035, 0.0, -0.375))
+        boot = part(hip, add(bpy.context.object, leather))
+        boot.scale = (0.085, 0.05, 0.035)
+    torso = joint(root, (0.0, 0.0, 0.42))
+    torso.rotation_euler = (0.0, math.radians(lean), 0.0)
+    bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=0.13, radius2=0.1, depth=0.34, location=(0.0, 0.0, 0.15))
+    body = part(torso, add(bpy.context.object, tunic))
+    body.scale = (1.0, 1.15, 1.0)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.12, minor_radius=0.018, location=(0.0, 0.0, 0.05))
+    belt = part(torso, add(bpy.context.object, leather))
+    belt.scale = (1.0, 1.15, 1.0)
+    gold = material("Buckle", (0.9, 0.7, 0.25), 0.3)
+    gold.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.13, 0.0, 0.05))
+    buckle = part(torso, add(bpy.context.object, gold))
+    buckle.scale = (0.01, 0.04, 0.035)
+    # Sac à dos et rabat.
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.15, 0.0, 0.2))
+    pack = part(torso, add(bpy.context.object, leather))
+    pack.scale = (0.09, 0.17, 0.2)
+    bevel(pack, 0.02, 3)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(-0.15, 0.0, 0.31))
+    roll = part(torso, add(bpy.context.object, fabric("Bedroll", (0.5, 0.15, 0.1), (0.62, 0.22, 0.14))))
+    roll.scale = (0.05, 0.17, 0.045)
+    # Tête : visage, yeux, cheveux.
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, location=(0.0, 0.0, 0.44))
+    head = part(torso, add(bpy.context.object, skin))
+    head.scale = (0.115, 0.11, 0.125)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, location=(-0.02, 0.0, 0.47))
+    locks = part(torso, add(bpy.context.object, hair))
+    locks.scale = (0.115, 0.12, 0.115)
+    for side in (-1.0, 1.0):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, location=(0.107, 0.04 * side, 0.44))
+        eye = part(torso, add(bpy.context.object, material("HeroEye", (0.05, 0.04, 0.03), 0.3)))
+        eye.scale = (0.012, 0.012, 0.018)
+    for side in (-1.0, 1.0):
+        swing = right_arm if side < 0 and right_arm is not None else arms_swing * side
+        shoulder = joint(torso, (0.0, 0.15 * side, 0.29))
+        shoulder.rotation_euler = (math.radians(-8.0 * side), math.radians(swing), 0.0)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.035, depth=0.26, location=(0.0, 0.0, -0.12))
+        part(shoulder, add(bpy.context.object, tunic))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, location=(0.0, 0.0, -0.27))
+        hand = part(shoulder, add(bpy.context.object, skin))
+        hand.scale = (0.035, 0.035, 0.035)
+        if side < 0:
+            # Hachette tenue vers l'avant.
+            bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.012, depth=0.26, location=(0.08, 0.0, -0.27),
+                                                rotation=(0.0, math.radians(90.0), 0.0))
+            part(shoulder, add(bpy.context.object, wood("AxeHandle", (0.45, 0.3, 0.15), (0.65, 0.46, 0.26))))
+            steel = material("AxeHead", (0.7, 0.72, 0.75), 0.3)
+            steel.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.9
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.19, 0.0, -0.23))
+            blade = part(shoulder, add(bpy.context.object, steel))
+            blade.scale = (0.05, 0.012, 0.09)
+    angle = math.radians(45.0 - 45.0 * sector)
+    root.rotation_euler = (0.0, 0.0, angle)
+    root.location = (0.0, 0.0, bob)
+    root.scale = (1.15, 1.15, 1.15)
+
+
+def _hero_assets() -> dict:
+    return {f"hero/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: hero(s, k, f))
+            for state, frames in HERO_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
+
+
 def _creature_assets(kind: str, folder: str) -> dict:
     return {f"{folder}/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: creature(s, k, f, kind))
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
 
 
-ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | {
+ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _hero_assets() | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),

@@ -96,4 +96,6 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       avec fleurs, eau brillante ondulée ; décors rendus à nouveau.
 - [x] Q11. Graphismes : arbre (écorce, racines, branches, touffes de
       feuilles) et rochers (relief de nuages, lichen) plus réalistes.
-- [x] Q. Graphismes : seul le joueur reste en Kenney CC0.
+- [x] Q12. Graphismes : joueur en aventurier original Blender (tunique,
+      sac à dos, hachette), marche et coup de hachette en 8 directions.
+- [x] Q. Graphismes : plus aucun visuel Kenney dans le jeu.

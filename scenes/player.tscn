@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/male_frames.tres" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/hero_frames.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
 
@@ -24,7 +24,7 @@ progression = NodePath("Progression")
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = ExtResource("2")
 animation = &"idle_2"
-offset = Vector2(0, -185)
+offset = Vector2(0, -181)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")

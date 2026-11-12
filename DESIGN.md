@@ -156,12 +156,14 @@ linteaux, seuil de planches, lanterne). Créature à cornes en 8
 directions (repos, bonds, attaque : 72 images dans
 `assets/generated/creature/`), assemblée par
 `tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et
-aux créatures capturées (teinte verte). Variante « pousse » (corps bleu
+aux créatures capturées (teinte verte). Le joueur est un aventurier
+original (tunique verte, ceinture, bottes, sac à dos, hachette), articulé
+aux hanches et aux épaules (`hero()`, `HERO_FRAMES`) : repos, marche, coup
+de hachette par-dessus la tête, dans `assets/generated/hero/`. Variante « pousse » (corps bleu
 pâle, tige et deux feuilles, sans cornes ni queue) pour l'invocation
 récolteuse, dans `assets/generated/sprout/` (`make_creature_frames.py
 sprout`). Variante « golem » (bloc de pierre biseauté, yeux dorés
 lumineux, deux poings) pour le gardien, dans `assets/generated/golem/`.
 
-Visuels provisoires, à remplacer :
-
-- Le joueur n'a pas d'animation d'attaque : geste de ramassage.
+Plus aucun visuel provisoire en jeu. Les packs Kenney restent dans
+`assets/kenney/` sans être utilisés par les scènes.

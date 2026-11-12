@@ -75,7 +75,7 @@ func strike(target: Fighter, damage: int = -1) -> void:
 		damage = attack_damage
 	_ready_at_msec = Time.get_ticks_msec() + int(attack_cooldown * 1000.0)
 	sector = Iso.sector((target.position - position) * Vector2(1.0, 2.0))
-	# Le pack n'a pas d'animation d'attaque : le geste de ramassage en tient lieu.
+	# « pickup » sert de coup : hachette du joueur, bond des créatures.
 	sprite.play("pickup_%d" % sector)
 	var fatal := target.health.hp - damage <= 0
 	target.health.damage(damage)
