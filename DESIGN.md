@@ -124,6 +124,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   Florissant, Luxuriant. Chaque palier ravive la teinte du sol (de
   `barren_tint` au blanc) et ajoute 15 ressources au maximum du monde.
   Calculée sur les compteurs des succès : rien à sauvegarder.
+- **Bruitages** (`scripts/sfx.gd`, classe statique `Sfx.play(&"nom")`) :
+  sept sons synthétisés par `tools/make_sounds.py` (domaine public) dans
+  `assets/sounds/` : hit, hurt, chop, stone, coin, spell, build. Six voix,
+  hauteur légèrement variée, jouent aussi pendant la pause du tour par
+  tour.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles

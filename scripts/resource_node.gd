@@ -12,6 +12,8 @@ const GROUP := &"harvestable"
 ## Couleur des éclats projetés à chaque coup.
 @export var chip_color: Color = Color(0.4, 0.6, 0.2)
 @export var chip_count: int = 10
+## Bruitage de chaque coup (voir Sfx).
+@export var hit_sound: StringName = &"chop"
 
 var _hits: int = 0
 
@@ -27,6 +29,7 @@ func hit(power: int = 1) -> int:
 		return 0
 	_hits += power
 	_burst()
+	Sfx.play(hit_sound)
 	modulate = Color.WHITE.darkened(minf(0.5 * _hits / hits_required, 0.5))
 	if _hits >= hits_required:
 		depleted.emit()

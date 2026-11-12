@@ -94,6 +94,7 @@ func strike(target: Fighter, damage: int = -1) -> void:
 ## Chiffre de dégâts qui monte et s'efface, et éclair rouge sur le sprite.
 ## Les tweens tournent aussi pendant la pause du tour par tour.
 func _on_damaged(amount: int) -> void:
+	Sfx.play(&"hurt" if self is Player else &"hit")
 	sprite.self_modulate = hit_flash_color
 	create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(sprite, "self_modulate", Color.WHITE, hit_flash_time)
 	var parent := get_parent()

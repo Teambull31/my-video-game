@@ -42,6 +42,7 @@ func talk() -> void:
 			cost.assign(quest["deliver"])
 			inventory.spend(cost)
 		inventory.add(Merchant.COIN, quest["coins"])
+		Sfx.play(&"coin")
 		hud.show_toast("Quête réussie : +%d pièces. Merci !" % quest["coins"])
 		active = false
 		index = (index + 1) % QUESTS.size()

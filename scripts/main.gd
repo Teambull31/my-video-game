@@ -241,7 +241,9 @@ func _build_village() -> void:
 ## Vente (selling vrai) ou achat d'une unité auprès du marchand ouvert.
 func _trade(merchant: Merchant, id: StringName, selling: bool) -> void:
 	var done := merchant.sell_to(inventory, id) if selling else merchant.buy_from(inventory, id)
-	if not done:
+	if done:
+		Sfx.play(&"coin")
+	else:
 		hud.show_toast("Il te manque des pièces." if not selling else "Tu n'en as plus à vendre.")
 
 
@@ -317,6 +319,7 @@ func _build() -> void:
 		building.free()
 		return
 	_add_building(building, cell)
+	Sfx.play(&"build")
 	building_built.emit(building)
 
 

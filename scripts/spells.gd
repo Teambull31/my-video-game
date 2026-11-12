@@ -113,6 +113,7 @@ func cast(index: int, target: Fighter = null) -> bool:
 	else:
 		_ready_at_msec[index] = Time.get_ticks_msec() + int(spell["cooldown"] * cooldown_factor * 1000.0)
 	hud.show_toast(spell["name"] + " !")
+	Sfx.play(&"spell")
 	cast_done.emit(index)
 	return true
 

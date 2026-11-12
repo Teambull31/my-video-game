@@ -86,7 +86,9 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       livraisons, constructions, captures ; sol ravivé, +15 ressources max.
 - [x] O1. Retours visuels : chiffres de dégâts, éclair rouge, secousse de caméra.
 - [x] O2. Éclats de récolte (verts pour l'arbre, gris pour le rocher).
-- [ ] O. Son : bruitages libres.
+- [x] O3. Bruitages synthétisés (`tools/make_sounds.py`, CC0) : coups,
+      récolte bois/pierre, pièces, sorts, construction, blessure.
+- [ ] O4. Musique d'ambiance.
 - [ ] P. Menu principal, options, plusieurs sauvegardes.
 - [x] Q1. Graphismes : arbre, rocher et sol en herbe modélisés et rendus
       avec Blender (`tools/render_assets.py`).

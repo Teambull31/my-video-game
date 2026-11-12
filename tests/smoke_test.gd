@@ -53,6 +53,7 @@ func _initialize() -> void:
 	main._interact()
 	_check(strong._hits == 2, "l'outil amélioré frappe plus fort")
 	_check(strong.get_parent().get_child(-1) is CPUParticles2D, "un coup projette des éclats")
+	_check(Sfx.last_played == &"stone", "frapper un rocher fait un bruit de pierre")
 	main._vacate(cell)
 	strong.free()
 	inv.items.clear()
@@ -149,6 +150,7 @@ func _initialize() -> void:
 	var number := enemy.get_parent().get_child(-1) as Label
 	_check(number != null and number.text == str(hero.attack_damage), "un chiffre de dégâts apparaît")
 	_check(enemy.sprite.self_modulate != Color.WHITE, "l'ennemi blessé clignote")
+	_check(Sfx.last_played == &"hit", "un coup porté s'entend")
 	enemy.health.damage(999)
 	await process_frame
 	_check(not is_instance_valid(enemy) and combat.enemies().is_empty(), "l'ennemi vaincu disparaît")
@@ -654,6 +656,7 @@ func _initialize() -> void:
 	screen.toggle_shop(trader)
 	var sell_buttons := screen.shop_rows.get_children().filter(func(row: Node) -> bool: return row is Button)
 	(sell_buttons[2] as Button).pressed.emit()
+	_check(Sfx.last_played == &"coin", "une vente fait tinter les pièces")
 	_check(screen.shop_panel.visible and bag.items[&"planche"] == 0 and bag.items[Merchant.COIN] == 3, "le bouton de la boutique vend")
 	_check(((screen.shop_rows.get_children().filter(func(row: Node) -> bool: return row is Button))[2] as Button).disabled, "la boutique se met à jour")
 	screen.toggle_shop(trader)
@@ -767,6 +770,9 @@ func _initialize() -> void:
 	_check(not duel.active and not paused, "le combat se termine quand l'ennemi tombe")
 	ally.free()
 	SaveGame.erase()
+	# Laisse le serveur audio relâcher les sons en cours avant de quitter.
+	Sfx._release()
+	await create_timer(0.2).timeout
 
 	print("ÉCHEC" if _failed else "OK")
 	quit(1 if _failed else 0)
