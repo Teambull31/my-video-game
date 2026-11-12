@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/summon.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/human_frames.tres" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/sprout_frames.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/progression.gd" id="9"]
 
 [node name="Summon" type="Node2D" node_paths=PackedStringArray("sprite", "progression")]
@@ -10,11 +10,9 @@ sprite = NodePath("Sprite")
 progression = NodePath("Progression")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-modulate = Color(0.6, 1, 1, 0.9)
-scale = Vector2(0.75, 0.75)
 sprite_frames = ExtResource("2")
 animation = &"idle_2"
-offset = Vector2(0, -185)
+offset = Vector2(0, -181)
 
 [node name="LevelLabel" type="Label" parent="."]
 offset_left = -60.0

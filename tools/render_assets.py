@@ -178,8 +178,9 @@ CREATURE_FRAMES = {
 }
 
 
-def creature(state: str, sector: int, frame: int) -> None:
-    """Créature ronde à cornes, claire pour être teintée en jeu.
+def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
+    """Créature ronde. "horned" : à cornes et queue, claire pour être teintée
+    en jeu. "sprout" : petit esprit des champs, une pousse sur la tête.
 
     Secteur 0 = vers la droite de l'écran, puis sens horaire.
     """
@@ -187,7 +188,7 @@ def creature(state: str, sector: int, frame: int) -> None:
     hop, lunge, stretch = CREATURE_FRAMES[state][frame]
     root = bpy.data.objects.new("Creature", None)
     bpy.context.scene.collection.objects.link(root)
-    skin = material("Skin", (0.86, 0.86, 0.86), 0.6)
+    skin = material("Skin", (0.86, 0.86, 0.86) if kind == "horned" else (0.62, 0.82, 0.88), 0.6)
     parts = []
     bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=(0.0, 0.0, 0.2))
     body = add(bpy.context.object, skin)
@@ -200,14 +201,27 @@ def creature(state: str, sector: int, frame: int) -> None:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, location=(0.23, 0.09 * side, 0.27))
         pupil = add(bpy.context.object, material("Pupil", (0.02, 0.02, 0.03), 0.3))
         pupil.scale = (0.025, 0.025, 0.035)
-        bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.045, radius2=0.0, depth=0.16, location=(0.04, 0.12 * side, 0.43))
-        horn = add(bpy.context.object, material("Horn", (0.45, 0.42, 0.4), 0.5))
-        horn.rotation_euler = (math.radians(-18.0 * side), 0.0, 0.0)
-        parts += [eye, pupil, horn]
-    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.06, radius2=0.0, depth=0.2, location=(-0.27, 0.0, 0.16))
-    tail = add(bpy.context.object, skin)
-    tail.rotation_euler = (0.0, math.radians(-110.0), 0.0)
-    parts.append(tail)
+        parts += [eye, pupil]
+        if kind == "horned":
+            bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.045, radius2=0.0, depth=0.16, location=(0.04, 0.12 * side, 0.43))
+            horn = add(bpy.context.object, material("Horn", (0.45, 0.42, 0.4), 0.5))
+            horn.rotation_euler = (math.radians(-18.0 * side), 0.0, 0.0)
+            parts.append(horn)
+        else:
+            # Feuille aplatie inclinée de chaque côté de la tige.
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.0, 0.09 * side, 0.5))
+            leaf = add(bpy.context.object, material("Leaf", (0.25, 0.62, 0.2), 0.5))
+            leaf.scale = (0.05, 0.1, 0.02)
+            leaf.rotation_euler = (math.radians(25.0 * side), 0.0, 0.0)
+            parts.append(leaf)
+    if kind == "horned":
+        bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.06, radius2=0.0, depth=0.2, location=(-0.27, 0.0, 0.16))
+        tail = add(bpy.context.object, skin)
+        tail.rotation_euler = (0.0, math.radians(-110.0), 0.0)
+        parts.append(tail)
+    else:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.015, depth=0.14, location=(0.0, 0.0, 0.44))
+        parts.append(add(bpy.context.object, material("Stem", (0.2, 0.45, 0.15), 0.6)))
     for part in parts:
         part.parent = root
         for polygon in part.data.polygons:
@@ -219,12 +233,12 @@ def creature(state: str, sector: int, frame: int) -> None:
     root.scale = (size / math.sqrt(stretch), size / math.sqrt(stretch), size * stretch)
 
 
-def _creature_assets() -> dict:
-    return {f"creature/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: creature(s, k, f))
+def _creature_assets(kind: str, folder: str) -> dict:
+    return {f"{folder}/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: creature(s, k, f, kind))
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
 
 
-ASSETS = _creature_assets() | {
+ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),

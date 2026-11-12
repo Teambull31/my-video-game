@@ -140,9 +140,12 @@ pierre et cristal lumineux : violet, doré, vert). Créature à cornes en 8
 directions (repos, bonds, attaque : 72 images dans
 `assets/generated/creature/`), assemblée par
 `tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et
-aux créatures capturées (teinte verte).
+aux créatures capturées (teinte verte). Variante « pousse » (corps bleu
+pâle, tige et deux feuilles, sans cornes ni queue) pour l'invocation
+récolteuse, dans `assets/generated/sprout/` (`make_creature_frames.py
+sprout`).
 
 Visuels provisoires, à remplacer :
 
-- Mannequin teinté pour l'invocation récolteuse (cyan) et le gardien (doré).
+- Mannequin teinté pour le gardien (doré).
   Le joueur n'a pas d'animation d'attaque : geste de ramassage.

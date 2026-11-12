@@ -81,5 +81,5 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] Q2. Graphismes : les trois autels modélisés avec Blender.
 - [x] Q3. Graphismes : créature originale animée en 8 directions (ennemis
       et créatures capturées), à la place du mannequin teinté.
-- [ ] Q. Graphismes : remplacer les visuels provisoires (personnages,
-      arbres, rochers) par un jeu d'assets libres cohérent.
+- [x] Q4. Graphismes : invocation récolteuse en « pousse » Blender animée.
+- [ ] Q. Graphismes : reste le joueur, le gardien et les murs.
