@@ -527,6 +527,32 @@ func _initialize() -> void:
 	spirit_altar.free()
 	main._vacate(spirit_cell)
 	await process_frame
+
+	# Butin : un ennemi vaincu remplit le sac, une créature capturée non.
+	bag.items.clear()
+	var looted: AiFighter = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	looted.loot = {&"épée": 1.0, &"maïs": 0.0}
+	looted.position = fighter.position + Vector2(0, 2000)
+	main.add_child(looted)
+	looted.health.damage(999)
+	_check(bag.items.get(&"épée", 0) == 1 and not bag.items.has(&"maïs"), "un ennemi vaincu lâche son butin selon les chances")
+	var spared: AiFighter = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	spared.loot = {&"épée": 1.0}
+	spared.position = fighter.position + Vector2(0, 2000)
+	main.add_child(spared)
+	spared.health.damage(spared.health.max_hp - 1)
+	bag.add(&"pierre", 3)
+	_check(combat_node.try_capture(spared) and bag.items[&"épée"] == 1, "une créature capturée ne lâche pas de butin")
+	combat_node.max_enemies = 99
+	combat_node.safe_distance = 0.0
+	var spawned_before: int = combat_node.enemies().size()
+	for i in 40:
+		combat_node.spawn_enemy()
+	var with_loot: Array[Node] = combat_node.enemies().filter(func(spawned: AiFighter) -> bool: return spawned.loot == combat_node.enemy_loot)
+	_check(with_loot.size() > 0 and with_loot.size() == combat_node.enemies().size() - spawned_before, "les ennemis apparus portent la table de butin")
+	for spawned: AiFighter in with_loot:
+		spawned.free()
+	await process_frame
 	screen.keys_toggle.button_pressed = false
 	_check(not screen.keys_panel.visible and screen.save_data() == {"show_keys": false}, "l'option masque l'aide des touches")
 	screen.load_data({"show_keys": true})

@@ -21,6 +21,10 @@ extends Node
 @export var capture_cost: Dictionary[StringName, int] = {&"pierre": 3}
 ## Objet reçu pour chaque créature capturée.
 @export var captured_item: StringName = &"esprit"
+## Butin des ennemis apparus : objet -> chance de 0 à 1.
+@export var enemy_loot: Dictionary[StringName, float] = {
+	&"pierre": 0.6, &"maïs": 0.4, &"épée": 0.12, &"plastron": 0.12, &"amulette": 0.08,
+}
 
 var turn_based: bool = false
 
@@ -76,6 +80,8 @@ func try_capture(target: Fighter) -> bool:
 	world.inventory.add(captured_item, 1)
 	world.report_capture()
 	hud.show_toast("Créature capturée ! Pose un autel de l'esprit pour l'invoquer")
+	if target is AiFighter:
+		(target as AiFighter).no_loot = true
 	# Elle quitte le terrain sans compter comme une victoire.
 	target.health.damage(target.health.hp)
 	return true
@@ -119,6 +125,7 @@ func spawn_enemy() -> void:
 		return
 	var enemy := enemy_scene.instantiate() as AiFighter
 	enemy.position = spot
+	enemy.loot = enemy_loot
 	world.add_child(enemy)
 
 

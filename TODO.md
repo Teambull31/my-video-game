@@ -61,8 +61,10 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] H. Rues : chemins constructibles qui accélèrent la marche.
 - [x] I. Créatures sauvages à capturer puis invoquer, avec explication
       en jeu.
-- [ ] J. Équipement (arme, armure, amulette) et butin des ennemis,
-      caractéristiques du personnage.
+- [x] J1. Butin : les ennemis vaincus lâchent pierre, maïs et pièces
+      d'équipement (épée, plastron, amulette) selon une table de chances.
+- [ ] J2. Équipement : trois emplacements (arme, armure, bijou), bonus
+      d'attaque et de PV.
 - [x] K1. Trois sorts (1, 2, 3) : Éclair à distance, Soin, Renfort. Temps
       de recharge en temps réel, coût en PA au tour par tour.
 - [ ] K. Classes, choix de la cible et portée affichée sur la grille.

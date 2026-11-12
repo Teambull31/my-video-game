@@ -8,6 +8,9 @@ const DATA: Dictionary[StringName, Dictionary] = {
 	&"brique": {"name": "Brique", "description": "Pierre taillée. Sert à l'autel du gardien.", "color": Color(0.75, 0.35, 0.25)},
 	&"maïs": {"name": "Maïs", "description": "Nourriture produite par les champs. Mangé tout seul quand tu es blessé.", "color": Color(0.95, 0.82, 0.25)},
 	&"esprit": {"name": "Esprit", "description": "Créature capturée. Sert à bâtir un autel de l'esprit, qui l'invoque à tes côtés.", "color": Color(0.45, 1.0, 0.5)},
+	&"épée": {"name": "Épée", "description": "Arme. Attaque +3. Clique dessus dans le sac pour l'équiper.", "color": Color(0.8, 0.82, 0.9), "slot": &"arme", "attack": 3},
+	&"plastron": {"name": "Plastron", "description": "Armure. PV max +10. Clique dessus dans le sac pour l'équiper.", "color": Color(0.5, 0.4, 0.3), "slot": &"armure", "hp": 10},
+	&"amulette": {"name": "Amulette", "description": "Bijou. Attaque +1, PV max +5. Clique dessus dans le sac pour l'équiper.", "color": Color(0.8, 0.4, 0.9), "slot": &"bijou", "attack": 1, "hp": 5},
 }
 
 

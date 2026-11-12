@@ -51,6 +51,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   clavier lues dans l'Input Map. Masquable dans les options (Échap), choix
   sauvegardé. Clic sur un ennemi : frapper s'il est à portée, sinon
   s'approcher. Une attaque sans cible à portée affiche un conseil.
+- **Butin** : un ennemi vaincu lâche, selon `Combat.enemy_loot`, pierre
+  (60 %), maïs (40 %), épée (12 %), plastron (12 %), amulette (8 %). Le
+  butin va droit dans le sac. Une créature capturée ne lâche rien.
 - **Sorts** (`scripts/spells.gd`, touches 1, 2, 3) : Éclair (6 dégâts à 4
   cases, 2 s ou 3 PA), Soin (8 PV, 6 s ou 3 PA), Renfort (créature alliée
   pendant 25 s, 30 s ou 4 PA). Puissance +1 par niveau. L'état des sorts

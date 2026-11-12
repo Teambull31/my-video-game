@@ -351,6 +351,13 @@ func next_waypoint(from: Vector2, to: Vector2, through_doors: bool) -> Vector2:
 	return to if next == start else Iso.cell_center(next)
 
 
+## Met le butin d'un ennemi vaincu dans le sac.
+func grant_loot(items: Dictionary[StringName, int]) -> void:
+	for id: StringName in items:
+		inventory.add(id, items[id])
+	hud.show_toast("Butin : " + hud.format_items(items))
+
+
 ## Appelé par le combat quand une créature est capturée.
 func report_capture() -> void:
 	creature_captured.emit()

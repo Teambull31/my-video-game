@@ -5,14 +5,29 @@ extends Fighter
 
 @export var speed: float = 200.0
 @export var aggro_range: float = 800.0
+## Butin lâché quand il est vaincu : objet -> chance de 0 à 1.
+@export var loot: Dictionary[StringName, float] = {}
 
 ## Point de garde où revenir sans adversaire. Infini = reste sur place.
 var home: Vector2 = Vector2.INF
+## Vrai quand il quitte le terrain sans être vaincu (capture).
+var no_loot: bool = false
 
 
 func _ready() -> void:
 	super()
-	health.died.connect(queue_free)
+	health.died.connect(_on_died)
+
+
+func _on_died() -> void:
+	var world := get_parent() as World
+	var items: Dictionary[StringName, int] = {}
+	for id: StringName in loot:
+		if randf() < loot[id]:
+			items[id] = 1
+	if world != null and not no_loot and not items.is_empty():
+		world.grant_loot(items)
+	queue_free()
 
 
 func _physics_process(_delta: float) -> void:
