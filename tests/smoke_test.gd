@@ -13,7 +13,7 @@ func _initialize() -> void:
 	SaveGame.path = "user://test_save.json"
 	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	main.merchant_scene = null
+	main.build_village = false
 	main.initial_resources = 0
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
@@ -393,7 +393,7 @@ func _initialize() -> void:
 	main.save_state()
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	main.merchant_scene = null
+	main.build_village = false
 	main.initial_resources = 0
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
@@ -412,7 +412,7 @@ func _initialize() -> void:
 	corrupt.close()
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	main.merchant_scene = null
+	main.build_village = false
 	main.initial_resources = 0
 	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
@@ -423,7 +423,7 @@ func _initialize() -> void:
 	SaveGame.erase()
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	main.merchant_scene = null
+	main.build_village = false
 	main.initial_resources = 0
 	main.zone_bias = 1.0
 	root.add_child(main)
@@ -639,8 +639,22 @@ func _initialize() -> void:
 	screen.toggle_shop(trader)
 	_check(not screen.shop_panel.visible, "la boutique se ferme")
 	trader.free()
+	# Villageois : flâne sur des cases libres autour de sa maison, change de but à l'arrivée.
+	var walker_home := Iso.cell_center(Vector2i(10, 10))
+	var stroller_npc: Villager = (load("res://scenes/villager.tscn") as PackedScene).instantiate()
+	stroller_npc.position = walker_home
+	main.add_child(stroller_npc)
+	var npc_ok := true
+	for i in 20:
+		var spot := stroller_npc.pick_target()
+		npc_ok = npc_ok and main.is_walkable(Vector2i(Iso.world_to_grid(spot).floor())) and Iso.world_to_grid(spot).distance_to(Iso.world_to_grid(walker_home)) <= stroller_npc.wander_radius * 1.5 + 1.0
+	_check(npc_ok, "le villageois flâne sur des cases libres près de chez lui")
+	stroller_npc._target = walker_home + Vector2(200.0, 0.0)
+	stroller_npc._process(0.5)
+	_check(stroller_npc.position.distance_to(walker_home) > 10.0, "le villageois marche vers son but")
+	stroller_npc.free()
 	var village: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	_check(village.merchant_scene != null, "le monde a un marchand")
+	_check(village.build_village and village.merchant_scene != null and village.house_scene != null and village.villager_scene != null, "le monde a un village")
 	village.free()
 	gear.unequip(&"bijou")
 	screen.keys_toggle.button_pressed = false

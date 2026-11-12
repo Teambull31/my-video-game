@@ -964,9 +964,56 @@ def icon_camera() -> None:
     camera.location = camera.rotation_euler.to_matrix() @ Vector((0.0, 0.0, 20.0)) + Vector((0.0, 0.0, 0.15))
 
 
-def _hero_assets() -> dict:
-    return {f"hero/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: hero(s, k, f))
+def _hero_assets(folder: str = "hero", **style) -> dict:
+    return {f"{folder}/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: hero(s, k, f, **style))
             for state, frames in HERO_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
+
+
+def house() -> None:
+    """Chaumière : soubassement de pierre, murs à colombages, toit de chaume,
+    cheminée, porte et fenêtre éclairée sur les faces vues par la caméra."""
+    rng = random.Random(41)
+    stone = bumpy(noisy_material("HouseStone", (0.36, 0.35, 0.34), (0.58, 0.56, 0.52), 10.0, 3.0), 30.0, 0.5)
+    plaster = bumpy(noisy_material("Plaster", (0.82, 0.76, 0.64), (0.92, 0.88, 0.78), 6.0, 1.0), 40.0, 0.15)
+    beam = wood("Beam", (0.22, 0.13, 0.07), (0.34, 0.21, 0.11))
+    box((0.0, 0.0, 0.08), (0.84, 0.74, 0.16), stone)
+    box((0.0, 0.0, 0.42), (0.8, 0.7, 0.52), plaster)
+    # Colombages : poteaux d'angle, sablière, croix sur la façade avant (+x).
+    for x, y in [(0.4, 0.35), (0.4, -0.35), (-0.4, 0.35), (-0.4, -0.35)]:
+        box((x, y, 0.42), (0.05, 0.05, 0.54), beam)
+    box((0.0, -0.355, 0.66), (0.82, 0.04, 0.05), beam)
+    box((0.405, 0.0, 0.66), (0.04, 0.72, 0.05), beam)
+    for sign in (-1.0, 1.0):
+        brace = box((0.405, 0.2, 0.42), (0.03, 0.04, 0.5), beam)
+        brace.rotation_euler = (math.radians(30.0 * sign), 0.0, 0.0)
+    # Porte sur la façade -y, fenêtre éclairée sur la façade +x.
+    box((-0.1, -0.36, 0.33), (0.2, 0.03, 0.34), wood("HouseDoor", (0.3, 0.18, 0.09), (0.45, 0.28, 0.14)))
+    box((0.0, -0.375, 0.35), (0.02, 0.01, 0.02), gold())
+    box((0.41, -0.15, 0.45), (0.02, 0.16, 0.14), glowing("Window", (1.0, 0.75, 0.4), 1.0))
+    box((0.415, -0.15, 0.45), (0.02, 0.02, 0.16), beam)
+    # Toit de chaume : deux pans épais, faîtage le long de x.
+    thatch = bumpy(noisy_material("Thatch", (0.5, 0.38, 0.18), (0.72, 0.58, 0.32), 30.0, 2.0), 90.0, 0.6)
+    for side in (-1.0, 1.0):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.22 * side, 0.86))
+        roof = add(bpy.context.object, thatch)
+        roof.scale = (1.0, 0.56, 0.1)
+        roof.rotation_euler = (math.radians(-38.0 * side), 0.0, 0.0)
+        bevel(roof, 0.04, 3)
+    for side in (-1.0, 1.0):
+        # Pignons : triangles d'enduit entre le haut des murs et le faîtage.
+        x = 0.39 * side
+        mesh = bpy.data.meshes.new("Gable")
+        mesh.from_pydata([(x, -0.35, 0.68), (x, 0.35, 0.68), (x, 0.0, 0.95)], [], [(0, 1, 2)])
+        gable = bpy.data.objects.new("Gable", mesh)
+        bpy.context.scene.collection.objects.link(gable)
+        add(gable, plaster).modifiers.new("Solid", "SOLIDIFY").thickness = 0.02
+    box((-0.2, 0.2, 1.0), (0.12, 0.12, 0.4), stone)
+    # Pots de fleurs devant la porte.
+    for x in (0.12, 0.25):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.04, depth=0.06, location=(x, -0.44, 0.03))
+        add(bpy.context.object, material("Pot", (0.6, 0.3, 0.18), 0.8))
+        blob((x, -0.44, 0.08), (0.05, 0.05, 0.04), material("Bush", (0.15, 0.4, 0.1), 0.7), rng, 0.2)
+        blob((x, -0.44, 0.11), (0.015, 0.015, 0.015), material("Bloom", (0.9, 0.3, 0.5), 0.5), rng, 0.1)
 
 
 def _creature_assets(kind: str, folder: str) -> dict:
@@ -974,13 +1021,13 @@ def _creature_assets(kind: str, folder: str) -> dict:
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
 
 
-ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _hero_assets() | {
+ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _hero_assets() | _hero_assets("villager", tunic_colors=((0.08, 0.16, 0.38), (0.14, 0.26, 0.5)), axe=False) | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
-    "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant,
+    "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
 }
 
 if __name__ == "__main__":

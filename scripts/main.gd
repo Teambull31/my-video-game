@@ -36,9 +36,17 @@ const PERSIST_GROUP := &"persist"
 @export var zone_bias: float = 0.8
 ## Obstacle invisible posé sur chaque case d'eau.
 @export var water_scene: PackedScene
-## Étal du marchand, posé au lancement près du départ (null : pas de marchand).
+@export_group("Village")
+## Faux : ni marchand, ni maisons, ni villageois (tests).
+@export var build_village: bool = true
+## Étal du marchand, posé au lancement près du départ.
 @export var merchant_scene: PackedScene
 @export var merchant_cell: Vector2i = Vector2i(18, 13)
+@export var house_scene: PackedScene
+@export var house_cells: Array[Vector2i] = [Vector2i(19, 13), Vector2i(17, 11)]
+## Un villageois par maison, posé sur la case devant sa porte.
+@export var villager_scene: PackedScene
+@export_group("")
 @export var buildable_scenes: Array[PackedScene] = []
 @export var player: Player
 @export var inventory: Inventory
@@ -67,8 +75,8 @@ func _ready() -> void:
 		for y in grid_size.y:
 			if ground.terrain_at(Vector2i(x, y)) == Ground.Terrain.WATER:
 				_place(water_scene.instantiate(), Vector2i(x, y))
-	if merchant_scene != null and _is_free(merchant_cell):
-		_place(merchant_scene.instantiate(), merchant_cell)
+	if build_village:
+		_build_village()
 	inventory.changed.connect(hud.show_inventory)
 	hud.trade_requested.connect(_trade)
 	respawn_timer.timeout.connect(_spawn_resource)
@@ -200,6 +208,19 @@ func _interact() -> void:
 		_upgrade_tool(target as Workbench)
 	elif target is Building and (target as Building).is_bed:
 		home_set.emit(target.position)
+
+
+## Marchand et maisons sur leurs cases si elles sont libres, un villageois par maison.
+func _build_village() -> void:
+	if _is_free(merchant_cell):
+		_place(merchant_scene.instantiate(), merchant_cell)
+	for cell: Vector2i in house_cells:
+		if not _is_free(cell):
+			continue
+		_place(house_scene.instantiate(), cell)
+		var villager := villager_scene.instantiate() as Node2D
+		villager.position = Iso.cell_center(cell + Vector2i(0, 1))
+		add_child(villager)
 
 
 ## Vente (selling vrai) ou achat d'une unité auprès du marchand ouvert.

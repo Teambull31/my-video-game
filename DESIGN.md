@@ -103,6 +103,11 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   E dessus ouvre la boutique (E ou Échap la ferme). Il achète bois 1,
   pierre 1, planche 3, brique 3, maïs 2 pièces, et vend épée 25, plastron
   25, amulette 30 pièces. La « pièce » est un objet du sac.
+- **Village** (`World._build_village`, désactivable par `build_village`) :
+  le marchand, deux chaumières (`scenes/house.tscn`, cases 19,13 et 17,11)
+  et un villageois par maison (`scripts/villager.gd`) qui flâne à 3 cases
+  autour, s'arrête 1,5 à 4 s, contourne les obstacles. Maisons
+  indestructibles, non sauvegardées (recréées au lancement).
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Contrôles

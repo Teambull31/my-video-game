@@ -74,7 +74,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       choisies dans les options (Échap), sauvegardées.
 - [x] L1. Marchand (étal Blender près du départ) et monnaie : vendre des
       matériaux, acheter de l'équipement (E, fenêtre de boutique).
-- [ ] L2. Villageois : PNJ qui se promènent, maisons du village.
+- [x] L2. Village : deux chaumières Blender près du marchand, un villageois
+      (aventurier en bleu, sans hachette) qui flâne autour de chacune.
 - [ ] L3. Quêtes données par les villageois, payées en pièces.
 - [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
 - [ ] N. Jauge de restauration du monde alimentée par la base.
