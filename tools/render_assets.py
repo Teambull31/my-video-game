@@ -373,6 +373,77 @@ def field() -> None:
             add(bpy.context.object, cob)
 
 
+def log(start: tuple, axis: str, length: float, radius: float, bark: bpy.types.Material, end: bpy.types.Material) -> None:
+    """Rondin couché le long de x ou y ; ses bouts montrent les cernes."""
+    rotation = (0.0, math.radians(90.0), 0.0) if axis == "x" else (math.radians(90.0), 0.0, 0.0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=radius, depth=length, location=start, rotation=rotation)
+    obj = add(bpy.context.object, bark)
+    obj.data.materials.append(end)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+        # Bouchons : normale (locale) le long de l'axe du cylindre.
+        if abs(polygon.normal.z) > 0.9:
+            polygon.material_index = 1
+            polygon.use_smooth = False
+
+
+def log_materials() -> tuple:
+    bark = noisy_material("LogBark", (0.13, 0.08, 0.04), (0.36, 0.24, 0.13), 22.0, 3.0)
+    rings = material("EndGrain", (0.62, 0.45, 0.26), 0.8)
+    nodes, links = rings.node_tree.nodes, rings.node_tree.links
+    wave = nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "RINGS"
+    wave.inputs["Scale"].default_value = 18.0
+    wave.inputs["Distortion"].default_value = 1.5
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.45, 0.3, 0.16, 1.0)
+    ramp.color_ramp.elements[1].color = (0.72, 0.55, 0.34, 1.0)
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Generated"], wave.inputs["Vector"])
+    links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    return bark, rings
+
+
+def wall() -> None:
+    """Mur de rondins croisés aux angles, comme un chalet, chapeau de planches."""
+    bark, rings = log_materials()
+    radius, rise = 0.075, 0.15
+    for layer in range(6):
+        z = radius + rise * layer
+        for side in (-1.0, 1.0):
+            log((0.0, 0.42 * side, z), "x", 1.0, radius, bark, rings)
+            log((0.42 * side, 0.0, z + rise / 2.0), "y", 1.0, radius, bark, rings)
+    # Remplissage de torchis sous les derniers rondins, qui dépassent au-dessus.
+    top = rise * 5.5
+    box((0.0, 0.0, top / 2.0), (0.84, 0.84, top), noisy_material("Daub", (0.22, 0.16, 0.1), (0.36, 0.27, 0.17), 16.0, 2.0))
+    # Mousse entre les rondins, au pied.
+    rng = random.Random(21)
+    moss = noisy_material("Moss", (0.12, 0.25, 0.06), (0.25, 0.4, 0.1), 30.0, 1.0)
+    for _ in range(5):
+        blob((rng.uniform(-0.45, 0.45), -0.5, rng.uniform(0.0, 0.08)), (0.06, 0.03, 0.03), moss, rng, 0.3)
+
+
+def door() -> None:
+    """Porche ouvert : poteaux d'angle, linteaux de rondins, seuil, lanterne."""
+    bark, rings = log_materials()
+    post = wood("Post", (0.28, 0.17, 0.08), (0.44, 0.29, 0.15))
+    for x, y in [(0.42, 0.42), (0.42, -0.42), (-0.42, 0.42), (-0.42, -0.42)]:
+        box((x, y, 0.5), (0.13, 0.13, 1.0), post)
+    for side in (-1.0, 1.0):
+        log((0.0, 0.42 * side, 0.93), "x", 1.0, 0.075, bark, rings)
+        log((0.42 * side, 0.0, 1.005), "y", 1.0, 0.075, bark, rings)
+    for i in range(5):
+        box((0.0, -0.36 + 0.18 * i, 0.015), (0.84, 0.16, 0.03), wood("Threshold", (0.4, 0.27, 0.14), (0.6, 0.43, 0.24)))
+    # Lanterne suspendue au linteau avant.
+    iron = material("LanternIron", (0.12, 0.12, 0.13), 0.5)
+    box((0.0, -0.42, 0.8), (0.01, 0.01, 0.1), iron)
+    glow = material("LanternGlow", (1.0, 0.7, 0.3), 0.3)
+    glow.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.65, 0.25, 1.0)
+    glow.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.2
+    box((0.0, -0.42, 0.7), (0.07, 0.07, 0.1), glow)
+    box((0.0, -0.42, 0.765), (0.09, 0.09, 0.02), iron)
+
+
 # Créature : (hauteur du saut, avancée, étirement vertical) par image.
 CREATURE_FRAMES = {
     "idle": [(0.0, 0.0, 1.0)],
@@ -468,7 +539,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
-    "bed": bed, "field": field,
+    "bed": bed, "field": field, "wall": wall, "door": door,
 }
 
 if __name__ == "__main__":

@@ -148,7 +148,9 @@ l'atelier (établi, scie, marteau, étau), le lit (tête de lit arrondie,
 couverture rabattue, oreiller) et le champ de maïs (sillons, tiges,
 épis). Matériaux procéduraux : bois veiné (`wood`), tissu (`fabric`),
 arêtes biseautées (`bevel`, appliqué par `box`) ; lumière d'appoint
-froide et débruitage Cycles. Créature à cornes en 8
+froide et débruitage Cycles. Mur : rondins croisés aux angles, bouts à
+cernes, torchis, mousse au pied. Porte : porche ouvert (poteaux,
+linteaux, seuil de planches, lanterne). Créature à cornes en 8
 directions (repos, bonds, attaque : 72 images dans
 `assets/generated/creature/`), assemblée par
 `tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et

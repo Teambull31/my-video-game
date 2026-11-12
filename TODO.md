@@ -90,4 +90,6 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] Q8. Graphismes : lit et champ de maïs modélisés avec Blender ; rendu
       plus réaliste (bois veiné, tissu, arêtes biseautées, lumière
       d'appoint, débruitage), bâtiments de bois rendus à nouveau.
-- [x] Q. Graphismes : joueur et murs gardés en Kenney CC0 (cohérents).
+- [x] Q9. Graphismes : mur de rondins (chalet) et porche à lanterne
+      modélisés avec Blender, un seul sprite par case.
+- [x] Q. Graphismes : joueur gardé en Kenney CC0 ; reste le sol de terre.
