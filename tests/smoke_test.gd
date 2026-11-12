@@ -800,6 +800,24 @@ func _initialize() -> void:
 	menu.free()
 	MainMenu.slot = 0
 	SaveGame.path = test_path
+	# Jour et nuit : teinte du monde, lumières de nuit, horloge, jours qui passent, sauvegarde.
+	var sky: DayNight = main.get_node("DayNight")
+	var lamp: Node2D = (load("res://scenes/house.tscn") as PackedScene).instantiate()
+	main.add_child(lamp)
+	sky.time = 0.5
+	sky.advance(0.0)
+	_check(not sky.is_night() and sky.color.is_equal_approx(Color.WHITE) and not lamp.get_node("NightGlow").visible and screen.clock_label.text.contains("12 h"), "midi : pleine lumière, lampes éteintes")
+	sky.advance(0.45)
+	_check(sky.is_night() and sky.color.v < 0.7 and lamp.get_node("NightGlow").visible, "la nuit assombrit le monde et allume les lampes")
+	sky.advance(0.2)
+	_check(sky.day >= 2 and screen.clock_label.text.begins_with("Jour %d" % sky.day), "minuit passé : nouveau jour")
+	var sky_save: Dictionary = JSON.parse_string(JSON.stringify(sky.save_data()))
+	sky.load_data({"time": 5.0, "day": -3.0})
+	_check(sky.time < 1.0 and sky.day == 1, "une heure sauvegardée invalide est bornée")
+	sky.load_data(sky_save)
+	sky.time = 0.5
+	sky.advance(0.0)
+	lamp.free()
 	# Options : volume des bruitages et plein écran, gardés dans le fichier de réglages.
 	screen.volume_slider.value = 0.0
 	_check(Sfx.volume_db <= -79.0, "volume à zéro : silence")

@@ -88,6 +88,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] O2. Éclats de récolte (verts pour l'arbre, gris pour le rocher).
 - [x] O3. Bruitages synthétisés (`tools/make_sounds.py`, CC0) : coups,
       récolte bois/pierre, pièces, sorts, construction, blessure.
+- [x] O5. Cycle jour/nuit (6 min) : teinte du monde, aube et crépuscule
+      orangés, fenêtres et lanternes allumées la nuit, horloge, sauvegardé.
 - [ ] O4. Musique d'ambiance.
 - [x] P1. Menu principal « Terres d'Esprit » : continuer, nouvelle partie,
       quitter, sur une image composée des rendus Blender.

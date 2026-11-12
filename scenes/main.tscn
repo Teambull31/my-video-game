@@ -42,8 +42,13 @@
 [ext_resource type="Script" path="res://scripts/hero_class.gd" id="hero_class"]
 [ext_resource type="Script" path="res://scripts/quests.gd" id="quests"]
 [ext_resource type="Script" path="res://scripts/restoration.gd" id="restoration"]
+[ext_resource type="Script" path="res://scripts/day_night.gd" id="day_night"]
 [ext_resource type="Script" path="res://scripts/range_overlay.gd" id="overlay"]
 [ext_resource type="PackedScene" path="res://scenes/tamed.tscn" id="tamed"]
+
+[sub_resource type="Gradient" id="day_tint"]
+offsets = PackedFloat32Array(0, 0.2, 0.28, 0.36, 0.7, 0.78, 0.86, 1)
+colors = PackedColorArray(0.32, 0.36, 0.6, 1, 0.38, 0.4, 0.62, 1, 1, 0.78, 0.62, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.72, 0.5, 1, 0.42, 0.42, 0.66, 1, 0.32, 0.36, 0.6, 1)
 
 [node name="Main" type="Node2D" node_paths=PackedStringArray("player", "inventory", "hud", "ground", "cursor", "respawn_timer", "autosave_timer", "quests")]
 y_sort_enabled = true
@@ -119,6 +124,11 @@ hud = NodePath("../Hud")
 script = ExtResource("tutorial")
 achievements = NodePath("../Achievements")
 inventory = NodePath("../Inventory")
+hud = NodePath("../Hud")
+
+[node name="DayNight" type="CanvasModulate" parent="." node_paths=PackedStringArray("hud")]
+script = ExtResource("day_night")
+tint = SubResource("day_tint")
 hud = NodePath("../Hud")
 
 [node name="Restoration" type="Node" parent="." node_paths=PackedStringArray("achievements", "world", "ground", "hud")]

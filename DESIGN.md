@@ -129,6 +129,12 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   `assets/sounds/` : hit, hurt, chop, stone, coin, spell, build. Six voix,
   hauteur légèrement variée, jouent aussi pendant la pause du tour par
   tour.
+- **Jour et nuit** (`scripts/day_night.gd`, CanvasModulate) : une journée
+  dure 6 min ; la teinte suit un dégradé (nuit bleue, aube et crépuscule
+  orangés). De 19 h à 5 h, les lumières du groupe `night_lights`
+  (fenêtre des chaumières, lanterne du porche) s'allument. Horloge dans le
+  panneau d'état ; heure et jour sauvegardés. Le temps s'arrête pendant le
+  tour par tour.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Menu principal

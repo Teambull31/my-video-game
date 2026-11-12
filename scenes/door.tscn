@@ -6,6 +6,17 @@
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
 points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
 
+[sub_resource type="Gradient" id="glow_gradient"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow"]
+gradient = SubResource("glow_gradient")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="Door" type="StaticBody2D"]
 collision_layer = 4
 script = ExtResource("1")
@@ -22,3 +33,11 @@ offset = Vector2(0, -181)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
+
+[node name="NightGlow" type="PointLight2D" parent="." groups=["night_lights"]]
+visible = false
+position = Vector2(-40, -140)
+color = Color(1, 0.75, 0.4, 1)
+energy = 0.9
+texture = SubResource("glow")
+texture_scale = 3.0
