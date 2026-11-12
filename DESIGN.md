@@ -140,7 +140,8 @@ Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
 
 Décors originaux : modèles 3D rendus en sprites isométriques par
 `tools/render_assets.py` (Blender), dans `assets/generated/` : herbe (4
-variantes), arbre, rocher, eau, chemin, et les trois autels (socle de
+variantes, touffes de trois teintes, fleurs), terre (2 variantes,
+cailloux, brins secs), arbre, rocher, eau (brillante, ondulée), chemin, et les trois autels (socle de
 pierre et cristal lumineux : violet, doré, vert), la scierie (établi,
 rondin, lame circulaire, planches) et le tailleur (billot, bloc, maillet,
 pile de briques), le coffre (bois cerclé de fer, serrure dorée) et

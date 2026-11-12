@@ -168,11 +168,24 @@ def slab(mat: bpy.types.Material, side: tuple) -> None:
 def grass(seed: int) -> None:
     slab(noisy_material("Grass", (0.16, 0.36, 0.09), (0.36, 0.56, 0.16), 9.0, seed * 3.7), (0.33, 0.22, 0.12))
     rng = random.Random(seed)
-    tuft = material("Tuft", (0.2, 0.44, 0.1))
-    for _ in range(14):
-        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.018, depth=0.07,
-                                        location=(rng.uniform(-0.42, 0.42), rng.uniform(-0.42, 0.42), 0.035))
-        add(bpy.context.object, tuft)
+    tufts = [material("Tuft", (0.2, 0.44, 0.1)), material("TuftLight", (0.34, 0.56, 0.16)), material("TuftDry", (0.48, 0.5, 0.2))]
+    # Touffes : brins inclinés au hasard, trois teintes.
+    for _ in range(18):
+        cx, cy = rng.uniform(-0.42, 0.42), rng.uniform(-0.42, 0.42)
+        shade = tufts[rng.choices((0, 1, 2), (5, 3, 1))[0]]
+        for _ in range(3):
+            height = rng.uniform(0.05, 0.1)
+            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.012, radius2=0.0, depth=height,
+                                            location=(cx + rng.uniform(-0.02, 0.02), cy + rng.uniform(-0.02, 0.02), height / 2.0))
+            blade = add(bpy.context.object, shade)
+            blade.rotation_euler = (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.0)
+    # Quelques fleurs sur une variante sur deux.
+    if seed % 2 == 1:
+        petals = [material("FlowerWhite", (0.95, 0.95, 0.9), 0.6), material("FlowerYellow", (1.0, 0.85, 0.2), 0.6)]
+        for _ in range(5):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, location=(rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.05))
+            flower = add(bpy.context.object, rng.choice(petals))
+            flower.scale = (0.02, 0.02, 0.01)
 
 
 def path() -> None:
@@ -183,8 +196,35 @@ def path() -> None:
         blob((rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.0), (rng.uniform(0.04, 0.09),) * 2 + (0.02,), stone, rng, 0.15)
 
 
+def dirt(seed: int) -> None:
+    """Terre battue : moucheture, cailloux, quelques brins secs."""
+    slab(noisy_material("Dirt", (0.3, 0.2, 0.11), (0.5, 0.37, 0.22), 11.0, seed * 5.1), (0.25, 0.16, 0.08))
+    rng = random.Random(100 + seed)
+    stone = noisy_material("DirtPebble", (0.38, 0.36, 0.34), (0.6, 0.58, 0.55), 30.0, 1.0)
+    for _ in range(7):
+        blob((rng.uniform(-0.42, 0.42), rng.uniform(-0.42, 0.42), 0.0), (rng.uniform(0.02, 0.05),) * 2 + (0.018,), stone, rng, 0.25)
+    dry = material("DryBlade", (0.55, 0.5, 0.25))
+    for _ in range(4):
+        cx, cy = rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4)
+        for _ in range(3):
+            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.01, radius2=0.0, depth=0.06,
+                                            location=(cx + rng.uniform(-0.02, 0.02), cy + rng.uniform(-0.02, 0.02), 0.03))
+            add(bpy.context.object, dry).rotation_euler = (rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), 0.0)
+
+
 def water() -> None:
-    slab(noisy_material("Water", (0.07, 0.3, 0.52), (0.2, 0.55, 0.75), 5.0, 2.0), (0.06, 0.22, 0.4))
+    """Eau : surface lisse et brillante, ondulée par un relief de bruit."""
+    mat = noisy_material("Water", (0.05, 0.24, 0.42), (0.16, 0.48, 0.66), 5.0, 2.0)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.08
+    ripples = nodes.new("ShaderNodeTexNoise")
+    ripples.inputs["Scale"].default_value = 14.0
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.25
+    links.new(ripples.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    slab(mat, (0.06, 0.22, 0.4))
 
 
 def tree() -> None:
@@ -537,7 +577,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
-    "path": path, "water": water, "tree": tree, "rock": rock,
+    "path": path, "water": water, "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door,
 }

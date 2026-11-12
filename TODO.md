@@ -92,4 +92,6 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       d'appoint, débruitage), bâtiments de bois rendus à nouveau.
 - [x] Q9. Graphismes : mur de rondins (chalet) et porche à lanterne
       modélisés avec Blender, un seul sprite par case.
-- [x] Q. Graphismes : joueur gardé en Kenney CC0 ; reste le sol de terre.
+- [x] Q10. Graphismes : terre Blender (2 variantes), herbe plus fournie
+      avec fleurs, eau brillante ondulée ; décors rendus à nouveau.
+- [x] Q. Graphismes : seul le joueur reste en Kenney CC0.
