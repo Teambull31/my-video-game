@@ -75,7 +75,8 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
 - [ ] N. Jauge de restauration du monde alimentée par la base.
 - [x] O1. Retours visuels : chiffres de dégâts, éclair rouge, secousse de caméra.
-- [ ] O. Son : bruitages libres ; particules de récolte.
+- [x] O2. Éclats de récolte (verts pour l'arbre, gris pour le rocher).
+- [ ] O. Son : bruitages libres.
 - [ ] P. Menu principal, options, plusieurs sauvegardes.
 - [x] Q1. Graphismes : arbre, rocher et sol en herbe modélisés et rendus
       avec Blender (`tools/render_assets.py`).

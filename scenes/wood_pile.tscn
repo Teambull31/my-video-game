@@ -11,6 +11,7 @@ script = ExtResource("1")
 resource_id = &"bois"
 hits_required = 3
 yield_amount = 2
+chip_color = Color(0.3, 0.55, 0.15, 1)
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2")

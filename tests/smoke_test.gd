@@ -51,6 +51,7 @@ func _initialize() -> void:
 	main._place(strong, cell)
 	main._interact()
 	_check(strong._hits == 2, "l'outil amélioré frappe plus fort")
+	_check(strong.get_parent().get_child(-1) is CPUParticles2D, "un coup projette des éclats")
 	main._vacate(cell)
 	strong.free()
 	inv.items.clear()
