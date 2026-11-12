@@ -149,6 +149,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   tour par tour. La nuit, 60 % des ennemis qui apparaissent sont des
   rôdeurs épineux (`scenes/night_enemy.tscn`, modèle `spiky` : sombre,
   échine d'épines, yeux ambrés lumineux) : 11 PV, 4 dégâts, plus rapides.
+  Sur les bords de la forêt de l'est n'apparaissent que des sylvestres
+  (`scenes/forest_enemy.tscn`, modèle `mossy` : écorce brune, dos de mousse,
+  bois en branches feuillues, yeux verts lumineux) : 22 PV, 5 dégâts,
+  lents (150), 12 XP.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Menu principal

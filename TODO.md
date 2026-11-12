@@ -132,3 +132,13 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] R3. Marche plus fluide : 8 images par pas pour le joueur et les PNJ.
 - [x] R4. Effets de sorts rendus avec Blender (éclair, soin, renfort).
 - [x] R5. Deuxième zone : forêt dense à l'est, ressources rares.
+
+## Suite : vie de la forêt et finitions visuelles
+
+- [x] S1. Sylvestre (Blender) : gardien moussu de la forêt de l'est,
+      robuste et lent, apparaît sur les bords de la forêt.
+- [ ] S2. Ombres douces sous les personnages et les créatures.
+- [ ] S3. Eau animée : reflets qui ondulent (plusieurs images Blender).
+- [ ] S4. Lanternes et feux de camp décoratifs dans le village, allumés la nuit.
+- [ ] S5. Taille du cristal : un atelier qui change les cristaux en
+      amulette de cristal (bijou rendu avec Blender).

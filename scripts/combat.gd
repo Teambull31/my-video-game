@@ -11,6 +11,8 @@ extends Node
 ## Part des apparitions nocturnes qui sont des rôdeurs.
 @export_range(0.0, 1.0) var night_enemy_chance: float = 0.6
 ## Facultatif : sans cycle jour/nuit, jamais de rôdeur.
+## Ennemi qui apparaît sur les bords de la forêt de l'est (Ground.forest_from_x).
+@export var forest_enemy_scene: PackedScene
 @export var day_night: DayNight
 @export var max_enemies: int = 5
 ## Aucun ennemi n'apparaît plus près du joueur que cette distance.
@@ -129,13 +131,16 @@ func spawn_enemy() -> void:
 	var spot := Iso.cell_center(cell)
 	if not world.is_walkable(cell) or spot.distance_to(player.position) < safe_distance:
 		return
-	var enemy := pick_enemy_scene().instantiate() as AiFighter
+	var enemy := pick_enemy_scene(cell).instantiate() as AiFighter
 	enemy.position = spot
 	enemy.loot = enemy_loot
 	world.add_child(enemy)
 
 
-func pick_enemy_scene() -> PackedScene:
+## Ennemi selon la case d'apparition et l'heure : sylvestre en forêt, rôdeur la nuit.
+func pick_enemy_scene(cell: Vector2i = Vector2i(-1, -1)) -> PackedScene:
+	if forest_enemy_scene != null and world.ground.is_forest(cell):
+		return forest_enemy_scene
 	var night := day_night != null and day_night.is_night()
 	return night_enemy_scene if night and night_enemy_scene != null and randf() < night_enemy_chance else enemy_scene
 

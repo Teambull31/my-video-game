@@ -873,6 +873,15 @@ func _initialize() -> void:
 	_check(hunt.pick_enemy_scene() == hunt.night_enemy_scene, "la nuit, les rôdeurs sortent")
 	sky.time = 0.5
 	_check(hunt.pick_enemy_scene() == hunt.enemy_scene, "le jour, jamais de rôdeur")
+	# Sylvestre : sur les bords de la forêt de l'est seulement, plus robuste et plus lent.
+	main.ground.forest_from_x = 23
+	var sylvan: AiFighter = hunt.forest_enemy_scene.instantiate()
+	var plain_foe: AiFighter = hunt.enemy_scene.instantiate()
+	_check(hunt.pick_enemy_scene(Vector2i(29, 4)) == hunt.forest_enemy_scene and hunt.pick_enemy_scene(Vector2i(0, 4)) == hunt.enemy_scene
+		and sylvan.health.max_hp > plain_foe.health.max_hp and sylvan.speed < plain_foe.speed, "le sylvestre garde la forêt")
+	sylvan.free()
+	plain_foe.free()
+	main.ground.forest_from_x = -1
 	hunt.night_enemy_chance = 0.6
 	var prowler: AiFighter = hunt.night_enemy_scene.instantiate()
 	var brute: AiFighter = hunt.enemy_scene.instantiate()

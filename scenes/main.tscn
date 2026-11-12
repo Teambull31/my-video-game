@@ -47,6 +47,7 @@
 [ext_resource type="Script" path="res://scripts/day_night.gd" id="day_night"]
 [ext_resource type="PackedScene" path="res://scenes/music.tscn" id="music"]
 [ext_resource type="PackedScene" path="res://scenes/night_enemy.tscn" id="night_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/forest_enemy.tscn" id="forest_enemy"]
 [ext_resource type="Texture2D" path="res://assets/generated/decor/fern.png" id="decor_fern"]
 [ext_resource type="Texture2D" path="res://assets/generated/decor/mushrooms.png" id="decor_mushrooms"]
 [ext_resource type="Texture2D" path="res://assets/generated/decor/stump.png" id="decor_stump"]
@@ -162,6 +163,7 @@ hud = NodePath("../Hud")
 [node name="Combat" type="Node" parent="." node_paths=PackedStringArray("world", "player", "spawn_timer", "turn_battle", "hud", "day_night")]
 script = ExtResource("18")
 night_enemy_scene = ExtResource("night_enemy")
+forest_enemy_scene = ExtResource("forest_enemy")
 day_night = NodePath("../DayNight")
 world = NodePath("..")
 player = NodePath("../Player")

@@ -567,6 +567,7 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     en jeu. "sprout" : petit esprit des champs, une pousse sur la tête.
     "golem" : bloc de pierre aux yeux dorés lumineux, deux poings.
     "spiky" : rôdeur de nuit allongé, sombre, échine d'épines, yeux ambrés lumineux.
+    "mossy" : sylvestre de la forêt, écorce brune, dos de mousse, bois en branches feuillues.
 
     Secteur 0 = vers la droite de l'écran, puis sens horaire.
     """
@@ -576,7 +577,8 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     bpy.context.scene.collection.objects.link(root)
     # Peau mouchetée et duveteuse (reflet velouté), ou pierre grenue pour le golem.
     dark, light = {"horned": ((0.8, 0.8, 0.8), (0.94, 0.94, 0.94)), "sprout": ((0.57, 0.77, 0.85), (0.7, 0.88, 0.94)),
-                   "golem": ((0.36, 0.34, 0.33), (0.6, 0.58, 0.55)), "spiky": ((0.05, 0.04, 0.08), (0.14, 0.11, 0.18))}[kind]
+                   "golem": ((0.36, 0.34, 0.33), (0.6, 0.58, 0.55)), "spiky": ((0.05, 0.04, 0.08), (0.14, 0.11, 0.18)),
+                   "mossy": ((0.16, 0.1, 0.06), (0.32, 0.22, 0.13))}[kind]
     skin = noisy_material("Skin", dark, light, 9.0 if kind != "golem" else 14.0, 1.0)
     bumpy(skin, 45.0 if kind != "golem" else 22.0, 0.05 if kind != "golem" else 0.5)
     if kind != "golem":
@@ -607,6 +609,28 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
             fist = add(bpy.context.object, bumpy(noisy_material("Fist", (0.28, 0.27, 0.26), (0.48, 0.46, 0.44), 14.0, 4.0), 22.0, 0.5))
             fist.scale = (0.08, 0.07, 0.08)
             parts += [eye, fist]
+            continue
+        if kind == "mossy":
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.23, 0.08 * side, 0.27))
+            eye = add(bpy.context.object, glowing("ForestEye", (0.5, 1.0, 0.3), 2.0))
+            eye.scale = (0.025, 0.035, 0.03)
+            # Bois : une branche qui se dédouble, une feuille au bout de chaque pointe.
+            antler = bumpy(noisy_material("Antler", (0.2, 0.13, 0.07), (0.36, 0.25, 0.14), 25.0, 7.0), 50.0, 0.3)
+            leaf = bumpy(noisy_material("AntlerLeaf", (0.12, 0.38, 0.08), (0.28, 0.58, 0.14), 25.0, 8.0), 80.0, 0.2)
+            base = Vector((0.08, 0.1 * side, 0.36))
+            fork = base + Vector((-0.02, 0.08 * side, 0.14))
+            for start, end in [(base, fork), (fork, fork + Vector((0.06, 0.05 * side, 0.1))), (fork, fork + Vector((-0.07, 0.07 * side, 0.08)))]:
+                direction = end - start
+                bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.016, depth=direction.length, location=(start + end) / 2)
+                branch = add(bpy.context.object, antler)
+                branch.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+                parts.append(branch)
+                if start == fork:
+                    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, location=end)
+                    tip = add(bpy.context.object, leaf)
+                    tip.scale = (0.045, 0.03, 0.02)
+                    parts.append(tip)
+            parts.append(eye)
             continue
         if kind == "spiky":
             bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.24, 0.07 * side, 0.26))
@@ -644,7 +668,17 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
             spike = add(bpy.context.object, thorn)
             spike.rotation_euler = (0.0, math.radians(-25.0), 0.0)
             parts.append(spike)
-    if kind in ("horned", "spiky"):
+    if kind == "mossy":
+        # Dos couvert de touffes de mousse.
+        moss = bumpy(noisy_material("BackMoss", (0.1, 0.26, 0.05), (0.24, 0.45, 0.1), 30.0, 9.0), 90.0, 0.6)
+        rng = random.Random(81)
+        for _ in range(9):
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=rng.uniform(0.05, 0.08),
+                                                  location=(rng.uniform(-0.15, 0.1), rng.uniform(-0.1, 0.1), rng.uniform(0.33, 0.37)))
+            tuft = add(bpy.context.object, moss)
+            tuft.scale.z = 0.6
+            parts.append(tuft)
+    if kind in ("horned", "spiky", "mossy"):
         bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.06, radius2=0.0, depth=0.2, location=(-0.27, 0.0, 0.16))
         tail = add(bpy.context.object, skin)
         tail.rotation_euler = (0.0, math.radians(-110.0), 0.0)
@@ -1210,7 +1244,7 @@ def _creature_assets(kind: str, folder: str) -> dict:
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
 
 
-ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _creature_assets("spiky", "spiky") | _hero_assets() | _hero_assets("villager", tunic_colors=((0.08, 0.16, 0.38), (0.14, 0.26, 0.5)), axe=False) | {
+ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | _creature_assets("spiky", "spiky") | _creature_assets("mossy", "mossy") | _hero_assets() | _hero_assets("villager", tunic_colors=((0.08, 0.16, 0.38), (0.14, 0.26, 0.5)), axe=False) | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
