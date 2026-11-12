@@ -4,7 +4,7 @@ extends PanelContainer
 
 signal clicked(id: StringName)
 
-@export var icon: ColorRect
+@export var icon: TextureRect
 @export var count_label: Label
 @export var name_label: Label
 
@@ -16,7 +16,7 @@ func show_item(id: StringName, count: int) -> void:
 	item_id = id if count > 0 else &""
 	var item := Items.get_item(id)
 	icon.visible = count > 0
-	icon.color = item["color"]
+	icon.texture = load(item["icon"]) if item["icon"] != "" else null
 	count_label.text = str(count) if count > 0 else ""
 	name_label.text = item["name"] if count > 0 else ""
 	tooltip_text = "%s\n%s" % [item["name"], item["description"]] if count > 0 else ""

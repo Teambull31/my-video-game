@@ -22,8 +22,8 @@ corner_radius_bottom_left = 4
 custom_minimum_size = Vector2(72, 72)
 theme_override_styles/panel = SubResource("slot")
 script = ExtResource("1")
-icon = NodePath("Box/IconPlaceholder")
-count_label = NodePath("Box/IconPlaceholder/Count")
+icon = NodePath("Box/Icon")
+count_label = NodePath("Box/Icon/Count")
 name_label = NodePath("Box/Name")
 
 [node name="Box" type="VBoxContainer" parent="."]
@@ -31,13 +31,15 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="IconPlaceholder" type="ColorRect" parent="Box"]
+[node name="Icon" type="TextureRect" parent="Box"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Count" type="Label" parent="Box/IconPlaceholder"]
+[node name="Count" type="Label" parent="Box/Icon"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

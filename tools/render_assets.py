@@ -741,6 +741,154 @@ def hero(state: str, sector: int, frame: int) -> None:
     root.scale = (1.15, 1.15, 1.15)
 
 
+def steel() -> bpy.types.Material:
+    mat = material("Steel", (0.72, 0.74, 0.78), 0.25)
+    mat.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.95
+    return mat
+
+
+def gold() -> bpy.types.Material:
+    mat = material("Gold", (0.95, 0.7, 0.22), 0.3)
+    mat.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0
+    return mat
+
+
+def glowing(name: str, color: tuple, strength: float) -> bpy.types.Material:
+    mat = material(name, color, 0.2)
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Emission Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    return mat
+
+
+# Icônes du sac : un objet centré vers z = 0.15, rendu en 128 x 128.
+def icon_wood() -> None:
+    bark, rings = log_materials()
+    for x, y, z in [(0.0, -0.13, 0.08), (0.0, 0.13, 0.08), (0.0, 0.0, 0.22)]:
+        log((x, y, z), "x", 0.7, 0.085, bark, rings)
+
+
+def icon_stone() -> None:
+    stone = bumpy(noisy_material("IconStone", (0.32, 0.32, 0.34), (0.6, 0.59, 0.58), 7.0, 3.0), 25.0, 0.5)
+    clouds = bpy.data.textures.new("IconClouds", "CLOUDS")
+    clouds.noise_scale = 0.5
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, location=(0.0, 0.0, 0.15))
+    obj = smooth(add(bpy.context.object, stone))
+    obj.scale = (0.3, 0.26, 0.22)
+    displace = obj.modifiers.new("Displace", "DISPLACE")
+    displace.texture, displace.strength, displace.mid_level = clouds, 0.4, 0.6
+
+
+def icon_plank() -> None:
+    grain = wood("IconPlank", (0.66, 0.48, 0.28), (0.86, 0.7, 0.48), 30.0)
+    for i in range(3):
+        box((0.0, 0.0, 0.04 + 0.075 * i), (0.75, 0.16, 0.06), grain, rot_z=35.0 * i - 35.0)
+
+
+def icon_brick() -> None:
+    brick = noisy_material("IconBrick", (0.5, 0.22, 0.14), (0.74, 0.38, 0.25), 18.0, 5.0)
+    for x, y, z in [(0.0, -0.13, 0.06), (0.0, 0.13, 0.06), (0.0, 0.0, 0.18)]:
+        box((x, y, z), (0.42, 0.22, 0.12), brick)
+
+
+def icon_corn() -> None:
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, location=(0.0, 0.0, 0.15))
+    cob = smooth(add(bpy.context.object, bumpy(noisy_material("IconCob", (0.85, 0.6, 0.1), (1.0, 0.85, 0.3), 80.0, 1.0), 120.0, 0.6)))
+    cob.scale = (0.38, 0.12, 0.12)
+    husk = material("Husk", (0.45, 0.6, 0.22), 0.6)
+    for side in (-1.0, 1.0):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, location=(-0.2, 0.08 * side, 0.15))
+        leaf = smooth(add(bpy.context.object, husk))
+        leaf.scale = (0.32, 0.06, 0.02)
+        leaf.rotation_euler = (math.radians(70.0 * side), 0.0, math.radians(15.0 * side))
+
+
+def icon_spirit() -> None:
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, location=(0.0, 0.0, 0.18))
+    smooth(add(bpy.context.object, glowing("SpiritCore", (0.2, 0.85, 0.3), 1.2))).scale = (0.2,) * 3
+    # Deux yeux sombres : l'esprit est la créature capturée.
+    for side in (-1.0, 1.0):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, location=(0.13, -0.13 + 0.07 * side, 0.22))
+        smooth(add(bpy.context.object, material("SpiritEye", (0.02, 0.05, 0.03), 0.3))).scale = (0.03, 0.03, 0.04)
+    for k in range(3):
+        turn = k * math.tau / 3.0
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8,
+                                             location=(math.cos(turn) * 0.33, math.sin(turn) * 0.33, 0.18 + 0.06 * k))
+        smooth(add(bpy.context.object, glowing("Wisp", (0.5, 1.0, 0.6), 2.0))).scale = (0.035,) * 3
+
+
+def icon_sword() -> None:
+    root = bpy.data.objects.new("Sword", None)
+    bpy.context.scene.collection.objects.link(root)
+    for location, size, mat in [((0.12, 0.0, 0.0), (0.55, 0.07, 0.015), steel()), ((-0.17, 0.0, 0.0), (0.03, 0.22, 0.04), gold()),
+                                ((-0.27, 0.0, 0.0), (0.16, 0.04, 0.04), material("Grip", (0.25, 0.13, 0.06), 0.6))]:
+        box(location, size, mat).parent = root
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.05, depth=0.1, location=(0.44, 0.0, 0.0), rotation=(0.0, math.radians(90.0), math.radians(45.0)))
+    tip = add(bpy.context.object, steel())
+    tip.scale = (0.3, 1.0, 1.0)
+    tip.parent = root
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(-0.37, 0.0, 0.0))
+    smooth(add(bpy.context.object, gold())).scale = (0.035,) * 3
+    bpy.context.object.parent = root
+    root.location = (0.0, 0.0, 0.15)
+    # Lame en travers de l'écran, pointe vers le haut à droite.
+    root.rotation_euler = (0.0, math.radians(-30.0), math.radians(45.0))
+
+
+def icon_breastplate() -> None:
+    """Plastron : torse d'acier, arête centrale, épaulières, ceinture de cuir."""
+    root = bpy.data.objects.new("Plate", None)
+    bpy.context.scene.collection.objects.link(root)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.2, depth=0.36, location=(0.0, 0.0, 0.0))
+    plate = smooth(add(bpy.context.object, steel()))
+    plate.scale = (0.7, 1.1, 1.0)
+    bevel(plate, 0.05, 4).parent = root
+    box((0.14, 0.0, 0.02), (0.03, 0.04, 0.3), steel()).parent = root
+    leather = bumpy(material("PlateLeather", (0.32, 0.18, 0.08), 0.55), 50.0, 0.2)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.025, location=(0.0, 0.0, -0.15))
+    belt = add(bpy.context.object, leather)
+    belt.scale, belt.parent = (0.72, 1.12, 1.0), root
+    for side in (-1.0, 1.0):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, location=(0.0, 0.2 * side, 0.18))
+        pauldron = smooth(add(bpy.context.object, steel()))
+        pauldron.scale, pauldron.parent = (0.13, 0.11, 0.07), root
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, location=(0.14, 0.1 * side, 0.1))
+        rivet = smooth(add(bpy.context.object, gold()))
+        rivet.scale, rivet.parent = (0.018,) * 3, root
+    # Le devant (+x) face à la caméra.
+    root.location = (0.0, 0.0, 0.16)
+    root.rotation_euler = (0.0, 0.0, math.radians(-45.0))
+
+
+def icon_amulet() -> None:
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.25, minor_radius=0.012, location=(0.0, 0.0, 0.06))
+    add(bpy.context.object, gold())
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.1, minor_radius=0.025, location=(0.22, -0.12, 0.12),
+                                     rotation=(math.radians(60.0), 0.0, math.radians(30.0)))
+    add(bpy.context.object, gold())
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=(0.22, -0.12, 0.12))
+    gem = add(bpy.context.object, glowing("Gem", (0.65, 0.25, 0.95), 0.8))
+    gem.scale = (0.08,) * 3
+    gem.rotation_euler = (math.radians(60.0), 0.0, math.radians(30.0))
+
+
+ICONS = {"icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
+         "icons/mais": icon_corn, "icons/esprit": icon_spirit, "icons/epee": icon_sword, "icons/plastron": icon_breastplate,
+         "icons/amulette": icon_amulet}
+ICON_SIZE = 128
+
+
+def icon_camera() -> None:
+    """Recadre la caméra isométrique sur un objet de sac, en carré."""
+    scene = bpy.context.scene
+    scene.render.resolution_x = scene.render.resolution_y = ICON_SIZE
+    scene.cycles.samples = 64
+    camera = scene.camera
+    camera.data.ortho_scale = 1.05
+    camera.data.shift_y = 0.0
+    camera.location = camera.rotation_euler.to_matrix() @ Vector((0.0, 0.0, 20.0)) + Vector((0.0, 0.0, 0.15))
+
+
 def _hero_assets() -> dict:
     return {f"hero/{state}_{sector}_{frame}": (lambda s=state, k=sector, f=frame: hero(s, k, f))
             for state, frames in HERO_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
@@ -761,10 +909,23 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
 }
 
 if __name__ == "__main__":
-    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
+    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS) + list(ICONS)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in names:
         reset()
+        if name in ICONS:
+            icon_camera()
+            ICONS[name]()
+            (OUT / f"{name}.png").parent.mkdir(parents=True, exist_ok=True)
+            bpy.context.scene.render.filepath = str(OUT / f"{name}.png")
+            bpy.ops.render.render(write_still=True)
+            # Auto-vérification : l'objet tient dans l'icône sans toucher les bords.
+            alpha = list(bpy.data.images.load(str(OUT / f"{name}.png")).pixels)[3::4]
+            edges = [alpha[i] for i in range(ICON_SIZE)] + [alpha[-1 - i] for i in range(ICON_SIZE)]
+            edges += [alpha[r * ICON_SIZE] for r in range(ICON_SIZE)] + [alpha[r * ICON_SIZE + ICON_SIZE - 1] for r in range(ICON_SIZE)]
+            assert max(alpha) > 0.5 and max(edges) < 0.5, f"{name} : icône vide ou coupée"
+            print(f"RENDU {name}")
+            continue
         ASSETS[name]()
         (OUT / f"{name}.png").parent.mkdir(parents=True, exist_ok=True)
         bpy.context.scene.render.filepath = str(OUT / f"{name}.png")

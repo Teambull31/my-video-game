@@ -357,6 +357,8 @@ func _initialize() -> void:
 	var slots := hud.inventory_grid.get_children()
 	_check(slots.size() == hud.inventory_slots and (slots[0] as ItemSlot).item_id == &"bois" and (slots[0] as ItemSlot).count_label.text == "7", "le sac montre les objets dans ses cases")
 	_check((slots[1] as ItemSlot).tooltip_text.begins_with("Maïs") and (slots[2] as ItemSlot).item_id == &"", "fiche au survol et cases vides")
+	_check((slots[0] as ItemSlot).icon.texture != null and (slots[2] as ItemSlot).icon.visible == false, "la case montre l'icône de l'objet")
+	_check(Items.DATA.keys().all(func(id: StringName) -> bool: return load(Items.DATA[id]["icon"]) is Texture2D), "chaque objet a une icône")
 	inv.spend({&"bois": 7} as Dictionary[StringName, int])
 	_check((slots[0] as ItemSlot).item_id == &"maïs", "un objet épuisé libère sa case")
 
@@ -402,7 +404,10 @@ func _initialize() -> void:
 	_check(main.get_node("Achievements").stats.get(&"harvests") == 59 and main.get_node("Combat").turn_based, "succès et mode de combat rechargés")
 	main.get_node("Combat").turn_based = false
 	_check(main.player.harvest_power == 3 and main.player.position.is_equal_approx(saved_position), "outil et position rechargés")
-	FileAccess.open(SaveGame.path, FileAccess.WRITE).store_string('{"items": {"bois": "x"}, "tool": [], "buildings": [3, {"x": 999, "y": 0, "scene": "res://scenes/wall.tscn"}, {"x": 1, "y": 1, "scene": "res://scenes/player.tscn"}]}')
+	var corrupt := FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	corrupt.store_string('{"items": {"bois": "x"}, "tool": [], "buildings": [3, {"x": 999, "y": 0, "scene": "res://scenes/wall.tscn"}, {"x": 1, "y": 1, "scene": "res://scenes/player.tscn"}]}')
+	# Fermer avant la relecture : sinon le jeu lit un fichier encore vide.
+	corrupt.close()
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.initial_resources = 0

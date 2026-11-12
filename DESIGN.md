@@ -79,8 +79,8 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   restent au sec. Les arbres poussent sur l'herbe, les rochers sur la terre
   (80 % des cas).
 - **Sac** : fenêtre de 20 cases (I), une case par sorte d'objet, fiche au
-  survol. Catalogue dans `scripts/items.gd`. Icônes provisoires : carrés de
-  couleur.
+  survol. Catalogue dans `scripts/items.gd`. Icônes 128 × 128 rendues avec
+  Blender (`ICONS` dans `tools/render_assets.py`, `assets/generated/icons/`).
 - **Tutoriel** : 10 objectifs guidés (récolter, construire, améliorer l'outil,
   invoquer, livrer, produire, s'abriter, combattre, capturer, invoquer la
   créature capturée), affichés dans le panneau
