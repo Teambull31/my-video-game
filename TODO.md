@@ -82,4 +82,5 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] Q3. Graphismes : créature originale animée en 8 directions (ennemis
       et créatures capturées), à la place du mannequin teinté.
 - [x] Q4. Graphismes : invocation récolteuse en « pousse » Blender animée.
-- [ ] Q. Graphismes : reste le joueur, le gardien et les murs.
+- [x] Q5. Graphismes : gardien en golem de pierre Blender animé.
+- [ ] Q. Graphismes : reste le joueur et les murs.

@@ -143,9 +143,9 @@ directions (repos, bonds, attaque : 72 images dans
 aux créatures capturées (teinte verte). Variante « pousse » (corps bleu
 pâle, tige et deux feuilles, sans cornes ni queue) pour l'invocation
 récolteuse, dans `assets/generated/sprout/` (`make_creature_frames.py
-sprout`).
+sprout`). Variante « golem » (bloc de pierre biseauté, yeux dorés
+lumineux, deux poings) pour le gardien, dans `assets/generated/golem/`.
 
 Visuels provisoires, à remplacer :
 
-- Mannequin teinté pour le gardien (doré).
-  Le joueur n'a pas d'animation d'attaque : geste de ramassage.
+- Le joueur n'a pas d'animation d'attaque : geste de ramassage.

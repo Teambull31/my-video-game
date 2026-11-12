@@ -181,6 +181,7 @@ CREATURE_FRAMES = {
 def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     """Créature ronde. "horned" : à cornes et queue, claire pour être teintée
     en jeu. "sprout" : petit esprit des champs, une pousse sur la tête.
+    "golem" : bloc de pierre aux yeux dorés lumineux, deux poings.
 
     Secteur 0 = vers la droite de l'écran, puis sens horaire.
     """
@@ -188,13 +189,33 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
     hop, lunge, stretch = CREATURE_FRAMES[state][frame]
     root = bpy.data.objects.new("Creature", None)
     bpy.context.scene.collection.objects.link(root)
-    skin = material("Skin", (0.86, 0.86, 0.86) if kind == "horned" else (0.62, 0.82, 0.88), 0.6)
+    skin = material("Skin", {"horned": (0.86, 0.86, 0.86), "sprout": (0.62, 0.82, 0.88), "golem": (0.5, 0.48, 0.46)}[kind], 0.6)
     parts = []
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=(0.0, 0.0, 0.2))
-    body = add(bpy.context.object, skin)
-    body.scale = (0.25, 0.23, 0.2)
+    if kind == "golem":
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 0.24))
+        body = add(bpy.context.object, skin)
+        body.scale = (0.19, 0.22, 0.24)
+        bevel = body.modifiers.new("Bevel", "BEVEL")
+        bevel.width, bevel.segments = 0.05, 2
+    else:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=(0.0, 0.0, 0.2))
+        body = add(bpy.context.object, skin)
+        body.scale = (0.25, 0.23, 0.2)
     parts.append(body)
     for side in (-1.0, 1.0):
+        if kind == "golem":
+            glow = material("Glow", (1.0, 0.75, 0.2), 0.3)
+            glow.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.75, 0.2, 1.0)
+            glow.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 2.0
+            bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.19, 0.08 * side, 0.34))
+            eye = add(bpy.context.object, glow)
+            eye.scale = (0.01, 0.035, 0.02)
+            # Poing de pierre à l'avant de chaque flanc.
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=(0.1, 0.27 * side, 0.14))
+            fist = add(bpy.context.object, material("Fist", (0.4, 0.38, 0.37), 0.8))
+            fist.scale = (0.08, 0.07, 0.08)
+            parts += [eye, fist]
+            continue
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=(0.19, 0.09 * side, 0.27))
         eye = add(bpy.context.object, material("Eye", (1.0, 1.0, 1.0), 0.3))
         eye.scale = (0.05, 0.05, 0.06)
@@ -219,13 +240,13 @@ def creature(state: str, sector: int, frame: int, kind: str = "horned") -> None:
         tail = add(bpy.context.object, skin)
         tail.rotation_euler = (0.0, math.radians(-110.0), 0.0)
         parts.append(tail)
-    else:
+    elif kind == "sprout":
         bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.015, depth=0.14, location=(0.0, 0.0, 0.44))
         parts.append(add(bpy.context.object, material("Stem", (0.2, 0.45, 0.15), 0.6)))
     for part in parts:
         part.parent = root
         for polygon in part.data.polygons:
-            polygon.use_smooth = True
+            polygon.use_smooth = kind != "golem"
     angle = math.radians(45.0 - 45.0 * sector)
     root.rotation_euler = (0.0, 0.0, angle)
     root.location = (math.cos(angle) * lunge, math.sin(angle) * lunge, hop)
@@ -238,7 +259,7 @@ def _creature_assets(kind: str, folder: str) -> dict:
             for state, frames in CREATURE_FRAMES.items() for sector in range(8) for frame in range(len(frames))}
 
 
-ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | {
+ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sprout") | _creature_assets("golem", "golem") | {
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
