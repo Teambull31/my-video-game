@@ -78,6 +78,31 @@ func start() -> void:
 	_run()
 
 
+## Vrai si le joueur peut agir maintenant pour ce coût en PA.
+func can_act(cost: int) -> bool:
+	return _player_turn and not _busy and _actions_left >= cost
+
+
+## Retire des PA au joueur après une action extérieure (sort).
+func spend(cost: int) -> void:
+	_actions_left -= cost
+	_after_player_action()
+
+
+## Fait entrer un combattant dans le combat en cours.
+func add_unit(unit: Fighter) -> void:
+	_units.append(unit)
+	unit.health.died.connect(_remove.bind(unit), CONNECT_ONE_SHOT)
+	_cells[unit] = _free_cell_near(Vector2i(Iso.world_to_grid(unit.position).floor()))
+	unit.position = Iso.cell_center(_cells[unit])
+	unit.sprite.process_mode = Node.PROCESS_MODE_ALWAYS
+	unit.sprite.play("idle_%d" % unit.sector)
+
+
+func is_cell_taken(cell: Vector2i) -> bool:
+	return _cells.values().has(cell)
+
+
 func _run() -> void:
 	var index := 0
 	while not _over():

@@ -107,6 +107,24 @@ capture={
 , Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)
 ]
 }
+spell_1={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":49)
+, Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":-1.0)
+]
+}
+spell_2={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":50)
+, Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":-1.0)
+]
+}
+spell_3={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":51)
+, Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":1.0)
+]
+}
 harvest_click={
 "deadzone": 0.5,
 "events": [Object(InputEventMouseButton,"device":-1,"button_index":1)

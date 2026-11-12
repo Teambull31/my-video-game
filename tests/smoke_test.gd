@@ -487,6 +487,19 @@ func _initialize() -> void:
 	main._click(foe.position + Vector2(0, -90))
 	_check(foe.health.hp == foe.health.max_hp - fighter.attack_damage, "cliquer un ennemi proche le frappe")
 
+	# Sorts en temps réel : éclair à distance, recharge, soin.
+	var magic: Spells = main.get_node("Spells")
+	var foe_hp: int = foe.health.hp
+	fighter.position = foe.position - Vector2(128, 64) * 3.0
+	_check(magic.cast(0) and foe.health.hp == foe_hp - 6, "l'éclair touche à distance")
+	_check(not magic.cast(0) and foe.health.hp == foe_hp - 6, "un sort en recharge ne part pas")
+	fighter.position = foe.position - Vector2(128, 64) * 8.0
+	magic._ready_at_msec[0] = 0
+	_check(not magic.cast(0), "l'éclair ne part pas sans ennemi à portée")
+	_check(not magic.cast(1), "pas de soin à PV pleins")
+	fighter.health.damage(10)
+	_check(magic.cast(1) and fighter.health.hp == fighter.health.max_hp - 2, "le soin rend des PV")
+
 	# Capture : créature affaiblie, coût, esprit, autel de l'esprit.
 	var combat_node: Combat = main.get_node("Combat")
 	var bag: Inventory = main.inventory
@@ -527,11 +540,17 @@ func _initialize() -> void:
 	_check(screen.keys_label.text.begins_with("COMBAT AU TOUR PAR TOUR"), "l'aide suit le tour par tour")
 	duel._attack()
 	_check(hints.size() == 1 and hints[0].begins_with("Ennemi trop loin"), "au tour par tour, attaquer de loin explique quoi faire")
+	var allies_before: int = duel._units.size()
+	_check(magic.cast(2) and duel._units.size() == allies_before + 1 and duel._actions_left == 2, "le renfort entre dans le combat et coûte des PA")
+	_check(not magic.cast(0), "au tour par tour, pas de sort sans assez de PA")
+	var ally: Fighter = duel._units.back()
+	_check(ally.team == Fighter.Team.PLAYER and duel._cells[ally] != duel._cells[fighter as Fighter], "le renfort est un allié sur sa propre case")
 	foe.health.damage(999)
 	duel._end_turn()
 	await process_frame
 	await process_frame
 	_check(not duel.active and not paused, "le combat se termine quand l'ennemi tombe")
+	ally.free()
 	SaveGame.erase()
 
 	print("ÉCHEC" if _failed else "OK")

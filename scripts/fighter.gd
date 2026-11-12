@@ -49,13 +49,16 @@ func can_strike() -> bool:
 	return Time.get_ticks_msec() >= _ready_at_msec
 
 
-func strike(target: Fighter) -> void:
+## Frappe la cible ; damage négatif = dégâts d'attaque habituels.
+func strike(target: Fighter, damage: int = -1) -> void:
+	if damage < 0:
+		damage = attack_damage
 	_ready_at_msec = Time.get_ticks_msec() + int(attack_cooldown * 1000.0)
 	sector = Iso.sector((target.position - position) * Vector2(1.0, 2.0))
 	# Le pack n'a pas d'animation d'attaque : le geste de ramassage en tient lieu.
 	sprite.play("pickup_%d" % sector)
-	var fatal := target.health.hp - attack_damage <= 0
-	target.health.damage(attack_damage)
+	var fatal := target.health.hp - damage <= 0
+	target.health.damage(damage)
 	if fatal:
 		defeated.emit(target)
 		if progression != null:

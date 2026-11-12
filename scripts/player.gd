@@ -94,8 +94,8 @@ func face(new_sector: int) -> void:
 	facing = Iso.GRID_DIRS[sector]
 
 
-func strike(target: Fighter) -> void:
-	super(target)
+func strike(target: Fighter, damage: int = -1) -> void:
+	super(target, damage)
 	face(sector)
 	_acting = true
 

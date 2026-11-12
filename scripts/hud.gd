@@ -9,6 +9,7 @@ extends CanvasLayer
 @export var shelter_label: Label
 @export var combat_label: Label
 @export var objective_label: Label
+@export var spells_label: Label
 @export var tool_label: Label
 @export var inventory_label: Label
 @export var build_bar: HBoxContainer
@@ -28,8 +29,8 @@ extends CanvasLayer
 ## Aide des touches selon la situation ; les {actions} sont remplacées par leur touche.
 @export var key_hints: Dictionary[StringName, String] = {
 	&"explore": "Touches\n{move_up}{move_left}{move_down}{move_right} ou clic sur le sol : bouger\n{interact} ou clic : récolter, utiliser\n{build} : construire   {build_next} : bâtiment suivant\n{demolish} : démolir\n{inventory} : sac   {options} : options",
-	&"combat": "COMBAT : un ennemi approche\n{attack} ou clic sur l'ennemi : frapper\nIl doit être tout près de toi\n{capture} : capturer un ennemi affaibli (PV à moitié, 3 pierre)\n{move_up}{move_left}{move_down}{move_right} : bouger, reculer pour récupérer\n{combat_mode} : passer au tour par tour\nVaincu, tu reviens à ton lit",
-	&"turn": "COMBAT AU TOUR PAR TOUR\n{move_up}{move_left}{move_down}{move_right} : avancer d'une case (1 PM)\n{attack} ou clic : frapper l'ennemi voisin (3 PA)\n{capture} : capturer l'ennemi voisin affaibli (3 PA, 3 pierre)\n{end_turn} : finir le tour\nL'ennemi doit être sur une case à côté,\npas en diagonale",
+	&"combat": "COMBAT : un ennemi approche\n{attack} ou clic sur l'ennemi : frapper\nIl doit être tout près de toi\n{capture} : capturer un ennemi affaibli (PV à moitié, 3 pierre)\n{move_up}{move_left}{move_down}{move_right} : bouger, reculer pour récupérer\n{spell_1} {spell_2} {spell_3} : sorts (Éclair à distance, Soin, Renfort)\n{combat_mode} : passer au tour par tour\nVaincu, tu reviens à ton lit",
+	&"turn": "COMBAT AU TOUR PAR TOUR\n{move_up}{move_left}{move_down}{move_right} : avancer d'une case (1 PM)\n{attack} ou clic : frapper l'ennemi voisin (3 PA)\n{spell_1} {spell_2} {spell_3} : sorts, coût en PA affiché en haut\n{capture} : capturer l'ennemi voisin affaibli (3 PA, 3 pierre)\n{end_turn} : finir le tour\nL'ennemi doit être sur une case à côté,\npas en diagonale",
 }
 @export var combat_hint_color: Color = Color(1.0, 0.6, 0.5)
 ## Noms français des touches que le moteur nomme en anglais.
@@ -166,6 +167,10 @@ func show_shelter(text: String) -> void:
 
 func show_combat(text: String) -> void:
 	combat_label.text = text
+
+
+func show_spells(text: String) -> void:
+	spells_label.text = text
 
 
 func show_objective(text: String) -> void:

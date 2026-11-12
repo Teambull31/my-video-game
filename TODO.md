@@ -63,8 +63,9 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       en jeu.
 - [ ] J. Équipement (arme, armure, amulette) et butin des ennemis,
       caractéristiques du personnage.
-- [ ] K. Sorts et classes pour le tour par tour, portée affichée sur la
-      grille.
+- [x] K1. Trois sorts (1, 2, 3) : Éclair à distance, Soin, Renfort. Temps
+      de recharge en temps réel, coût en PA au tour par tour.
+- [ ] K. Classes, choix de la cible et portée affichée sur la grille.
 - [ ] L. Village : PNJ, marchand, monnaie, quêtes.
 - [ ] M. Coffres à contenu propre et invocations transporteuses (5b).
 - [ ] N. Jauge de restauration du monde alimentée par la base.
