@@ -87,4 +87,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] Q5. Graphismes : gardien en golem de pierre Blender animé.
 - [x] Q6. Graphismes : scierie et tailleur modélisés avec Blender.
 - [x] Q7. Graphismes : coffre et atelier modélisés avec Blender.
+- [x] Q8. Graphismes : lit et champ de maïs modélisés avec Blender ; rendu
+      plus réaliste (bois veiné, tissu, arêtes biseautées, lumière
+      d'appoint, débruitage), bâtiments de bois rendus à nouveau.
 - [x] Q. Graphismes : joueur et murs gardés en Kenney CC0 (cohérents).

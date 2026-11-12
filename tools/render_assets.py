@@ -23,8 +23,9 @@ def reset() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 96
-    scene.cycles.use_denoising = False
+    scene.cycles.samples = 128
+    # Débruitage : grain du bois et ombres douces sans tacher.
+    scene.cycles.use_denoising = True
     scene.render.film_transparent = True
     scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
     scene.render.resolution_percentage = 100
@@ -46,6 +47,12 @@ def reset() -> None:
     sun.data.angle = math.radians(8.0)
     sun.rotation_euler = (math.radians(50.0), 0.0, math.radians(-20.0))
     scene.collection.objects.link(sun)
+    # Appoint froid, de l'autre côté : les faces à l'ombre gardent leur détail.
+    fill = bpy.data.objects.new("Fill", bpy.data.lights.new("Fill", "SUN"))
+    fill.data.energy = 0.45
+    fill.data.color = (0.8, 0.88, 1.0)
+    fill.rotation_euler = (math.radians(60.0), 0.0, math.radians(160.0))
+    scene.collection.objects.link(fill)
 
     world = bpy.data.worlds.new("World")
     world.use_nodes = True
@@ -84,6 +91,53 @@ def noisy_material(name: str, dark: tuple, light: tuple, scale: float, seed: flo
     links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     links.new(ramp.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
     return mat
+
+
+def wood(name: str, dark: tuple, light: tuple, scale: float = 22.0) -> bpy.types.Material:
+    """Bois veiné : bandes déformées entre deux teintes, relief léger du fil."""
+    mat = material(name, dark, 0.75)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    coords = nodes.new("ShaderNodeTexCoord")
+    wave = nodes.new("ShaderNodeTexWave")
+    # Fil du bois le long de x : les bandes varient selon y.
+    wave.bands_direction = "Y"
+    wave.inputs["Scale"].default_value = scale
+    wave.inputs["Distortion"].default_value = 2.5
+    wave.inputs["Detail"].default_value = 2.0
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[1].position = 0.9
+    ramp.color_ramp.elements[0].color = (*dark, 1.0)
+    ramp.color_ramp.elements[1].color = (*light, 1.0)
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.15
+    bsdf = nodes["Principled BSDF"]
+    links.new(coords.outputs["Object"], wave.inputs["Vector"])
+    links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def fabric(name: str, dark: tuple, light: tuple) -> bpy.types.Material:
+    """Tissu : moucheture fine, mat, reflet velouté."""
+    mat = noisy_material(name, dark, light, 140.0, 4.0)
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 1.0
+    bsdf.inputs["Sheen Weight"].default_value = 0.5
+    return mat
+
+
+def bevel(obj: bpy.types.Object, width: float, segments: int = 2) -> bpy.types.Object:
+    """Applique l'échelle puis arrondit les arêtes : les coins captent la lumière."""
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    obj.select_set(False)
+    modifier = obj.modifiers.new("Bevel", "BEVEL")
+    modifier.width, modifier.segments = width, segments
+    return obj
 
 
 def add(obj: bpy.types.Object, mat: bpy.types.Material) -> bpy.types.Object:
@@ -174,37 +228,43 @@ def box(location: tuple, size: tuple, mat: bpy.types.Material, rot_z: float = 0.
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=location, rotation=(0.0, 0.0, math.radians(rot_z)))
     obj = add(bpy.context.object, mat)
     obj.scale = size
-    return obj
+    return bevel(obj, min(0.012, min(size) * 0.25))
 
 
 def sawmill() -> None:
     """Scierie : établi de bois, rondin en cours de coupe, lame circulaire, planches."""
-    wood = material("Wood", (0.5, 0.33, 0.18))
-    dark = material("WoodDark", (0.32, 0.2, 0.1))
-    plank = material("Plank", (0.78, 0.6, 0.38))
+    grain = wood("Wood", (0.38, 0.24, 0.12), (0.58, 0.4, 0.22))
+    dark = wood("WoodDark", (0.22, 0.13, 0.06), (0.36, 0.23, 0.12))
+    plank = wood("Plank", (0.66, 0.48, 0.28), (0.86, 0.7, 0.48), 14.0)
     for x, y in [(0.3, 0.2), (0.3, -0.2), (-0.3, 0.2), (-0.3, -0.2)]:
         box((x, y, 0.13), (0.06, 0.06, 0.26), dark)
-    box((0.0, 0.0, 0.28), (0.75, 0.5, 0.06), wood)
+    box((0.0, 0.0, 0.28), (0.75, 0.5, 0.06), grain)
     bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.1, depth=0.6, location=(0.0, 0.08, 0.41), rotation=(0.0, math.radians(90.0), 0.0))
-    add(bpy.context.object, material("Bark", (0.36, 0.23, 0.12)))
+    add(bpy.context.object, noisy_material("Bark", (0.22, 0.14, 0.07), (0.42, 0.29, 0.16), 30.0, 3.0))
     blade = material("Blade", (0.75, 0.77, 0.8), 0.25)
     blade.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.9
     bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.17, depth=0.015, location=(0.0, -0.12, 0.38), rotation=(math.radians(90.0), 0.0, 0.0))
     add(bpy.context.object, blade)
+    # Tas de sciure sous la lame.
+    blob((0.05, -0.15, 0.0), (0.16, 0.12, 0.04), noisy_material("Sawdust", (0.72, 0.58, 0.38), (0.9, 0.78, 0.58), 40.0, 2.0),
+         random.Random(4), 0.2)
     for i in range(3):
         box((-0.05 + 0.03 * i, -0.45, 0.025 + 0.05 * i), (0.6, 0.12, 0.04), plank, rot_z=6.0 * (i - 1))
 
 
 def stonecutter() -> None:
     """Tailleur : bloc brut sur un billot, maillet, pile de briques."""
-    stone = material("Stone", (0.5, 0.5, 0.53), 0.8)
+    stone = noisy_material("Stone", (0.4, 0.4, 0.43), (0.62, 0.61, 0.62), 12.0, 6.0)
     rng = random.Random(9)
+    # Éclats de taille au pied du billot.
+    for _ in range(7):
+        blob((rng.uniform(-0.15, 0.3), rng.uniform(-0.15, 0.35), 0.01), (rng.uniform(0.02, 0.04),) * 2 + (0.015,), stone, rng, 0.3)
     bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.24, depth=0.22, location=(0.05, 0.1, 0.11))
-    add(bpy.context.object, material("Stump", (0.42, 0.28, 0.15)))
+    add(bpy.context.object, wood("Stump", (0.3, 0.19, 0.09), (0.5, 0.34, 0.18), 6.0))
     blob((0.05, 0.1, 0.33), (0.18, 0.16, 0.13), stone, rng, 0.12)
-    box((0.27, 0.3, 0.035), (0.08, 0.3, 0.07), material("Handle", (0.55, 0.38, 0.2)), rot_z=30.0)
+    box((0.27, 0.3, 0.035), (0.08, 0.3, 0.07), wood("Handle", (0.45, 0.3, 0.15), (0.65, 0.46, 0.26)), rot_z=30.0)
     box((0.2, 0.17, 0.06), (0.1, 0.07, 0.12), material("Mallet", (0.3, 0.3, 0.33), 0.5), rot_z=30.0)
-    brick = material("Brick", (0.66, 0.32, 0.22), 0.85)
+    brick = noisy_material("Brick", (0.5, 0.22, 0.14), (0.74, 0.38, 0.25), 18.0, 5.0)
     for layer in range(3):
         for i in range(3 - layer):
             box((-0.3 + 0.08 * layer, -0.32 + 0.17 * i + 0.08 * layer, 0.045 + 0.09 * layer), (0.15, 0.15, 0.08), brick)
@@ -212,13 +272,13 @@ def stonecutter() -> None:
 
 def chest() -> None:
     """Coffre de bois cerclé de fer, couvercle bombé, serrure dorée."""
-    wood = material("ChestWood", (0.55, 0.33, 0.16))
+    grain = wood("ChestWood", (0.4, 0.22, 0.1), (0.62, 0.38, 0.18))
     iron = material("Iron", (0.25, 0.25, 0.28), 0.4)
     iron.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.8
-    box((0.0, 0.0, 0.14), (0.5, 0.34, 0.28), wood)
+    box((0.0, 0.0, 0.14), (0.5, 0.34, 0.28), grain)
     bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.17, depth=0.49, end_fill_type="TRIFAN",
                                         location=(0.0, 0.0, 0.28), rotation=(0.0, math.radians(90.0), 0.0))
-    add(bpy.context.object, wood)
+    add(bpy.context.object, grain)
     for x in (-0.18, 0.18):
         box((x, 0.0, 0.14), (0.04, 0.35, 0.29), iron)
         bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.175, depth=0.04, location=(x, 0.0, 0.28), rotation=(0.0, math.radians(90.0), 0.0))
@@ -230,22 +290,87 @@ def chest() -> None:
 
 def workbench() -> None:
     """Établi : plateau épais, scie et marteau posés, étau, outils au mur."""
-    wood = material("BenchWood", (0.6, 0.42, 0.24))
-    dark = material("BenchDark", (0.35, 0.22, 0.12))
+    grain = wood("BenchWood", (0.5, 0.34, 0.18), (0.72, 0.54, 0.32))
+    dark = wood("BenchDark", (0.26, 0.16, 0.08), (0.4, 0.26, 0.14))
     metal = material("Steel", (0.7, 0.72, 0.75), 0.3)
     metal.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.9
     for x, y in [(0.32, 0.18), (0.32, -0.18), (-0.32, 0.18), (-0.32, -0.18)]:
         box((x, y, 0.16), (0.07, 0.07, 0.32), dark)
     box((0.0, 0.0, 0.06), (0.66, 0.36, 0.03), dark)
-    box((0.0, 0.0, 0.35), (0.8, 0.46, 0.07), wood)
+    box((0.0, 0.0, 0.35), (0.8, 0.46, 0.07), grain)
     # Scie : lame et poignée.
     box((-0.12, 0.05, 0.39), (0.34, 0.1, 0.008), metal, rot_z=15.0)
     box((0.08, 0.1, 0.4), (0.08, 0.06, 0.03), dark, rot_z=15.0)
     # Marteau.
-    box((0.25, -0.08, 0.4), (0.04, 0.22, 0.03), wood, rot_z=-30.0)
+    box((0.25, -0.08, 0.4), (0.04, 0.22, 0.03), grain, rot_z=-30.0)
     box((0.3, 0.01, 0.41), (0.1, 0.05, 0.05), metal, rot_z=-30.0)
     # Étau sur le bord avant.
     box((0.3, -0.24, 0.36), (0.12, 0.06, 0.1), material("Vice", (0.2, 0.35, 0.55), 0.5))
+
+
+def bed() -> None:
+    """Lit de bois : tête de lit arrondie, matelas, couverture rabattue, oreiller."""
+    grain = wood("BedWood", (0.34, 0.2, 0.1), (0.54, 0.36, 0.2))
+    for x, y in [(0.4, 0.26), (0.4, -0.26), (-0.4, 0.26), (-0.4, -0.26)]:
+        box((x, y, 0.1), (0.07, 0.07, 0.2), grain)
+    box((0.0, 0.0, 0.14), (0.86, 0.56, 0.08), grain)
+    # Tête de lit au fond (côté -x), pied de lit bas.
+    box((-0.42, 0.0, 0.3), (0.05, 0.58, 0.36), grain)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.29, depth=0.046, location=(-0.42, 0.0, 0.42),
+                                        rotation=(0.0, math.radians(90.0), 0.0))
+    add(bpy.context.object, grain)
+    box((0.42, 0.0, 0.22), (0.05, 0.58, 0.16), grain)
+    sheet = fabric("Sheet", (0.82, 0.8, 0.74), (0.95, 0.94, 0.9))
+    mattress = box((0.0, 0.0, 0.22), (0.78, 0.5, 0.09), sheet)
+    mattress.modifiers["Bevel"].width, mattress.modifiers["Bevel"].segments = 0.035, 4
+    blanket = box((0.12, 0.0, 0.275), (0.56, 0.54, 0.04), fabric("Blanket", (0.4, 0.07, 0.07), (0.52, 0.12, 0.1)))
+    blanket.modifiers["Bevel"].width, blanket.modifiers["Bevel"].segments = 0.02, 4
+    # Rabat de la couverture, côté oreiller.
+    fold = box((-0.15, 0.0, 0.3), (0.07, 0.55, 0.03), fabric("Fold", (0.82, 0.8, 0.74), (0.95, 0.94, 0.9)))
+    fold.modifiers["Bevel"].width, fold.modifiers["Bevel"].segments = 0.014, 3
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, location=(-0.3, 0.0, 0.3))
+    pillow = add(bpy.context.object, sheet)
+    pillow.scale = (0.09, 0.2, 0.045)
+    for polygon in pillow.data.polygons:
+        polygon.use_smooth = True
+
+
+def field() -> None:
+    """Champ de maïs : terre labourée en sillons, tiges à feuilles retombantes, épis."""
+    soil = noisy_material("Soil", (0.18, 0.11, 0.06), (0.33, 0.22, 0.12), 25.0, 8.0)
+    slab(soil, (0.22, 0.14, 0.07))
+    rng = random.Random(12)
+    stalk = material("Stalk", (0.35, 0.5, 0.15), 0.7)
+    leaves = [material("CornLeaf", (0.25, 0.48, 0.12), 0.6), material("CornLeafDry", (0.5, 0.55, 0.2), 0.7)]
+    cob = noisy_material("Cob", (0.85, 0.62, 0.12), (1.0, 0.85, 0.3), 80.0, 1.0)
+    for row in range(4):
+        y = -0.33 + 0.22 * row
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.06, depth=0.92, location=(0.0, y, 0.0),
+                                            rotation=(0.0, math.radians(90.0), 0.0))
+        ridge = add(bpy.context.object, soil)
+        ridge.scale = (1.0, 1.0, 0.6)
+        for i in range(3):
+            x = -0.3 + 0.3 * i + rng.uniform(-0.04, 0.04)
+            height = rng.uniform(0.42, 0.6)
+            bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.018, radius2=0.008, depth=height,
+                                            location=(x, y, 0.03 + height / 2.0))
+            add(bpy.context.object, stalk)
+            for leaf_index in range(4):
+                turn = rng.uniform(0.0, math.tau)
+                z = 0.12 + leaf_index * height / 5.0
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6,
+                                                     location=(x + math.cos(turn) * 0.09, y + math.sin(turn) * 0.09, z))
+                leaf = add(bpy.context.object, leaves[rng.random() < 0.25])
+                leaf.scale = (0.1, 0.018, 0.006)
+                leaf.rotation_euler = (0.0, math.radians(rng.uniform(15.0, 35.0)), turn)
+            if rng.random() < 0.7:
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, location=(x + 0.03, y, 0.03 + height * 0.55))
+                ear = add(bpy.context.object, cob)
+                ear.scale = (0.025, 0.025, 0.06)
+                ear.rotation_euler = (0.0, math.radians(20.0), 0.0)
+            # Panicule au sommet.
+            bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.03, depth=0.08, location=(x, y, 0.07 + height))
+            add(bpy.context.object, cob)
 
 
 # Créature : (hauteur du saut, avancée, étirement vertical) par image.
@@ -343,6 +468,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
+    "bed": bed, "field": field,
 }
 
 if __name__ == "__main__":

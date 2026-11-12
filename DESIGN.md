@@ -144,7 +144,11 @@ variantes), arbre, rocher, eau, chemin, et les trois autels (socle de
 pierre et cristal lumineux : violet, doré, vert), la scierie (établi,
 rondin, lame circulaire, planches) et le tailleur (billot, bloc, maillet,
 pile de briques), le coffre (bois cerclé de fer, serrure dorée) et
-l'atelier (établi, scie, marteau, étau). Créature à cornes en 8
+l'atelier (établi, scie, marteau, étau), le lit (tête de lit arrondie,
+couverture rabattue, oreiller) et le champ de maïs (sillons, tiges,
+épis). Matériaux procéduraux : bois veiné (`wood`), tissu (`fabric`),
+arêtes biseautées (`bevel`, appliqué par `box`) ; lumière d'appoint
+froide et débruitage Cycles. Créature à cornes en 8
 directions (repos, bonds, attaque : 72 images dans
 `assets/generated/creature/`), assemblée par
 `tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et
