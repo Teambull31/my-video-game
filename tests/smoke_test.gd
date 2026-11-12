@@ -14,6 +14,7 @@ func _initialize() -> void:
 	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.initial_resources = 0
+	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
 	await process_frame
 	var inv: Inventory = main.inventory
@@ -386,6 +387,7 @@ func _initialize() -> void:
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.initial_resources = 0
+	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
 	await process_frame
 	_check(main._occupied.get(cell) is Altar, "les bâtiments sont rechargés")
@@ -400,9 +402,43 @@ func _initialize() -> void:
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.initial_resources = 0
+	main.get_node("Ground").water_level = -2.0
 	root.add_child(main)
 	await process_frame
 	_check(main._occupied.is_empty() and main.inventory.items.is_empty() and main.player.harvest_power == 1, "une sauvegarde corrompue est ignorée")
+
+	# Terrains : eau infranchissable, départ et bords au sec, ressources par zone.
+	SaveGame.erase()
+	main.free()
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.initial_resources = 0
+	main.zone_bias = 1.0
+	root.add_child(main)
+	await process_frame
+	var ground: Ground = main.ground
+	var water_cells: Array[Vector2i] = []
+	var dirt_cells: Array[Vector2i] = []
+	var edge_water := false
+	for x in main.grid_size.x:
+		for y in main.grid_size.y:
+			var terrain := ground.terrain_at(Vector2i(x, y))
+			if terrain == Ground.Terrain.WATER:
+				water_cells.append(Vector2i(x, y))
+				edge_water = edge_water or x == 0 or y == 0 or x == main.grid_size.x - 1 or y == main.grid_size.y - 1
+			elif terrain == Ground.Terrain.DIRT:
+				dirt_cells.append(Vector2i(x, y))
+	_check(water_cells.size() >= 10 and dirt_cells.size() >= 10 and not edge_water, "la carte a de l'eau et de la terre, bords au sec")
+	_check(ground.terrain_at(main.grid_size / 2) != Ground.Terrain.WATER, "le départ du joueur est au sec")
+	_check(not main.is_walkable(water_cells[0]) and not main._is_free(water_cells[0]) and main._occupied.size() == water_cells.size(), "l'eau bloque la marche et la construction")
+	_check(main.next_cell(water_cells[0] + Vector2i(-1, 0), water_cells[0], true) != water_cells[0] or main._occupied.has(water_cells[0] + Vector2i(-1, 0)), "les chemins évitent l'eau")
+	for i in 400:
+		main._spawn_resource()
+	var matching := true
+	for spawned: Vector2i in main._occupied:
+		var grown := main._occupied[spawned] as ResourceNode
+		if grown != null:
+			matching = matching and (grown.resource_id == &"pierre") == (ground.terrain_at(spawned) == Ground.Terrain.DIRT)
+	_check(main._resource_count > 20 and matching, "la pierre pousse sur la terre, le bois sur l'herbe")
 	SaveGame.erase()
 
 	print("ÉCHEC" if _failed else "OK")

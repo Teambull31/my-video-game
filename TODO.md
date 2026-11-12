@@ -54,7 +54,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
       (récolter, construire, invoquer, se défendre), avec récompenses.
 - [x] F. Fenêtre d'inventaire à cases (touche I), objets avec icône et
       description.
-- [ ] G. Terrains : herbe, terre, eau, zones avec ressources propres (3b).
+- [x] G. Terrains : herbe, terre, eau, zones avec ressources propres (3b).
 - [ ] H. Rues : chemins constructibles qui accélèrent la marche.
 - [ ] I. Créatures sauvages à capturer puis invoquer, avec explication
       en jeu.

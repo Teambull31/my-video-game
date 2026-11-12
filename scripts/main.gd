@@ -26,6 +26,13 @@ const PERSIST_GROUP := &"persist"
 @export var food_id: StringName = &"maïs"
 @export var food_heal: int = 5
 @export var resource_scenes: Array[PackedScene] = []
+## Ressource favorisée sur l'herbe et sur la terre.
+@export var grass_resource_scene: PackedScene
+@export var dirt_resource_scene: PackedScene
+## Part des ressources qui suivent leur terrain ; le reste est tiré au hasard.
+@export var zone_bias: float = 0.8
+## Obstacle invisible posé sur chaque case d'eau.
+@export var water_scene: PackedScene
 @export var buildable_scenes: Array[PackedScene] = []
 @export var player: Player
 @export var inventory: Inventory
@@ -50,6 +57,10 @@ func _ready() -> void:
 		# Pas de diagonale qui coupe le coin d'un obstacle.
 		paths.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		paths.update()
+	for x in grid_size.x:
+		for y in grid_size.y:
+			if ground.terrain_at(Vector2i(x, y)) == Ground.Terrain.WATER:
+				_place(water_scene.instantiate(), Vector2i(x, y))
 	inventory.changed.connect(hud.show_inventory)
 	respawn_timer.timeout.connect(_spawn_resource)
 	autosave_timer.timeout.connect(save_state)
@@ -278,7 +289,9 @@ func _spawn_resource() -> void:
 	var cell := Vector2i(randi_range(0, grid_size.x - 1), randi_range(0, grid_size.y - 1))
 	if not _is_free(cell):
 		return
-	var node := resource_scenes.pick_random().instantiate() as ResourceNode
+	var favored := dirt_resource_scene if ground.terrain_at(cell) == Ground.Terrain.DIRT else grass_resource_scene
+	var scene: PackedScene = favored if randf() < zone_bias else resource_scenes.pick_random()
+	var node := scene.instantiate() as ResourceNode
 	node.depleted.connect(_on_depleted.bind(cell))
 	_place(node, cell)
 	_resource_count += 1

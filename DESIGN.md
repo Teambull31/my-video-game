@@ -46,6 +46,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   amélioration d'outil et victoire ; +1 dégât et +5 PV par niveau.
   Invocation récolteuse (max 10) : XP par matériau livré ; plus rapide et
   porte plus. Gardien (max 10) : XP par victoire. 
+- **Terrains** : herbe, terre et eau tirés d'un bruit (`scripts/ground.gd`).
+  L'eau bloque la marche, la construction et les chemins ; départ et bords
+  restent au sec. Les arbres poussent sur l'herbe, les rochers sur la terre
+  (80 % des cas).
 - **Sac** : fenêtre de 20 cases (I), une case par sorte d'objet, fiche au
   survol. Catalogue dans `scripts/items.gd`. Icônes provisoires : carrés de
   couleur.
@@ -102,12 +106,11 @@ Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
 
 Décors originaux : modèles 3D rendus en sprites isométriques par
 `tools/render_assets.py` (Blender), dans `assets/generated/` : herbe (4
-variantes), arbre, rocher, chemin et eau (ces deux derniers pas encore
-utilisés, prévus pour les étapes G et H).
+variantes), arbre, rocher, eau, chemin (ce dernier pas encore utilisé,
+prévu pour l'étape H).
 
 Visuels provisoires, à remplacer :
 
 - Mur rond teinté en violet pour l'autel d'invocation.
 - Mannequin teinté pour l'invocation (cyan), le gardien (doré) et les
   ennemis (rouge). Pas d'animation d'attaque : geste de ramassage.
-- Sol uniforme en herbe.
