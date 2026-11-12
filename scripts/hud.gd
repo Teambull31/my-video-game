@@ -59,6 +59,8 @@ signal trade_requested(merchant: Merchant, id: StringName, selling: bool)
 @export var toast_duration: float = 4.0
 @export var selected_color: Color = Color(1.0, 0.85, 0.3)
 @export var unaffordable_color: Color = Color(1.0, 0.45, 0.4, 0.75)
+## Partie du sprite de bâtiment montrée en vignette dans la barre de construction.
+@export var thumbnail_region: Rect2 = Rect2(0.0, 190.0, 256.0, 310.0)
 
 var _toast_tween: Tween
 var _costs: Array[Dictionary] = []
@@ -221,17 +223,34 @@ func _add_shop_button(text: String, id: StringName, selling: bool, enabled: bool
 	shop_rows.add_child(button)
 
 
-## Crée une case par bâtiment. Chaque entrée : {"name": String, "cost": Dictionary}.
+## Crée une case par bâtiment : vignette, nom, coût.
+## Chaque entrée : {"name": String, "cost": Dictionary, "icon": Texture2D ou null}.
 func set_buildables(entries: Array[Dictionary]) -> void:
 	_costs.clear()
 	for entry: Dictionary in entries:
 		var cost: Dictionary[StringName, int] = entry["cost"]
-		var slot := Label.new()
-		slot.text = "%s\n%s" % [entry["name"], format_items(cost)]
-		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		slot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		slot.custom_minimum_size = Vector2(84.0, 0.0)
-		slot.add_theme_font_size_override(&"font_size", 11)
+		var slot := VBoxContainer.new()
+		slot.custom_minimum_size = Vector2(80.0, 0.0)
+		slot.add_theme_constant_override(&"separation", 0)
+		var thumbnail := TextureRect.new()
+		thumbnail.name = "Thumbnail"
+		thumbnail.custom_minimum_size = Vector2(0.0, 52.0)
+		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var icon: Texture2D = entry.get("icon")
+		if icon != null:
+			# Le sprite fait 256 x 512 ; le bâtiment occupe le bas de l'image.
+			var crop := AtlasTexture.new()
+			crop.atlas = icon
+			crop.region = thumbnail_region
+			thumbnail.texture = crop
+		slot.add_child(thumbnail)
+		var label := Label.new()
+		label.text = "%s\n%s" % [entry["name"], format_items(cost)]
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override(&"font_size", 10)
+		slot.add_child(label)
 		build_bar.add_child(slot)
 		_costs.append(cost)
 	_refresh_build_bar()
@@ -313,5 +332,5 @@ func _refresh_build_bar() -> void:
 		var affordable := true
 		for id: StringName in _costs[index]:
 			affordable = affordable and _items.get(id, 0) >= _costs[index][id]
-		var slot := build_bar.get_child(index) as Label
+		var slot := build_bar.get_child(index) as Control
 		slot.modulate = selected_color if index == _selected else (Color.WHITE if affordable else unaffordable_color)

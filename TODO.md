@@ -128,7 +128,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 
 - [x] R1. Rôdeur épineux (Blender) : ennemi de nuit plus vif et plus
       fragile, 60 % des apparitions nocturnes.
-- [ ] R2. Vignettes des bâtiments dans la barre de construction.
+- [x] R2. Vignettes des bâtiments (rendus Blender) dans la barre de construction.
 - [ ] R3. Marche plus fluide : 8 images par pas pour le joueur et les PNJ.
 - [ ] R4. Effets de sorts rendus avec Blender (éclair, soin, renfort).
 - [ ] R5. Deuxième zone : forêt dense à l'est, ressources rares.

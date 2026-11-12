@@ -93,7 +93,8 @@ func _ready() -> void:
 	var entries: Array[Dictionary] = []
 	for scene: PackedScene in buildable_scenes:
 		var preview := scene.instantiate() as Building
-		entries.append({"name": preview.display_name, "cost": preview.cost})
+		var sprite := preview.get_node_or_null(^"Sprite") as Sprite2D
+		entries.append({"name": preview.display_name, "cost": preview.cost, "icon": sprite.texture if sprite != null else null})
 		preview.free()
 	hud.set_buildables(entries)
 	hud.show_inventory(inventory.items)

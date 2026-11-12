@@ -83,6 +83,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   L'eau bloque la marche, la construction et les chemins ; départ et bords
   restent au sec. Les arbres poussent sur l'herbe, les rochers sur la terre
   (80 % des cas).
+- **Barre de construction** : une case par bâtiment, avec sa vignette
+  (bas du sprite, `Hud.thumbnail_region`), son nom et son coût ; la case
+  choisie est dorée, celles qu'on ne peut pas payer sont rougies.
 - **Sac** : fenêtre de 20 cases (I), une case par sorte d'objet, fiche au
   survol. Catalogue dans `scripts/items.gd`. Icônes 128 × 128 rendues avec
   Blender (`ICONS` dans `tools/render_assets.py`, `assets/generated/icons/`).

@@ -800,6 +800,11 @@ func _initialize() -> void:
 	menu.free()
 	MainMenu.slot = 0
 	SaveGame.path = test_path
+	# Barre de construction : une vignette par bâtiment, prise de son sprite.
+	var thumbs_ok: bool = screen.build_bar.get_child_count() == main.buildable_scenes.size()
+	for slot: Node in screen.build_bar.get_children():
+		thumbs_ok = thumbs_ok and (slot.get_node("Thumbnail") as TextureRect).texture is AtlasTexture
+	_check(thumbs_ok, "chaque bâtiment a sa vignette dans la barre")
 	# Décors : environ decor_chance des cases d'herbe ou de terre, jamais sur l'eau, fixes.
 	var soil: Ground = main.get_node("Ground")
 	var decorated := 0
