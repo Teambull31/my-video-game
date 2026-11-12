@@ -136,7 +136,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 `ui/main_menu.tscn` (scène de départ) : titre provisoire « Terres
 d'Esprit », boutons Continuer (grisé sans sauvegarde), Nouvelle partie
 (efface la sauvegarde), Quitter. Fond : `assets/generated/title.png`,
-composé par `tools/make_title.py` à partir des sprites rendus.
+composé par `tools/make_title.py` à partir des sprites rendus. Trois
+emplacements de sauvegarde (liste avec niveau et nombre de bâtiments) :
+l'emplacement 1 reste `user://save.json`, les autres `save_2.json`,
+`save_3.json`. Les tests utilisent `user://test_save*`.
 
 ## Contrôles
 

@@ -3,6 +3,31 @@ class_name SaveGame
 
 static var path: String = "user://save.json"
 
+## Nombre d'emplacements proposés par le menu.
+const SLOTS := 3
+
+
+## Début des noms de fichiers des emplacements (les tests en changent).
+static var slot_base: String = "user://save"
+
+
+## Fichier de l'emplacement (0 = l'ancien fichier unique, gardé pour la compatibilité).
+static func slot_path(slot: int) -> String:
+	return slot_base + (".json" if slot == 0 else "_%d.json" % (slot + 1))
+
+
+## Résumé lisible d'un emplacement : niveau, bâtiments, ou « vide ».
+static func summary(slot: int) -> String:
+	var saved_path := path
+	path = slot_path(slot)
+	var data := read()
+	path = saved_path
+	if data.is_empty():
+		return "Emplacement %d : vide" % (slot + 1)
+	var level: Variant = data.get("progress", {}).get("level") if data.get("progress") is Dictionary else null
+	var buildings: Variant = data.get("buildings")
+	return "Emplacement %d : niveau %d, %d bâtiment(s)" % [slot + 1, int(level) if level is float else 1, buildings.size() if buildings is Array else 0]
+
 
 static func write(data: Dictionary) -> void:
 	# Écrit à côté puis renomme : une écriture interrompue ne détruit pas la sauvegarde.

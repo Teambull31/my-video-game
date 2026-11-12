@@ -10,6 +10,8 @@ func _initialize() -> void:
 	create_timer(60.0).timeout.connect(func() -> void:
 		printerr("ÉCHEC : délai dépassé")
 		quit(1))
+	# Les tests ne touchent jamais les vraies sauvegardes du joueur.
+	SaveGame.slot_base = "user://test_save"
 	SaveGame.path = "user://test_save.json"
 	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -783,6 +785,20 @@ func _initialize() -> void:
 	_check(menu.continue_button.disabled, "sans sauvegarde, pas de « Continuer »")
 	menu.free()
 	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://ui/main_menu.tscn", "le jeu s'ouvre sur le menu")
+	# Emplacements : chacun son fichier, résumé lisible, choix dans le menu.
+	var test_path := SaveGame.path
+	SaveGame.path = SaveGame.slot_path(2)
+	SaveGame.write({"progress": {"level": 4}, "buildings": [{}, {}]})
+	menu = (load("res://ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	_check(menu.slot_choice.item_count == 3 and menu.slot_choice.get_item_text(2).contains("niveau 4, 2 bâtiment"), "le menu résume chaque emplacement")
+	menu.slot_choice.item_selected.emit(2)
+	_check(SaveGame.path == "user://test_save_3.json" and not menu.continue_button.disabled, "choisir un emplacement change de fichier")
+	menu.prepare(true)
+	_check(not FileAccess.file_exists("user://test_save_3.json") and SaveGame.slot_path(0) == "user://test_save.json", "nouvelle partie n'efface que cet emplacement")
+	menu.free()
+	MainMenu.slot = 0
+	SaveGame.path = test_path
 	# Laisse le serveur audio relâcher les sons en cours avant de quitter.
 	Sfx._release()
 	await create_timer(0.2).timeout
