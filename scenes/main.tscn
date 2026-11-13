@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://scenes/sawmill.tscn" id="24"]
 [ext_resource type="PackedScene" path="res://scenes/stonecutter.tscn" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/field.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/gemcutter.tscn" id="gemcutter_scene"]
 [ext_resource type="Texture2D" path="res://assets/generated/grass_0.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/generated/grass_1.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/generated/grass_2.png" id="13"]
@@ -83,7 +84,7 @@ Vector2i(18, 15): ExtResource("campfire_scene")
 })
 villager_scene = ExtResource("villager_scene")
 quests = NodePath("Quests")
-buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("road_scene"), ExtResource("spirit_altar"), ExtResource("carrier_altar")])
+buildable_scenes = Array[PackedScene]([ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("15"), ExtResource("16"), ExtResource("20"), ExtResource("21"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("road_scene"), ExtResource("spirit_altar"), ExtResource("carrier_altar"), ExtResource("gemcutter_scene")])
 player = NodePath("Player")
 inventory = NodePath("Inventory")
 hud = NodePath("Hud")

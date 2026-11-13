@@ -231,6 +231,12 @@ Eau animée : 4 images Blender (`water(frame)`) où les rides et les
 teintes glissent sur un petit cercle, avec des reflets clairs sur les
 crêtes ; le sol les joue en boucle à 3 images/s (`Ground.water_fps`).
 
+Taille du cristal : atelier constructible (4 planches, 4 briques), dernier
+de la barre. Toutes les 10 s, il change 2 cristaux en une amulette de
+cristal, bijou plus fort que l'amulette du marchand (attaque +2, PV max +12).
+Établi de pierre, meule à manivelle et coupe de cristaux, et icône d'amulette
+au serti d'argent, tous rendus avec Blender.
+
 Lanternes et feu de camp : le village a deux réverbères de bois à
 lanterne de fer et un feu de camp entouré de pierres (Main.village_decor :
 case -> scène). Chacun a deux rendus Blender, éteint et allumé ; la nuit,

@@ -408,6 +408,52 @@ def stonecutter() -> None:
             box((-0.3 + 0.08 * layer, -0.32 + 0.17 * i + 0.08 * layer, 0.045 + 0.09 * layer), (0.15, 0.15, 0.08), brick)
 
 
+def gemcutter() -> None:
+    """Taille du cristal : établi de pierre, meule à manivelle, cristaux bruts, amulette sur un présentoir."""
+    rng = random.Random(83)
+    stone = bumpy(noisy_material("CutterStone", (0.34, 0.33, 0.33), (0.55, 0.53, 0.5), 10.0, 7.0), 9.0, 0.35)
+    top = wood("CutterTop", (0.3, 0.19, 0.1), (0.5, 0.34, 0.18))
+    for x, y in [(-0.3, -0.25), (-0.3, 0.25), (0.05, -0.25), (0.05, 0.25)]:
+        bevel(box((x, y, 0.17), (0.12, 0.12, 0.34), stone), 0.02)
+    bevel(box((-0.12, 0.0, 0.37), (0.6, 0.7, 0.06), top), 0.015)
+    # Meule verticale sur son bâti, manivelle de fer.
+    iron = material("CutterIron", (0.15, 0.15, 0.16), 0.4)
+    iron.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.8
+    for y in (-0.13, 0.13):
+        box((0.3, y, 0.22), (0.06, 0.04, 0.44), top)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.17, depth=0.09, location=(0.3, 0.0, 0.36),
+                                        rotation=(math.pi / 2, 0.0, 0.0))
+    bevel(add(bpy.context.object, stone), 0.015)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.015, depth=0.4, location=(0.3, 0.02, 0.36),
+                                        rotation=(math.pi / 2, 0.0, 0.0))
+    add(bpy.context.object, iron)
+    box((0.3, 0.22, 0.31), (0.025, 0.025, 0.12), iron)
+    # Cristaux bruts dans une coupe, éclats taillés posés à côté.
+    gem = glowing("CutterGem", (0.1, 0.65, 0.7), 0.5)
+    gem.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.05
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.11, depth=0.05, location=(-0.25, 0.15, 0.425))
+    add(bpy.context.object, wood("Bowl", (0.4, 0.25, 0.12), (0.58, 0.4, 0.22)))
+    for i in range(4):
+        a = i * math.pi / 2 + 0.4
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.035, depth=0.16,
+                                        location=(-0.25 + 0.04 * math.cos(a), 0.15 + 0.04 * math.sin(a), 0.5))
+        bpy.context.object.rotation_euler = (0.4 * math.cos(a), 0.4 * math.sin(a), 0.0)
+        add(bpy.context.object, gem)
+    for _ in range(3):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.03,
+                                              location=(rng.uniform(-0.05, 0.08), rng.uniform(-0.05, 0.2), 0.42))
+        add(bpy.context.object, gem)
+    # Présentoir : amulette d'argent au cristal.
+    silver = material("Silver", (0.8, 0.82, 0.86), 0.25)
+    silver.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0
+    box((-0.2, -0.2, 0.5), (0.03, 0.03, 0.2), top)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.007, location=(-0.2, -0.2, 0.53),
+                                     rotation=(math.pi / 2, 0.0, math.radians(45.0)))
+    add(bpy.context.object, silver)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.04, location=(-0.2, -0.2, 0.46))
+    add(bpy.context.object, gem).scale = (0.8, 0.8, 1.3)
+
+
 def chest() -> None:
     """Coffre de bois cerclé de fer, couvercle bombé, serrure dorée."""
     grain = wood("ChestWood", (0.4, 0.22, 0.1), (0.62, 0.38, 0.18))
@@ -1052,6 +1098,23 @@ def icon_amulet() -> None:
     gem.rotation_euler = (math.radians(60.0), 0.0, math.radians(30.0))
 
 
+def icon_crystal_amulet() -> None:
+    """Amulette de cristal : chaîne et serti d'argent, cristal turquoise taillé."""
+    silver = material("Silver", (0.8, 0.82, 0.86), 0.25)
+    silver.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1.0
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.25, minor_radius=0.012, location=(0.0, 0.0, 0.06))
+    add(bpy.context.object, silver)
+    gem = glowing("AmuletGem", (0.1, 0.65, 0.7), 0.8)
+    gem.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.05
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.1, minor_radius=0.02, location=(0.22, -0.12, 0.12),
+                                     rotation=(math.radians(60.0), 0.0, math.radians(30.0)))
+    add(bpy.context.object, silver)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, location=(0.22, -0.12, 0.12))
+    cut = add(bpy.context.object, gem)
+    cut.scale = (0.085, 0.085, 0.12)
+    cut.rotation_euler = (math.radians(60.0), 0.0, math.radians(30.0))
+
+
 def stripes(name: str, a: tuple, b: tuple, scale: float) -> bpy.types.Material:
     """Toile rayée : bandes nettes entre deux couleurs."""
     mat = fabric(name, a, a)
@@ -1119,7 +1182,7 @@ def icon_coin() -> None:
 
 ICONS = {"icons/piece": icon_coin, "icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
          "icons/mais": icon_corn, "icons/esprit": icon_spirit, "icons/epee": icon_sword, "icons/plastron": icon_breastplate,
-         "icons/amulette": icon_amulet, "icons/cristal": icon_crystal}
+         "icons/amulette": icon_amulet, "icons/amulette_cristal": icon_crystal_amulet, "icons/cristal": icon_crystal}
 ICON_SIZE = 128
 
 
@@ -1345,7 +1408,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
+    "sawmill": sawmill, "stonecutter": stonecutter, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,

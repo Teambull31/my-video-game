@@ -140,5 +140,5 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] S2. Ombres douces sous les personnages et les créatures.
 - [x] S3. Eau animée : reflets qui ondulent (plusieurs images Blender).
 - [x] S4. Lanternes et feux de camp décoratifs dans le village, allumés la nuit.
-- [ ] S5. Taille du cristal : un atelier qui change les cristaux en
+- [x] S5. Taille du cristal : un atelier qui change les cristaux en
       amulette de cristal (bijou rendu avec Blender).
