@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/generated/house.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/generated/fx/smoke.png" id="2"]
 
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
 points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
@@ -15,6 +16,14 @@ height = 128
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="smoke_fade"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="smoke_grow"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [node name="House" type="StaticBody2D"]
 
@@ -32,3 +41,26 @@ color = Color(1, 0.75, 0.4, 1)
 energy = 0.9
 texture = SubResource("glow")
 texture_scale = 4.0
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+position = Vector2(0, -218)
+amount = 8
+lifetime = 4.0
+preprocess = 4.0
+local_coords = false
+texture = ExtResource("2")
+emission_shape = 1
+emission_sphere_radius = 4.0
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(6, -4)
+initial_velocity_min = 14.0
+initial_velocity_max = 22.0
+angular_velocity_min = -20.0
+angular_velocity_max = 20.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.4
+scale_amount_max = 0.55
+scale_amount_curve = SubResource("smoke_grow")
+color_ramp = SubResource("smoke_fade")

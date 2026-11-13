@@ -1365,7 +1365,17 @@ def fx_firefly() -> None:
     smooth(add(bpy.context.object, glowing("FireflyGlow", (0.75, 1.0, 0.25), 1.2))).scale = (0.12, 0.16, 0.1)
 
 
-ICONS = {"fx/butterfly_0": fx_butterfly, "fx/butterfly_1": lambda: fx_butterfly(55.0), "fx/firefly": fx_firefly, "icons/piece": icon_coin, "icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
+def fx_smoke() -> None:
+    """Bouffée de fumée : boules grises douces agglutinées, plus claires sur le dessus."""
+    rng = random.Random(61)
+    puff = material("Smoke", (0.72, 0.72, 0.74), 1.0)
+    for _ in range(7):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10,
+                                             location=(rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), rng.uniform(0.05, 0.2)))
+        smooth(add(bpy.context.object, puff)).scale = (rng.uniform(0.1, 0.16),) * 3
+
+
+ICONS = {"fx/butterfly_0": fx_butterfly, "fx/butterfly_1": lambda: fx_butterfly(55.0), "fx/firefly": fx_firefly, "fx/smoke": fx_smoke, "icons/piece": icon_coin, "icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
          "icons/mais": icon_corn, "icons/esprit": icon_spirit, "icons/epee": icon_sword, "icons/plastron": icon_breastplate,
          "icons/amulette": icon_amulet, "icons/amulette_cristal": icon_crystal_amulet, "icons/cristal": icon_crystal}
 ICON_SIZE = 128

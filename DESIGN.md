@@ -248,6 +248,12 @@ forêt de l'est, toujours aux mêmes endroits (tirage fixé par terrain_seed).
 Aucun arbre ne repousse sur leur case. La nuit, l'image allumée (lamelles et
 points turquoise) et une lueur bleutée s'affichent. Rendus avec Blender.
 
+Fumée de cheminée : chaque maison du village (house.tscn) laisse monter
+du haut de sa cheminée (nœud Smoke, 218 px au-dessus du pied) 8 bouffées
+de fumée qui grossissent, tournent, dérivent au vent vers la droite et
+s'effacent en 4 s. La bouffée est une icône Blender (fx/smoke) : boules
+grises douces agglutinées.
+
 Lapins : 6 lapins (Main.rabbit_count) apparaissent sur des cases d'herbe
 libres hors de la forêt. Ils alternent pauses et petits bonds au hasard,
 contournent arbres, eau et bâtiments, et détalent à l'opposé du joueur

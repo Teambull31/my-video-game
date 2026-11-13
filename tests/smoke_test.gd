@@ -777,6 +777,13 @@ func _initialize() -> void:
 	gauge.update()
 	var village: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_check(village.build_village and village.merchant_scene != null and village.house_scene != null and village.villager_scene != null, "le monde a un village")
+	var house: Node2D = village.house_scene.instantiate()
+	var smoke := house.get_node("Smoke") as CPUParticles2D
+	# Le bas de la fumée doit sortir du haut de la cheminée, dans le sprite de la maison.
+	var chimney: Image = (house.get_node("Sprite") as Sprite2D).texture.get_image()
+	var top := Vector2i(128, 437) + Vector2i(smoke.position) + Vector2i(0, 6)
+	_check(smoke.emitting and smoke.texture != null and chimney.get_pixelv(top).a > 0.5 and chimney.get_pixelv(top - Vector2i(0, 14)).a < 0.5, "la fumée monte de la cheminée")
+	house.free()
 	var well_ok: bool = village.village_decor.values().any(func(scene: PackedScene) -> bool: return scene.resource_path.ends_with("well.tscn"))
 	var well: Node = (load("res://scenes/well.tscn") as PackedScene).instantiate()
 	_check(well_ok and well is StaticBody2D and (well.get_node("Sprite") as Sprite2D).texture != null, "le puits trône au cœur du village")

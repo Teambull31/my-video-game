@@ -157,4 +157,4 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] U2. Pont dans les deux sens : variante tournée, choisie selon l'eau voisine.
 - [x] U3. Lapins sauvages (Blender) qui gambadent dans les prés et fuient le joueur.
 - [x] U4. Clôture de bois constructible, bloquante, rendue avec Blender.
-- [ ] U5. Fumée qui monte des cheminées des maisons (particules, sprite Blender).
+- [x] U5. Fumée qui monte des cheminées des maisons (particules, sprite Blender).
