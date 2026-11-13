@@ -237,6 +237,12 @@ cristal, bijou plus fort que l'amulette du marchand (attaque +2, PV max +12).
 Établi de pierre, meule à manivelle et coupe de cristaux, et icône d'amulette
 au serti d'argent, tous rendus avec Blender.
 
+Pont : bâtiment constructible (6 planches), dernier de la barre, qui ne se
+pose que sur une case d'eau (Building.on_water) : il remplace l'eau et se
+traverse comme un chemin, ennemis compris. Le démolir rend les planches et
+remet l'eau. Tablier de planches inégales, poutres et garde-corps de rondins
+rendus avec Blender.
+
 Puits : au cœur du village (case 20,15, dans Main.village_decor), un puits
 de pierres maçonnées au toit de bardeaux, avec treuil, corde et seau, rendu
 avec Blender. Décor bloquant, sans usage pour l'instant.

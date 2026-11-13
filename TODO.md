@@ -146,7 +146,7 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 ## Suite : un village plus vivant
 
 - [x] T1. Puits de pierre au toit de bardeaux au cœur du village (Blender).
-- [ ] T2. Pont de bois constructible pour franchir l'eau (Blender).
+- [x] T2. Pont de bois constructible pour franchir l'eau (Blender).
 - [ ] T3. Lucioles la nuit, papillons le jour (petits sprites Blender).
 - [ ] T4. Rives de sable au bord de l'eau (transitions rendues avec Blender).
 - [ ] T5. Champignons lumineux dans la forêt de l'est, qui brillent la nuit.

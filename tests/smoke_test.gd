@@ -41,6 +41,23 @@ func _initialize() -> void:
 	_check(main._occupied.has(cell), "E ne démolit pas")
 	main._demolish()
 	_check(not main._occupied.has(cell) and inv.items[&"bois"] == 10, "démolir rembourse")
+	# Pont : seulement sur l'eau, praticable, démoli il rend l'eau.
+	main._build_index = 14
+	inv.add(&"planche", 6)
+	main._build()
+	_check(not main._occupied.has(cell) and inv.items[&"planche"] == 6, "pas de pont sur la terre ferme")
+	main._place(main.water_scene.instantiate(), cell)
+	_check(not main.is_walkable(cell), "l'eau bloque le passage")
+	main._build()
+	await process_frame
+	_check(main.building_at(cell) != null and main.building_at(cell).on_water and main.is_walkable(cell) and inv.items[&"planche"] == 0 and main.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Water")).is_empty(), "le pont remplace l'eau et se traverse")
+	main._demolish()
+	await process_frame
+	_check(main._is_open_water(cell) and not main.is_walkable(cell) and inv.items[&"planche"] == 6, "démolir le pont rend l'eau")
+	main._occupied[cell].free()
+	main._vacate(cell)
+	inv.spend({&"planche": 6} as Dictionary[StringName, int])
+	main._build_index = 0
 
 	# Craft : l'atelier améliore l'outil.
 	inv.add(&"pierre", 4)
@@ -300,7 +317,7 @@ func _initialize() -> void:
 	field._process(field.interval)
 	field._process(field.interval)
 	_check(inv.items.get(&"maïs", 0) == 2, "le champ produit seul")
-	var gemcutter: Processor = scenes[scenes.size() - 1].instantiate()
+	var gemcutter: Processor = scenes[13].instantiate()
 	main._add_building(gemcutter, Vector2i(3, 5))
 	inv.add(&"cristal", 3)
 	gemcutter._process(gemcutter.interval)

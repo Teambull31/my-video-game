@@ -21,6 +21,8 @@ const STORAGE_GROUP := &"storage"
 @export var comfort: int = 0
 ## Point de retour du joueur quand il est vaincu.
 @export var is_bed: bool = false
+## Se pose sur une case d'eau à la place de l'eau (pont), jamais sur la terre.
+@export var on_water: bool = false
 
 
 func _ready() -> void:

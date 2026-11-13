@@ -408,6 +408,27 @@ def stonecutter() -> None:
             box((-0.3 + 0.08 * layer, -0.32 + 0.17 * i + 0.08 * layer, 0.045 + 0.09 * layer), (0.15, 0.15, 0.08), brick)
 
 
+def bridge() -> None:
+    """Pont de bois sur une case d'eau : poutres, tablier de planches inégales, garde-corps bas."""
+    rng = random.Random(97)
+    beam_mat = wood("BridgeBeam", (0.22, 0.13, 0.06), (0.36, 0.23, 0.11))
+    for y in (-0.3, 0.3):
+        box((0.0, y, -0.02), (1.0, 0.1, 0.1), beam_mat)
+    planks = [wood(f"BridgePlank{i}", dark, light, 10.0) for i, (dark, light) in
+              enumerate([((0.36, 0.23, 0.11), (0.55, 0.38, 0.2)), ((0.3, 0.19, 0.09), (0.48, 0.32, 0.16))])]
+    for i in range(9):
+        x = -0.445 + 0.111 * i
+        plank = box((x, rng.uniform(-0.02, 0.02), 0.05 + rng.uniform(-0.006, 0.006)),
+                    (0.1, rng.uniform(0.78, 0.84), 0.035), planks[i % 2])
+        plank.rotation_euler = (rng.uniform(-0.02, 0.02), 0.0, rng.uniform(-0.03, 0.03))
+    post = wood("BridgePost", (0.26, 0.16, 0.08), (0.42, 0.28, 0.14))
+    bark, rings = log_materials()
+    for y in (-0.4, 0.4):
+        for x in (-0.44, 0.0, 0.44):
+            box((x, y, 0.15), (0.05, 0.05, 0.22), post)
+        log((0.0, y, 0.25), "x", 0.96, 0.025, bark, rings)
+
+
 def well() -> None:
     """Puits du village : margelle de pierres, eau sombre, toit de bardeaux sur deux poteaux, treuil et seau."""
     rng = random.Random(91)
@@ -1449,7 +1470,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter, "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
+    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,

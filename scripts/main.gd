@@ -203,11 +203,14 @@ func _load_building(entry: Variant) -> void:
 	if not (entry is Dictionary and entry.get("x") is float and entry.get("y") is float):
 		return
 	var cell := Vector2i(int(entry["x"]), int(entry["y"]))
-	if not is_in_grid(cell) or _occupied.has(cell):
+	if not is_in_grid(cell) or (_occupied.has(cell) and not _is_open_water(cell)):
 		return
 	for scene: PackedScene in buildable_scenes:
 		if scene.resource_path == entry.get("scene"):
 			var building := scene.instantiate() as Building
+			if building.on_water != _is_open_water(cell):
+				building.free()
+				return
 			_add_building(building, cell)
 			if entry.get("data") is Dictionary:
 				building.load_data(entry["data"])
@@ -326,14 +329,14 @@ func _demolish() -> void:
 		inventory.add(id, building.cost[id])
 	_vacate(cell)
 	building.queue_free()
+	if building.on_water:
+		_place(water_scene.instantiate(), cell)
 
 
 func _build() -> void:
 	var cell := player.target_cell()
-	if not _is_free(cell):
-		return
 	var building := buildable_scenes[_build_index].instantiate() as Building
-	if not inventory.spend(building.cost):
+	if not (_is_open_water(cell) if building.on_water else _is_free(cell)) or not inventory.spend(building.cost):
 		building.free()
 		return
 	_add_building(building, cell)
@@ -356,6 +359,8 @@ func _run_processor(processor: Processor) -> void:
 
 
 func _add_building(building: Building, cell: Vector2i) -> void:
+	if building.on_water and _is_open_water(cell):
+		_occupied[cell].queue_free()
 	if building is Processor:
 		(building as Processor).cycle_ready.connect(_run_processor)
 	if building is Chest:
@@ -474,6 +479,11 @@ func building_at(cell: Vector2i) -> Building:
 func is_walkable(cell: Vector2i) -> bool:
 	var building := building_at(cell)
 	return is_in_grid(cell) and (not _occupied.has(cell) or (building != null and building.walkable))
+
+
+## Case d'eau sans pont : un pont peut s'y poser.
+func _is_open_water(cell: Vector2i) -> bool:
+	return is_in_grid(cell) and _occupied.has(cell) and _occupied[cell].scene_file_path == water_scene.resource_path
 
 
 func _is_free(cell: Vector2i) -> bool:
