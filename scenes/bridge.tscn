@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/bridge.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/axis_building.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/generated/bridge.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/generated/bridge_y.png" id="3"]
 

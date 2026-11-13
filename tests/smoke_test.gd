@@ -53,7 +53,7 @@ func _initialize() -> void:
 		main._place(main.water_scene.instantiate(), cell + side)
 	main._build()
 	await process_frame
-	var bridge := main.building_at(cell) as Bridge
+	var bridge := main.building_at(cell) as AxisBuilding
 	_check(bridge.along_y and bridge.get_node("Sprite").texture == bridge.texture_along_y and bridge.save_data() == {"along_y": true}, "le pont se tourne en travers du courant")
 	for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0)]:
 		main._occupied[cell + side].free()
@@ -65,6 +65,19 @@ func _initialize() -> void:
 	main._occupied[cell].free()
 	main._vacate(cell)
 	inv.spend({&"planche": 6} as Dictionary[StringName, int])
+	# Clôture : bloque le passage et prolonge la clôture voisine.
+	main._build_index = 15
+	var below := cell + Vector2i(0, 1)
+	_check(main._is_free(below), "case libre pour la clôture voisine")
+	main._add_building(main.buildable_scenes[15].instantiate(), below)
+	inv.add(&"bois", 1)
+	main._build()
+	var fence := main.building_at(cell) as AxisBuilding
+	_check(fence != null and fence.display_name == "Clôture" and fence.along_y and not main.is_walkable(cell) and inv.items[&"bois"] == 10, "la clôture bloque et suit sa voisine")
+	main._demolish()
+	main.building_at(below).free()
+	main._vacate(below)
+	inv.spend({&"bois": 1} as Dictionary[StringName, int])
 	main._build_index = 0
 
 	# Craft : l'atelier améliore l'outil.

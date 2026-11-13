@@ -455,6 +455,28 @@ def bridge(along_y: bool = False) -> None:
         move_meshes(Matrix.Rotation(math.pi / 2, 4, "Z"))
 
 
+def fence(along_y: bool = False) -> None:
+    """Clôture de bois : deux piquets taillés en pointe, deux lisses de rondins qui courent
+    sur toute la case pour rejoindre la clôture voisine, touffes d'herbe au pied."""
+    rng = random.Random(33)
+    post = wood("FencePost", (0.3, 0.19, 0.09), (0.47, 0.31, 0.16))
+    for x in (-0.25, 0.25):
+        h = 0.5 + rng.uniform(-0.03, 0.03)
+        bevel(box((x, 0.0, h / 2.0), (0.08, 0.08, h), post, rot_z=rng.uniform(-8.0, 8.0)), 0.01)
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.057, depth=0.09, location=(x, 0.0, h + 0.045))
+        add(bpy.context.object, post).rotation_euler = (0.0, 0.0, math.radians(45.0))
+    bark, rings = log_materials()
+    for z in (0.2, 0.4):
+        log((0.0, 0.05, z), "x", 1.0, 0.03, bark, rings)
+    grass_mat = noisy_material("FenceGrass", (0.12, 0.28, 0.06), (0.25, 0.45, 0.12), 30.0, 4.0)
+    for x in (-0.25, 0.25):
+        blob((x + rng.uniform(-0.05, 0.05), rng.uniform(-0.06, 0.06), 0.01), (0.08, 0.06, 0.04), grass_mat, rng, 0.35)
+    if along_y:
+        move_meshes(Matrix.Rotation(math.pi / 2, 4, "Z"))
+    bpy.ops.mesh.primitive_circle_add(vertices=32, radius=0.7, fill_type="NGON")
+    bpy.context.object.is_shadow_catcher = True
+
+
 def move_meshes(transform: Matrix) -> None:
     """Déplace tous les objets maillés d'un bloc (rotation autour de l'origine…) ; le soleil reste fixe."""
     bpy.context.view_layer.update()  # sinon matrix_world ignore les échelles et rotations posées juste avant
@@ -1603,7 +1625,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "sand_0": lambda: sand(0), "sand_1": lambda: sand(1), "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "bridge_y": lambda: bridge(True), "rabbit_0": lambda: rabbit(False), "rabbit_1": lambda: rabbit(True), "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
+    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "bridge_y": lambda: bridge(True), "fence": fence, "fence_y": lambda: fence(True), "rabbit_0": lambda: rabbit(False), "rabbit_1": lambda: rabbit(True), "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "glow_mushrooms": lambda: glow_mushrooms(False), "glow_mushrooms_lit": lambda: glow_mushrooms(True), "decor/pebbles": decor_pebbles,

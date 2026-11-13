@@ -348,8 +348,11 @@ func _build() -> void:
 	if not (_is_open_water(cell) if building.on_water else _is_free(cell)) or not inventory.spend(building.cost):
 		building.free()
 		return
-	if building is Bridge:
-		(building as Bridge).set_along_y(_water_on_axis(cell) > _water_on_axis(cell, Vector2i(0, 1)))
+	if building is AxisBuilding:
+		# Pont : en travers du courant. Clôture : dans le prolongement des clôtures voisines.
+		var y := Vector2i(0, 1)
+		(building as AxisBuilding).set_along_y(_water_on_axis(cell) > _water_on_axis(cell, y) if building.on_water
+				else _same_on_axis(cell, building, y) > _same_on_axis(cell, building))
 	_add_building(building, cell)
 	Sfx.play(&"build")
 	building_built.emit(building)
@@ -538,6 +541,15 @@ func _is_open_water(cell: Vector2i) -> bool:
 ## Cases d'eau libre voisines de la case selon un axe (0 à 2) : le pont enjambe l'axe le moins mouillé.
 func _water_on_axis(cell: Vector2i, axis: Vector2i = Vector2i(1, 0)) -> int:
 	return int(_is_open_water(cell + axis)) + int(_is_open_water(cell - axis))
+
+
+## Voisins de la case selon un axe (0 à 2) qui sont le même bâtiment que building.
+func _same_on_axis(cell: Vector2i, building: Building, axis: Vector2i = Vector2i(1, 0)) -> int:
+	var count := 0
+	for neighbour: Vector2i in [cell + axis, cell - axis]:
+		var other := building_at(neighbour)
+		count += int(other != null and other.scene_file_path == building.scene_file_path)
+	return count
 
 
 func _is_free(cell: Vector2i) -> bool:

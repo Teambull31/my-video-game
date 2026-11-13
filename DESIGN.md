@@ -271,7 +271,13 @@ remet l'eau. Tablier de planches inégales, poutres et garde-corps de rondins
 rendus avec Blender. Le tablier enjambe l'axe de la grille le moins
 mouillé : avec de l'eau des deux côtés en x, il se pose en travers selon y
 (sprite bridge_y, même pont tourné d'un quart de tour dans Blender, soleil
-fixe). L'orientation est sauvegardée avec le pont.
+fixe). L'orientation est sauvegardée avec le pont (AxisBuilding).
+
+Clôture : bâtiment constructible (1 bois), dernier de la barre, qui bloque
+le passage sans fermer de pièce. Deux piquets taillés en pointe et deux
+lisses de rondins qui courent sur toute la case, si bien que les clôtures
+voisines se rejoignent. Comme le pont, c'est un AxisBuilding : elle suit
+l'axe où elle a le plus de clôtures voisines (sprite fence ou fence_y).
 
 Puits : au cœur du village (case 20,15, dans Main.village_decor), un puits
 de pierres maçonnées au toit de bardeaux, avec treuil, corde et seau, rendu

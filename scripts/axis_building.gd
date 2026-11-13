@@ -1,14 +1,14 @@
-class_name Bridge
+class_name AxisBuilding
 extends Building
-## Pont : son tablier enjambe l'eau selon l'axe x ou y de la grille.
+## Bâtiment orienté selon l'axe x ou y de la grille (pont, clôture).
 
-## Sprite du pont tourné d'un quart de tour (tablier selon l'axe y).
+## Sprite tourné d'un quart de tour (selon l'axe y).
 @export var texture_along_y: Texture2D
 
 var along_y: bool = false
 
 
-## Oriente le tablier : vers la terre ferme, perpendiculaire au courant.
+## Choisit l'axe ; Main le décide à la construction, la sauvegarde le garde.
 func set_along_y(value: bool) -> void:
 	along_y = value
 	if along_y:
