@@ -250,7 +250,9 @@ points turquoise) et une lueur bleutée s'affichent. Rendus avec Blender.
 
 Papillons et lucioles : la scène ambient.tscn, enfant du joueur, sème autour
 de lui des particules (CPUParticles2D en coordonnées du monde) : 8 papillons
-orangés le jour (groupe day_life), 28 lucioles qui clignotent en lumière
+orangés le jour (groupe day_life) qui battent des ailes (bande de 2 images,
+ailes à plat et relevées, collée par tools/make_strip.py ; 30 à 45 battements
+par vie de 9 s), 28 lucioles qui clignotent en lumière
 additive la nuit (groupe night_lights). Les deux insectes sont rendus avec
 Blender (fx/butterfly, fx/firefly).
 

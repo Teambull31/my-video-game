@@ -150,3 +150,11 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] T3. Lucioles la nuit, papillons le jour (petits sprites Blender).
 - [x] T4. Rives de sable au bord de l'eau (transitions rendues avec Blender).
 - [x] T5. Champignons lumineux dans la forêt de l'est, qui brillent la nuit.
+
+## Suite : la nature s'anime
+
+- [x] U1. Papillons qui battent des ailes (2 images Blender en bande).
+- [ ] U2. Pont dans les deux sens : variante tournée, choisie selon l'eau voisine.
+- [ ] U3. Lapins sauvages (Blender) qui gambadent dans les prés et fuient le joueur.
+- [ ] U4. Clôture de bois constructible, bloquante, rendue avec Blender.
+- [ ] U5. Fumée qui monte des cheminées des maisons (particules, sprite Blender).

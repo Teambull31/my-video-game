@@ -911,6 +911,9 @@ func _initialize() -> void:
 	_check(not fire.get_node("Lit").visible and fire.get_node("Sprite").visible, "le feu de camp est éteint le jour")
 	var ambient: Node = main.get_node("Player/Ambient")
 	_check(ambient.get_node("Butterflies").visible and not ambient.get_node("Fireflies").visible, "papillons le jour, pas de lucioles")
+	var flutter: CPUParticles2D = ambient.get_node("Butterflies")
+	var flap := flutter.material as CanvasItemMaterial
+	_check(flap != null and flap.particles_animation and flap.particles_anim_h_frames == 2 and flutter.texture.get_width() == 2 * flutter.texture.get_height() and flutter.anim_speed_min > 0.0, "les papillons battent des ailes")
 	sky.advance(0.45)
 	_check(sky.is_night() and sky.color.v < 0.7 and lamp.get_node("NightGlow").visible, "la nuit assombrit le monde et allume les lampes")
 	_check(fire.get_node("Lit").visible and fire.get_node("NightGlow").visible and main.village_decor.size() >= 3, "la nuit, les feux et lanternes du village s'allument")

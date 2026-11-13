@@ -14,10 +14,17 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.15, 1, 1, 1, 1, 1, 
 [sub_resource type="CanvasItemMaterial" id="additive"]
 blend_mode = 1
 
+[sub_resource type="CanvasItemMaterial" id="flap"]
+particles_animation = true
+particles_anim_h_frames = 2
+particles_anim_v_frames = 1
+particles_anim_loop = true
+
 [node name="Ambient" type="Node2D"]
 z_index = 2
 
 [node name="Butterflies" type="CPUParticles2D" parent="." groups=["day_life"]]
+material = SubResource("flap")
 amount = 8
 lifetime = 9.0
 preprocess = 9.0
@@ -39,6 +46,8 @@ scale_amount_max = 0.3
 color_ramp = SubResource("fade")
 hue_variation_min = -0.08
 hue_variation_max = 0.08
+anim_speed_min = 30.0
+anim_speed_max = 45.0
 
 [node name="Fireflies" type="CPUParticles2D" parent="." groups=["night_lights"]]
 visible = false
