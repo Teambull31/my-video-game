@@ -65,18 +65,25 @@ func _initialize() -> void:
 	main._occupied[cell].free()
 	main._vacate(cell)
 	inv.spend({&"planche": 6} as Dictionary[StringName, int])
-	# Clôture : bloque le passage et prolonge la clôture voisine.
+	# Clôture : bloque le passage, et chaque clôture tend un bras vers ses voisines (angle ici).
 	main._build_index = 15
 	var below := cell + Vector2i(0, 1)
-	_check(main._is_free(below), "case libre pour la clôture voisine")
+	var right := cell + Vector2i(1, 0)
+	_check(main._is_free(below) and main._is_free(right), "cases libres pour les clôtures voisines")
 	main._add_building(main.buildable_scenes[15].instantiate(), below)
+	var lone := main.building_at(below) as Fence
+	_check(lone.get_node("Arm0").visible and lone.get_node("Arm2").visible and not lone.get_node("Arm3").visible, "une clôture seule est droite")
+	main._add_building(main.buildable_scenes[15].instantiate(), right)
 	inv.add(&"bois", 1)
 	main._build()
-	var fence := main.building_at(cell) as AxisBuilding
-	_check(fence != null and fence.display_name == "Clôture" and fence.along_y and not main.is_walkable(cell) and inv.items[&"bois"] == 10, "la clôture bloque et suit sa voisine")
+	var corner := main.building_at(cell) as Fence
+	var arms: Array = range(4).map(func(i: int) -> bool: return corner.get_node("Arm%d" % i).visible)
+	_check(corner != null and arms == [true, false, false, true] and lone.get_node("Arm1").visible and not lone.get_node("Arm0").visible and not main.is_walkable(cell) and inv.items[&"bois"] == 10, "la clôture bloque et fait l'angle avec ses voisines")
 	main._demolish()
-	main.building_at(below).free()
-	main._vacate(below)
+	_check(not lone.get_node("Arm1").visible and lone.get_node("Arm0").visible, "démolir une clôture redresse sa voisine")
+	for c: Vector2i in [below, right]:
+		main.building_at(c).free()
+		main._vacate(c)
 	inv.spend({&"bois": 1} as Dictionary[StringName, int])
 	main._build_index = 0
 

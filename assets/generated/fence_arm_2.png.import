@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8ehjb70kfo3k"
-path="res://.godot/imported/fence.png-7a508459a68e238b5f515895c3092bfb.ctex"
+uid="uid://rvacv4oxdtyn"
+path="res://.godot/imported/fence_arm_2.png-1c562c08e62b19c77c8a9375047fe404.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/generated/fence.png"
-dest_files=["res://.godot/imported/fence.png-7a508459a68e238b5f515895c3092bfb.ctex"]
+source_file="res://assets/generated/fence_arm_2.png"
+dest_files=["res://.godot/imported/fence_arm_2.png-1c562c08e62b19c77c8a9375047fe404.ctex"]
 
 [params]
 

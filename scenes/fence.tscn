@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/axis_building.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/generated/fence.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/generated/fence_y.png" id="3"]
+[ext_resource type="Script" path="res://scripts/fence.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/generated/fence_post.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/generated/fence_arm_0.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/generated/fence_arm_1.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/generated/fence_arm_2.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/generated/fence_arm_3.png" id="6"]
 
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
 points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
@@ -13,10 +16,27 @@ display_name = "Clôture"
 cost = Dictionary[StringName, int]({
 &"bois": 1
 })
-texture_along_y = ExtResource("3")
+
+[node name="Arm1" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("4")
+offset = Vector2(0, -181)
+
+[node name="Arm2" type="Sprite2D" parent="."]
+texture = ExtResource("5")
+offset = Vector2(0, -181)
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2")
+offset = Vector2(0, -181)
+
+[node name="Arm0" type="Sprite2D" parent="."]
+texture = ExtResource("3")
+offset = Vector2(0, -181)
+
+[node name="Arm3" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("6")
 offset = Vector2(0, -181)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

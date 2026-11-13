@@ -158,3 +158,11 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] U3. Lapins sauvages (Blender) qui gambadent dans les prés et fuient le joueur.
 - [x] U4. Clôture de bois constructible, bloquante, rendue avec Blender.
 - [x] U5. Fumée qui monte des cheminées des maisons (particules, sprite Blender).
+
+## Suite : un monde plus habité
+
+- [x] V1. Angles de clôture : piquet central et demi-lisses vers chaque voisine (Blender).
+- [ ] V2. Canards (Blender) qui nagent sur l'eau et s'envolent à l'approche du joueur.
+- [ ] V3. Moulin à vent décoratif au village, ailes qui tournent (Blender, plusieurs angles).
+- [ ] V4. Pluie de temps en temps : gouttes Blender, ciel assombri, flaques sur le sol.
+- [ ] V5. Épouvantail (Blender) près des champs, qui éloigne les corbeaux… et les lapins.

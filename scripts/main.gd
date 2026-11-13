@@ -338,6 +338,8 @@ func _demolish() -> void:
 		inventory.add(id, building.cost[id])
 	_vacate(cell)
 	building.queue_free()
+	if building is Fence:
+		_link_fences(cell)
 	if building.on_water:
 		_place(water_scene.instantiate(), cell)
 
@@ -349,10 +351,8 @@ func _build() -> void:
 		building.free()
 		return
 	if building is AxisBuilding:
-		# Pont : en travers du courant. Clôture : dans le prolongement des clôtures voisines.
-		var y := Vector2i(0, 1)
-		(building as AxisBuilding).set_along_y(_water_on_axis(cell) > _water_on_axis(cell, y) if building.on_water
-				else _same_on_axis(cell, building, y) > _same_on_axis(cell, building))
+		# Pont : en travers du courant.
+		(building as AxisBuilding).set_along_y(_water_on_axis(cell) > _water_on_axis(cell, Vector2i(0, 1)))
 	_add_building(building, cell)
 	Sfx.play(&"build")
 	building_built.emit(building)
@@ -383,6 +383,8 @@ func _add_building(building: Building, cell: Vector2i) -> void:
 		(building as Altar).delivered.connect(inventory.add)
 		(building as Altar).delivered.connect(func(_id: StringName, amount: int) -> void: materials_delivered.emit(amount))
 	_place(building, cell)
+	if building is Fence:
+		_link_fences(cell)
 	if building.is_bed:
 		home_set.emit(building.position)
 
@@ -543,13 +545,17 @@ func _water_on_axis(cell: Vector2i, axis: Vector2i = Vector2i(1, 0)) -> int:
 	return int(_is_open_water(cell + axis)) + int(_is_open_water(cell - axis))
 
 
-## Voisins de la case selon un axe (0 à 2) qui sont le même bâtiment que building.
-func _same_on_axis(cell: Vector2i, building: Building, axis: Vector2i = Vector2i(1, 0)) -> int:
-	var count := 0
-	for neighbour: Vector2i in [cell + axis, cell - axis]:
-		var other := building_at(neighbour)
-		count += int(other != null and other.scene_file_path == building.scene_file_path)
-	return count
+## Relie la clôture de la case et ses voisines : chacune montre un bras vers chaque clôture voisine.
+func _link_fences(cell: Vector2i) -> void:
+	for target: Vector2i in [cell] + Fence.ARM_DIRS.map(func(d: Vector2i) -> Vector2i: return cell + d):
+		var fence := building_at(target) as Fence
+		if fence == null:
+			continue
+		var neighbours: Array[Vector2i] = []
+		for d: Vector2i in Fence.ARM_DIRS:
+			if building_at(target + d) is Fence:
+				neighbours.append(d)
+		fence.link(neighbours)
 
 
 func _is_free(cell: Vector2i) -> bool:

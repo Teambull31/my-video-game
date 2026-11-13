@@ -280,10 +280,12 @@ mouillé : avec de l'eau des deux côtés en x, il se pose en travers selon y
 fixe). L'orientation est sauvegardée avec le pont (AxisBuilding).
 
 Clôture : bâtiment constructible (1 bois), dernier de la barre, qui bloque
-le passage sans fermer de pièce. Deux piquets taillés en pointe et deux
-lisses de rondins qui courent sur toute la case, si bien que les clôtures
-voisines se rejoignent. Comme le pont, c'est un AxisBuilding : elle suit
-l'axe où elle a le plus de clôtures voisines (sprite fence ou fence_y).
+le passage sans fermer de pièce. Un piquet central taillé en pointe et une
+demi-lisse de rondins vers chaque clôture voisine (sprites fence_post et
+fence_arm_0 à 3, rendus avec Blender, empilés bras arrière, piquet, bras
+avant) : lignes droites, angles, T et croix se raccordent seuls. Main
+relie la clôture et ses voisines à la pose et à la démolition. Seule, elle
+reste droite selon x.
 
 Puits : au cœur du village (case 20,15, dans Main.village_decor), un puits
 de pierres maçonnées au toit de bardeaux, avec treuil, corde et seau, rendu
