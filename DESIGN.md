@@ -237,6 +237,12 @@ cristal, bijou plus fort que l'amulette du marchand (attaque +2, PV max +12).
 Établi de pierre, meule à manivelle et coupe de cristaux, et icône d'amulette
 au serti d'argent, tous rendus avec Blender.
 
+Papillons et lucioles : la scène ambient.tscn, enfant du joueur, sème autour
+de lui des particules (CPUParticles2D en coordonnées du monde) : 8 papillons
+orangés le jour (groupe day_life), 28 lucioles qui clignotent en lumière
+additive la nuit (groupe night_lights). Les deux insectes sont rendus avec
+Blender (fx/butterfly, fx/firefly).
+
 Pont : bâtiment constructible (6 planches), dernier de la barre, qui ne se
 pose que sur une case d'eau (Building.on_water) : il remplace l'eau et se
 traverse comme un chemin, ennemis compris. Le démolir rend les planches et

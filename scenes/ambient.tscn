@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/generated/fx/butterfly.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/generated/fx/firefly.png" id="2"]
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="blink"]
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.15, 1, 1, 1, 1, 1, 1, 1, 0.2, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="additive"]
+blend_mode = 1
+
+[node name="Ambient" type="Node2D"]
+z_index = 2
+
+[node name="Butterflies" type="CPUParticles2D" parent="." groups=["day_life"]]
+amount = 8
+lifetime = 9.0
+preprocess = 9.0
+local_coords = false
+texture = ExtResource("1")
+emission_shape = 3
+emission_rect_extents = Vector2(900, 550)
+direction = Vector2(1, 0)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 45.0
+angular_velocity_min = -30.0
+angular_velocity_max = 30.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.2
+scale_amount_max = 0.3
+color_ramp = SubResource("fade")
+hue_variation_min = -0.08
+hue_variation_max = 0.08
+
+[node name="Fireflies" type="CPUParticles2D" parent="." groups=["night_lights"]]
+visible = false
+material = SubResource("additive")
+amount = 28
+lifetime = 6.0
+preprocess = 6.0
+local_coords = false
+texture = ExtResource("2")
+emission_shape = 3
+emission_rect_extents = Vector2(900, 550)
+direction = Vector2(1, 0)
+spread = 180.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 6.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.12
+scale_amount_max = 0.2
+color_ramp = SubResource("blink")

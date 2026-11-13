@@ -1242,7 +1242,34 @@ def icon_coin() -> None:
         bevel(coin, 0.012, 3)
 
 
-ICONS = {"icons/piece": icon_coin, "icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
+def fx_butterfly() -> None:
+    """Papillon vu de haut : corps sombre, quatre ailes orangées bordées de noir, ocelles blancs."""
+    body = material("ButterflyBody", (0.05, 0.04, 0.04), 0.6)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, location=(0.0, 0.0, 0.1))
+    smooth(add(bpy.context.object, body)).scale = (0.03, 0.2, 0.03)
+    edge = material("WingEdge", (0.03, 0.02, 0.02), 0.7)
+    wing = material("Wing", (0.95, 0.45, 0.08), 0.6)
+    spot = material("WingSpot", (0.95, 0.93, 0.85), 0.6)
+    for side in (-1.0, 1.0):
+        for y, size, turn in ((0.08, (0.22, 0.15), 25.0), (-0.1, (0.15, 0.11), -20.0)):
+            x = side * size[0] * 0.85
+            for mat, grow, z in ((edge, 1.0, 0.1), (wing, 0.8, 0.106)):
+                bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1.0, depth=0.01, location=(x, y, z),
+                                                    rotation=(0.0, 0.0, side * math.radians(turn)))
+                add(bpy.context.object, mat).scale = (size[0] * grow, size[1] * grow, 1.0)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.028, depth=0.01, location=(x * 1.35, y, 0.112))
+            add(bpy.context.object, spot)
+
+
+def fx_firefly() -> None:
+    """Luciole : petit corps sombre, abdomen qui luit vert-jaune."""
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, location=(0.0, 0.08, 0.1))
+    smooth(add(bpy.context.object, material("FireflyBody", (0.06, 0.05, 0.03), 0.6))).scale = (0.07, 0.1, 0.06)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, location=(0.0, -0.1, 0.1))
+    smooth(add(bpy.context.object, glowing("FireflyGlow", (0.75, 1.0, 0.25), 1.2))).scale = (0.12, 0.16, 0.1)
+
+
+ICONS = {"fx/butterfly": fx_butterfly, "fx/firefly": fx_firefly, "icons/piece": icon_coin, "icons/bois": icon_wood, "icons/pierre": icon_stone, "icons/planche": icon_plank, "icons/brique": icon_brick,
          "icons/mais": icon_corn, "icons/esprit": icon_spirit, "icons/epee": icon_sword, "icons/plastron": icon_breastplate,
          "icons/amulette": icon_amulet, "icons/amulette_cristal": icon_crystal_amulet, "icons/cristal": icon_crystal}
 ICON_SIZE = 128

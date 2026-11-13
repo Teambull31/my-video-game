@@ -4,6 +4,8 @@ extends CanvasModulate
 
 ## Lumières (PointLight2D) allumées de nuit seulement.
 const NIGHT_LIGHTS := &"night_lights"
+## Vie de jour (papillons) : visible le jour seulement.
+const DAY_LIFE := &"day_life"
 
 ## Durée d'une journée complète, en secondes.
 @export var day_length: float = 360.0
@@ -44,6 +46,8 @@ func _refresh() -> void:
 	color = tint.sample(time)
 	for light: Node in get_tree().get_nodes_in_group(NIGHT_LIGHTS):
 		(light as CanvasItem).visible = is_night()
+	for life: Node in get_tree().get_nodes_in_group(DAY_LIFE):
+		(life as CanvasItem).visible = not is_night()
 	hud.show_clock("Jour %d, %02d h%s" % [day, int(time * 24.0), "  (nuit)" if is_night() else ""])
 
 
