@@ -254,6 +254,15 @@ de fumée qui grossissent, tournent, dérivent au vent vers la droite et
 s'effacent en 4 s. La bouffée est une icône Blender (fx/smoke) : boules
 grises douces agglutinées.
 
+Canards : 5 canards (Main.duck_count) apparaissent sur des cases d'eau
+libre tirées au hasard. Ils alternent pauses et nages lentes, et font
+demi-tour à la rive ou devant un pont. Quand le joueur passe à moins de
+230 px (Duck.flee_radius), ils s'envolent à l'opposé en battant des ailes,
+montent, s'effacent, puis reviennent se poser au même endroit 6 à 12 s
+plus tard, une fois le joueur éloigné. Sprite Blender en bande de trois
+images (nage dans un anneau de rides, ailes levées, ailes étendues),
+retourné selon la direction. Non sauvegardés.
+
 Lapins : 6 lapins (Main.rabbit_count) apparaissent sur des cases d'herbe
 libres hors de la forêt. Ils alternent pauses et petits bonds au hasard,
 contournent arbres, eau et bâtiments, et détalent à l'opposé du joueur

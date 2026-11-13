@@ -487,6 +487,49 @@ def move_meshes(transform: Matrix) -> None:
             obj.matrix_world = transform @ obj.matrix_world
 
 
+def duck(wings: float | None = None) -> None:
+    """Canard tourné vers la droite de l'écran : corps brun, tête verte, collier blanc, bec jaune.
+    wings None : il nage, ailes repliées, dans un anneau de rides. Sinon il vole, ailes étendues
+    et relevées de wings degrés (négatif : abaissées)."""
+    body = noisy_material("DuckBody", (0.4, 0.3, 0.2), (0.62, 0.5, 0.36), 30.0, 3.0)
+    head = material("DuckHead", (0.04, 0.3, 0.16), 0.35)
+    white = material("DuckWhite", (0.9, 0.9, 0.86), 0.8)
+    beak = material("DuckBeak", (0.95, 0.65, 0.1), 0.5)
+    wing_mat = noisy_material("DuckWing", (0.26, 0.2, 0.14), (0.44, 0.35, 0.26), 40.0, 5.0)
+    dark = material("DuckEye", (0.02, 0.02, 0.02), 0.2)
+
+    def sphere(location: tuple, scale: tuple, mat: bpy.types.Material, rot: tuple = (0.0, 0.0, 0.0)) -> bpy.types.Object:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, location=location)
+        obj = smooth(add(bpy.context.object, mat))
+        obj.scale, obj.rotation_euler = scale, rot
+        return obj
+
+    sphere((0.0, 0.0, 0.05), (0.12, 0.075, 0.06), body)
+    sphere((-0.12, 0.0, 0.08), (0.05, 0.035, 0.02), white, (0.0, 0.5, 0.0))
+    sphere((0.08, 0.0, 0.07), (0.05, 0.05, 0.05), white)
+    sphere((0.1, 0.0, 0.115), (0.03, 0.03, 0.035), white)
+    sphere((0.11, 0.0, 0.16), (0.045, 0.04, 0.04), head)
+    sphere((0.165, 0.0, 0.15), (0.035, 0.022, 0.01), beak)
+    for side in (-1, 1):
+        sphere((0.13, 0.034 * side, 0.17), (0.008, 0.006, 0.008), dark)
+        if wings is None:
+            sphere((-0.02, 0.06 * side, 0.07), (0.1, 0.02, 0.04), wing_mat)
+        else:
+            # Aile étendue : pivot à l'épaule, deux plumes plates, miroir blanc au milieu.
+            pivot = joint(None, (0.0, 0.05 * side, 0.08))
+            pivot.rotation_euler = (math.radians(wings * side), 0.0, 0.0)
+            for y, size, mat in ((0.1, (0.07, 0.1, 0.008), wing_mat), (0.22, (0.05, 0.07, 0.006), wing_mat),
+                                 (0.15, (0.03, 0.025, 0.009), white)):
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6)
+                feather = part(pivot, add(bpy.context.object, mat))
+                feather.location, feather.scale = (-0.01, y * side, 0.0), size
+    if wings is None:
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.008, location=(0.0, 0.0, 0.0))
+        ring = smooth(add(bpy.context.object, material("DuckRipple", (0.75, 0.9, 0.98), 0.2)))
+        ring.scale = (1.0, 0.75, 0.5)
+    move_meshes(Matrix.Rotation(math.radians(45.0), 4, "Z"))
+
+
 def rabbit(hop: bool) -> None:
     """Lapin des prés, tourné vers la droite de l'écran : corps rond, grandes oreilles, queue blanche.
     hop : bond, corps relevé et cabré, pattes arrière tendues."""
@@ -1637,7 +1680,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "sand_0": lambda: sand(0), "sand_1": lambda: sand(1), "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "bridge_y": lambda: bridge(True), "fence_post": fence_post, **{f"fence_arm_{k}": (lambda k=k: fence_arm(k)) for k in range(4)}, "rabbit_0": lambda: rabbit(False), "rabbit_1": lambda: rabbit(True), "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
+    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "bridge_y": lambda: bridge(True), "fence_post": fence_post, **{f"fence_arm_{k}": (lambda k=k: fence_arm(k)) for k in range(4)}, "duck_0": duck, "duck_1": lambda: duck(60.0), "duck_2": lambda: duck(-10.0), "rabbit_0": lambda: rabbit(False), "rabbit_1": lambda: rabbit(True), "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "glow_mushrooms": lambda: glow_mushrooms(False), "glow_mushrooms_lit": lambda: glow_mushrooms(True), "decor/pebbles": decor_pebbles,

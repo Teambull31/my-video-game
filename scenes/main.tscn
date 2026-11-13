@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" path="res://assets/generated/sand_0.png" id="sand_0"]
 [ext_resource type="PackedScene" path="res://scenes/glow_mushrooms.tscn" id="glow_mushroom_scene"]
 [ext_resource type="PackedScene" path="res://scenes/rabbit.tscn" id="rabbit_scene"]
+[ext_resource type="PackedScene" path="res://scenes/duck.tscn" id="duck_scene"]
 [ext_resource type="PackedScene" path="res://scenes/fence.tscn" id="fence_scene"]
 [ext_resource type="Texture2D" path="res://assets/generated/sand_1.png" id="sand_1"]
 [ext_resource type="Texture2D" path="res://assets/generated/grass_0.png" id="11"]
@@ -87,6 +88,7 @@ merchant_scene = ExtResource("merchant_scene")
 house_scene = ExtResource("house_scene")
 glow_mushroom_scene = ExtResource("glow_mushroom_scene")
 rabbit_scene = ExtResource("rabbit_scene")
+duck_scene = ExtResource("duck_scene")
 village_decor = Dictionary[Vector2i, PackedScene]({
 Vector2i(16, 13): ExtResource("lantern_scene"),
 Vector2i(20, 12): ExtResource("lantern_scene"),

@@ -48,6 +48,8 @@ const PERSIST_GROUP := &"persist"
 @export var glow_mushroom_count: int = 14
 @export var rabbit_scene: PackedScene
 @export var rabbit_count: int = 6
+@export var duck_scene: PackedScene
+@export var duck_count: int = 5
 @export_group("")
 @export_group("Village")
 ## Faux : ni marchand, ni maisons, ni villageois (tests).
@@ -122,6 +124,7 @@ func _ready() -> void:
 		_spawn_resource()
 	_spawn_glow_mushrooms()
 	_spawn_rabbits()
+	_spawn_ducks()
 	# Tirages en trop : une partie tombe sur des cases prises.
 	for i in forest_max * 3:
 		_spawn_forest()
@@ -456,6 +459,20 @@ func _spawn_rabbits() -> void:
 		rabbit.position = Iso.cell_center(cell)
 		add_child(rabbit)
 		spawned += 1
+
+
+## Canards sur des cases d'eau libre tirées au hasard, un par case au plus.
+func _spawn_ducks() -> void:
+	if duck_scene == null:
+		return
+	var waters: Array = _occupied.keys().filter(_is_open_water)
+	waters.shuffle()
+	for cell: Vector2i in waters.slice(0, duck_count):
+		var duck := duck_scene.instantiate() as Duck
+		duck.player = player
+		duck.can_swim = _is_open_water
+		duck.position = Iso.cell_center(cell)
+		add_child(duck)
 
 
 func _on_depleted(cell: Vector2i) -> void:

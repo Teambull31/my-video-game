@@ -917,6 +917,40 @@ func _initialize() -> void:
 	_check(rabbits_ok and bunny.position.x > main.player.position.x + 100.0 and not bunny._sprite.flip_h, "les lapins des prés fuient le joueur")
 	for rabbit: Node in rabbits:
 		rabbit.free()
+	# Canards : posés sur l'eau, ils s'envolent à l'approche du joueur puis reviennent.
+	var pond: Array[Vector2i] = [Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 3)]
+	for pond_cell: Vector2i in pond:
+		main._place(main.water_scene.instantiate(), pond_cell)
+	for old_duck: Node in main.get_children().filter(func(n: Node) -> bool: return n is Duck):
+		old_duck.free()
+	main._spawn_ducks()
+	var ducks: Array[Node] = main.get_children().filter(func(n: Node) -> bool: return n is Duck)
+	var ducks_ok: bool = ducks.size() >= pond.size() and ducks.size() <= main.duck_count
+	for duck_node: Node in ducks:
+		ducks_ok = ducks_ok and main._is_open_water(Vector2i(Iso.world_to_grid(duck_node.position).floor()))
+	var duck := ducks[0] as Duck
+	var duck_home := duck.position
+	var hero_spot: Vector2 = main.player.position
+	main.player.position = duck_home - Vector2(60.0, 0.0)
+	for i in 4:
+		duck._physics_process(0.05)
+	_check(ducks_ok and duck.state == Duck.State.FLY and duck._sprite.frame > 0 and duck._sprite.position.y < 0.0 and duck.position.x > duck_home.x, "les canards nagent sur l'eau et s'envolent devant le joueur")
+	for i in 50:
+		duck._physics_process(0.05)
+	var gone := duck.state == Duck.State.AWAY and not duck.visible
+	main.player.position = duck_home - Vector2(60.0, 0.0)
+	duck._timer = 0.0
+	duck._physics_process(0.05)
+	gone = gone and duck.state == Duck.State.AWAY
+	main.player.position = duck_home + Vector2(2.0 * duck.flee_radius, 0.0)
+	duck._physics_process(0.05)
+	_check(gone and duck.state == Duck.State.SWIM and duck.visible and duck.position == duck_home and duck._sprite.frame == 0 and duck._sprite.modulate.a == 1.0, "le canard envolé revient se poser quand le joueur s'éloigne")
+	main.player.position = hero_spot
+	for duck_node: Node in ducks:
+		duck_node.free()
+	for pond_cell: Vector2i in pond:
+		main._occupied[pond_cell].free()
+		main._vacate(pond_cell)
 	# Marche fluide : 8 images par pas pour le héros et les villageois.
 	var walk_frames: SpriteFrames = load("res://assets/hero_frames.tres")
 	var villager_frames: SpriteFrames = load("res://assets/villager_frames.tres")
