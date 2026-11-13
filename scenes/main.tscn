@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/bridge.tscn" id="bridge_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ambient.tscn" id="ambient_scene"]
 [ext_resource type="Texture2D" path="res://assets/generated/sand_0.png" id="sand_0"]
+[ext_resource type="PackedScene" path="res://scenes/glow_mushrooms.tscn" id="glow_mushroom_scene"]
 [ext_resource type="Texture2D" path="res://assets/generated/sand_1.png" id="sand_1"]
 [ext_resource type="Texture2D" path="res://assets/generated/grass_0.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/generated/grass_1.png" id="12"]
@@ -82,6 +83,7 @@ forest_rare_scene = ExtResource("crystal")
 water_scene = ExtResource("water_scene")
 merchant_scene = ExtResource("merchant_scene")
 house_scene = ExtResource("house_scene")
+glow_mushroom_scene = ExtResource("glow_mushroom_scene")
 village_decor = Dictionary[Vector2i, PackedScene]({
 Vector2i(16, 13): ExtResource("lantern_scene"),
 Vector2i(20, 12): ExtResource("lantern_scene"),

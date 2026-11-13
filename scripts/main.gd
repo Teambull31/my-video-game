@@ -43,6 +43,9 @@ const PERSIST_GROUP := &"persist"
 @export_range(0.0, 1.0) var forest_rare_chance: float = 0.12
 ## Nombre de ressources tenues en forêt, en plus de max_resources.
 @export var forest_max: int = 70
+## Champignons lumineux posés au sol de la forêt (décor, brillent la nuit).
+@export var glow_mushroom_scene: PackedScene
+@export var glow_mushroom_count: int = 14
 @export_group("")
 @export_group("Village")
 ## Faux : ni marchand, ni maisons, ni villageois (tests).
@@ -72,6 +75,8 @@ const PERSIST_GROUP := &"persist"
 var _occupied: Dictionary[Vector2i, Node2D] = {}
 var _resource_count: int = 0
 var _forest_count: int = 0
+## Cases des champignons lumineux : aucun arbre n'y pousse.
+var _glow_cells: Dictionary[Vector2i, bool] = {}
 var _build_index: int = 0
 ## Deux grilles de chemins : les alliés passent les portes, les ennemis non.
 var _ally_paths := AStarGrid2D.new()
@@ -113,6 +118,7 @@ func _ready() -> void:
 	hud.show_tool(player.harvest_power, "E sur un atelier pour améliorer")
 	for i in initial_resources:
 		_spawn_resource()
+	_spawn_glow_mushrooms()
 	# Tirages en trop : une partie tombe sur des cases prises.
 	for i in forest_max * 3:
 		_spawn_forest()
@@ -393,7 +399,7 @@ func _spawn_forest() -> void:
 	if forest_tree_scene == null or ground.forest_from_x < 0 or ground.forest_from_x >= grid_size.x or _forest_count >= forest_max:
 		return
 	var cell := Vector2i(randi_range(ground.forest_from_x, grid_size.x - 1), randi_range(0, grid_size.y - 1))
-	if not _is_free(cell):
+	if not _is_free(cell) or _glow_cells.has(cell):
 		return
 	var scene := forest_rare_scene if randf() < forest_rare_chance else forest_tree_scene
 	var node := scene.instantiate() as ResourceNode
@@ -402,6 +408,24 @@ func _spawn_forest() -> void:
 		_forest_count -= 1)
 	_place(node, cell)
 	_forest_count += 1
+
+
+## Champignons lumineux sur des cases libres de la forêt, toujours les mêmes d'une partie à l'autre.
+func _spawn_glow_mushrooms() -> void:
+	if glow_mushroom_scene == null or ground.forest_from_x < 0 or ground.forest_from_x >= grid_size.x:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ground.terrain_seed
+	for i in glow_mushroom_count * 4:
+		if _glow_cells.size() >= glow_mushroom_count:
+			return
+		var cell := Vector2i(rng.randi_range(ground.forest_from_x, grid_size.x - 1), rng.randi_range(0, grid_size.y - 1))
+		if not _is_free(cell) or _glow_cells.has(cell):
+			continue
+		var mushrooms := glow_mushroom_scene.instantiate() as Node2D
+		mushrooms.position = Iso.cell_center(cell) + Vector2(rng.randf_range(-30.0, 30.0), rng.randf_range(-12.0, 12.0))
+		add_child(mushrooms)
+		_glow_cells[cell] = true
 
 
 func _on_depleted(cell: Vector2i) -> void:

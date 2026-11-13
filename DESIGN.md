@@ -242,6 +242,12 @@ cristal, bijou plus fort que l'amulette du marchand (attaque +2, PV max +12).
 Établi de pierre, meule à manivelle et coupe de cristaux, et icône d'amulette
 au serti d'argent, tous rendus avec Blender.
 
+Champignons lumineux : 14 touffes de champignons bleu-violet (Main.
+glow_mushroom_count) posées au début de partie sur des cases libres de la
+forêt de l'est, toujours aux mêmes endroits (tirage fixé par terrain_seed).
+Aucun arbre ne repousse sur leur case. La nuit, l'image allumée (lamelles et
+points turquoise) et une lueur bleutée s'affichent. Rendus avec Blender.
+
 Papillons et lucioles : la scène ambient.tscn, enfant du joueur, sème autour
 de lui des particules (CPUParticles2D en coordonnées du monde) : 8 papillons
 orangés le jour (groupe day_life), 28 lucioles qui clignotent en lumière

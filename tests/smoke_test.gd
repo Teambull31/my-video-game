@@ -845,6 +845,7 @@ func _initialize() -> void:
 	# Forêt de l'est : sapins denses et cristaux, cristaux seulement là.
 	var woods: Ground = main.ground
 	woods.forest_from_x = 23
+	main._spawn_glow_mushrooms()
 	for i in main.forest_max * 3:
 		main._spawn_forest()
 	var forest_nodes: Array[ResourceNode] = []
@@ -854,6 +855,14 @@ func _initialize() -> void:
 			forest_ok = forest_ok and woods.is_forest(Vector2i(Iso.world_to_grid(resource.position).floor()))
 			forest_nodes.append(resource)
 	_check(forest_ok and forest_nodes.size() >= 30 and main._forest_count == forest_nodes.size() and Items.get_item(&"cristal")["icon"] != "", "forêt dense à l'est, cristaux seulement en forêt")
+	var glow_ok: bool = main._glow_cells.size() == main.glow_mushroom_count
+	for glow_cell: Vector2i in main._glow_cells:
+		glow_ok = glow_ok and woods.is_forest(glow_cell) and not main._occupied.has(glow_cell)
+	var glows: Array[Node] = main.get_children().filter(func(n: Node) -> bool: return n.scene_file_path == main.glow_mushroom_scene.resource_path)
+	_check(glow_ok and glows.size() == main.glow_mushroom_count and glows[0].get_node("Lit").is_in_group(DayNight.NIGHT_LIGHTS), "champignons lumineux en forêt, sans arbre dessus, allumés la nuit")
+	for glow: Node in glows:
+		glow.free()
+	main._glow_cells.clear()
 	forest_nodes[0].depleted.emit()
 	_check(main._forest_count == forest_nodes.size() - 1, "un arbre abattu libère sa place en forêt")
 	for resource: ResourceNode in forest_nodes:

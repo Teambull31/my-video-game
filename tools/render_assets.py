@@ -1389,6 +1389,38 @@ def decor_mushrooms() -> None:
         smooth(add(bpy.context.object, spots)).scale = (0.008,) * 3
 
 
+def glow_mushrooms(lit: bool) -> None:
+    """Champignons de la forêt de l'est : pieds pâles, chapeaux bleu-violet en cloche,
+    lamelles et points qui luisent turquoise la nuit."""
+    rng = random.Random(57)
+    stem = material("GlowStem", (0.82, 0.84, 0.9), 0.6)
+    cap = bumpy(noisy_material("GlowCap", (0.16, 0.12, 0.42), (0.3, 0.24, 0.62), 25.0, 2.0), 40.0, 0.2)
+    light = (0.35, 0.95, 0.95)
+    glow = glowing("GlowSpot", light, 2.2 if lit else 0.0)
+    if not lit:
+        glow.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.5, 0.75, 0.78, 1.0)
+    if lit:
+        cap.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (0.35, 0.3, 0.95, 1.0)
+        cap.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.6
+    moss = noisy_material("GlowMoss", (0.08, 0.2, 0.06), (0.18, 0.34, 0.1), 30.0, 5.0)
+    blob((0.0, 0.0, 0.0), (0.2, 0.17, 0.03), moss, rng, 0.25)
+    for x, y, h, r in [(0.0, 0.0, 0.2, 0.08), (0.11, 0.07, 0.13, 0.055), (-0.1, 0.06, 0.1, 0.045),
+                       (0.05, -0.11, 0.08, 0.04), (-0.07, -0.08, 0.15, 0.06)]:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=r * 0.22, depth=h, location=(x, y, h / 2.0))
+        add(bpy.context.object, stem).rotation_euler = (rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), 0.0)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, location=(x, y, h))
+        top = smooth(add(bpy.context.object, cap))
+        top.scale = (r, r, r * 0.7)
+        # Lamelles : disque lumineux sous le chapeau.
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=r * 0.92, depth=0.006, location=(x, y, h - 0.004))
+        add(bpy.context.object, glow)
+        for _ in range(3):
+            a, e = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.35, 0.9)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=6, ring_count=4,
+                                                 location=(x + r * math.cos(a) * math.cos(e), y + r * math.sin(a) * math.cos(e), h + r * 0.7 * math.sin(e)))
+            smooth(add(bpy.context.object, glow)).scale = (r * 0.18,) * 3
+
+
 def decor_stump() -> None:
     bark, rings = log_materials()
     bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.11, depth=0.12, location=(0.0, 0.0, 0.06))
@@ -1523,7 +1555,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
-    "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,
+    "decor/flowers": decor_flowers, "glow_mushrooms": lambda: glow_mushrooms(False), "glow_mushrooms_lit": lambda: glow_mushrooms(True), "decor/pebbles": decor_pebbles,
     "pine": pine, "crystal": crystal_cluster, "shadow": shadow,
     "lantern": lambda: lantern(False), "lantern_lit": lambda: lantern(True),
     "campfire": lambda: campfire(False), "campfire_lit": lambda: campfire(True),

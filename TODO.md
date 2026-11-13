@@ -149,4 +149,4 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] T2. Pont de bois constructible pour franchir l'eau (Blender).
 - [x] T3. Lucioles la nuit, papillons le jour (petits sprites Blender).
 - [x] T4. Rives de sable au bord de l'eau (transitions rendues avec Blender).
-- [ ] T5. Champignons lumineux dans la forêt de l'est, qui brillent la nuit.
+- [x] T5. Champignons lumineux dans la forêt de l'est, qui brillent la nuit.
