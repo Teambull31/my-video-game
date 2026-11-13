@@ -345,6 +345,8 @@ func _build() -> void:
 	if not (_is_open_water(cell) if building.on_water else _is_free(cell)) or not inventory.spend(building.cost):
 		building.free()
 		return
+	if building is Bridge:
+		(building as Bridge).set_along_y(_water_on_axis(cell) > _water_on_axis(cell, Vector2i(0, 1)))
 	_add_building(building, cell)
 	Sfx.play(&"build")
 	building_built.emit(building)
@@ -508,6 +510,11 @@ func is_walkable(cell: Vector2i) -> bool:
 ## Case d'eau sans pont : un pont peut s'y poser.
 func _is_open_water(cell: Vector2i) -> bool:
 	return is_in_grid(cell) and _occupied.has(cell) and _occupied[cell].scene_file_path == water_scene.resource_path
+
+
+## Cases d'eau libre voisines de la case selon un axe (0 à 2) : le pont enjambe l'axe le moins mouillé.
+func _water_on_axis(cell: Vector2i, axis: Vector2i = Vector2i(1, 0)) -> int:
+	return int(_is_open_water(cell + axis)) + int(_is_open_water(cell - axis))
 
 
 func _is_free(cell: Vector2i) -> bool:

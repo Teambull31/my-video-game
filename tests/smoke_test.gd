@@ -48,8 +48,16 @@ func _initialize() -> void:
 	_check(not main._occupied.has(cell) and inv.items[&"planche"] == 6, "pas de pont sur la terre ferme")
 	main._place(main.water_scene.instantiate(), cell)
 	_check(not main.is_walkable(cell), "l'eau bloque le passage")
+	# Courant selon l'axe x de la grille : le pont doit l'enjamber selon y.
+	for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0)]:
+		main._place(main.water_scene.instantiate(), cell + side)
 	main._build()
 	await process_frame
+	var bridge := main.building_at(cell) as Bridge
+	_check(bridge.along_y and bridge.get_node("Sprite").texture == bridge.texture_along_y and bridge.save_data() == {"along_y": true}, "le pont se tourne en travers du courant")
+	for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0)]:
+		main._occupied[cell + side].free()
+		main._vacate(cell + side)
 	_check(main.building_at(cell) != null and main.building_at(cell).on_water and main.is_walkable(cell) and inv.items[&"planche"] == 0 and main.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Water")).is_empty(), "le pont remplace l'eau et se traverse")
 	main._demolish()
 	await process_frame

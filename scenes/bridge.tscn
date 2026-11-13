@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/building.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/bridge.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/generated/bridge.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/generated/bridge_y.png" id="3"]
 
 [node name="Bridge" type="StaticBody2D"]
 z_index = -1
@@ -10,6 +11,7 @@ display_name = "Pont"
 walkable = true
 open_to_all = true
 on_water = true
+texture_along_y = ExtResource("3")
 cost = Dictionary[StringName, int]({
 &"planche": 6
 })

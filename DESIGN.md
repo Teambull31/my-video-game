@@ -260,7 +260,10 @@ Pont : bâtiment constructible (6 planches), dernier de la barre, qui ne se
 pose que sur une case d'eau (Building.on_water) : il remplace l'eau et se
 traverse comme un chemin, ennemis compris. Le démolir rend les planches et
 remet l'eau. Tablier de planches inégales, poutres et garde-corps de rondins
-rendus avec Blender.
+rendus avec Blender. Le tablier enjambe l'axe de la grille le moins
+mouillé : avec de l'eau des deux côtés en x, il se pose en travers selon y
+(sprite bridge_y, même pont tourné d'un quart de tour dans Blender, soleil
+fixe). L'orientation est sauvegardée avec le pont.
 
 Puits : au cœur du village (case 20,15, dans Main.village_decor), un puits
 de pierres maçonnées au toit de bardeaux, avec treuil, corde et seau, rendu

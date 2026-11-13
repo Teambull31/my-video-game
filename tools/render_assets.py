@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "generated"
 WIDTH, HEIGHT = 256, 512
@@ -431,8 +431,9 @@ def stonecutter() -> None:
             box((-0.3 + 0.08 * layer, -0.32 + 0.17 * i + 0.08 * layer, 0.045 + 0.09 * layer), (0.15, 0.15, 0.08), brick)
 
 
-def bridge() -> None:
-    """Pont de bois sur une case d'eau : poutres, tablier de planches inégales, garde-corps bas."""
+def bridge(along_y: bool = False) -> None:
+    """Pont de bois sur une case d'eau : poutres, tablier de planches inégales, garde-corps bas.
+    along_y : tourné d'un quart de tour, il enjambe l'eau selon l'axe y de la grille."""
     rng = random.Random(97)
     beam_mat = wood("BridgeBeam", (0.22, 0.13, 0.06), (0.36, 0.23, 0.11))
     for y in (-0.3, 0.3):
@@ -450,6 +451,12 @@ def bridge() -> None:
         for x in (-0.44, 0.0, 0.44):
             box((x, y, 0.15), (0.05, 0.05, 0.22), post)
         log((0.0, y, 0.25), "x", 0.96, 0.025, bark, rings)
+    if along_y:
+        # Quart de tour de toute la scène autour de l'axe vertical ; le soleil reste fixe.
+        for obj in bpy.context.scene.objects:
+            if obj.type == "MESH":
+                obj.location = (Matrix.Rotation(math.pi / 2, 3, "Z") @ obj.location)
+                obj.rotation_euler.z += math.pi / 2
 
 
 def well() -> None:
@@ -1555,7 +1562,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "sand_0": lambda: sand(0), "sand_1": lambda: sand(1), "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
+    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "bridge_y": lambda: bridge(True), "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "glow_mushrooms": lambda: glow_mushrooms(False), "glow_mushrooms_lit": lambda: glow_mushrooms(True), "decor/pebbles": decor_pebbles,
