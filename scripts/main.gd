@@ -52,7 +52,7 @@ const PERSIST_GROUP := &"persist"
 @export var merchant_cell: Vector2i = Vector2i(18, 13)
 @export var house_scene: PackedScene
 @export var house_cells: Array[Vector2i] = [Vector2i(19, 13), Vector2i(17, 11)]
-## Décor du village (lanternes, feu de camp) : case -> scène, allumé la nuit.
+## Décor du village (lanternes, feu de camp, puits) : case -> scène.
 @export var village_decor: Dictionary[Vector2i, PackedScene] = {}
 ## Un villageois par maison, posé sur la case devant sa porte.
 @export var villager_scene: PackedScene

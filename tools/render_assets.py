@@ -408,6 +408,47 @@ def stonecutter() -> None:
             box((-0.3 + 0.08 * layer, -0.32 + 0.17 * i + 0.08 * layer, 0.045 + 0.09 * layer), (0.15, 0.15, 0.08), brick)
 
 
+def well() -> None:
+    """Puits du village : margelle de pierres, eau sombre, toit de bardeaux sur deux poteaux, treuil et seau."""
+    rng = random.Random(91)
+    stone = bumpy(noisy_material("WellStone", (0.36, 0.35, 0.33), (0.58, 0.56, 0.52), 10.0, 8.0), 9.0, 0.4)
+    for layer in range(3):
+        for i in range(12):
+            a = (i + 0.5 * layer) * 2 * math.pi / 12
+            block = box((0.27 * math.cos(a), 0.27 * math.sin(a), 0.06 + 0.11 * layer),
+                        (0.12, rng.uniform(0.13, 0.16), 0.1), stone, rot_z=math.degrees(a))
+            bevel(block, 0.02)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.22, depth=0.02, location=(0.0, 0.0, 0.26))
+    dark = material("WellWater", (0.02, 0.05, 0.07), 0.05)
+    add(bpy.context.object, dark)
+    post = wood("WellPost", (0.26, 0.16, 0.08), (0.42, 0.28, 0.14))
+    for x in (-0.36, 0.36):
+        bevel(box((x, 0.0, 0.5), (0.07, 0.07, 1.0), post), 0.012)
+    # Treuil : rondin entre les poteaux, manivelle, corde et seau.
+    bark, rings = log_materials()
+    log((0.0, 0.0, 0.72), "x", 0.66, 0.04, bark, rings)
+    iron = material("WellIron", (0.14, 0.14, 0.15), 0.4)
+    box((0.42, 0.0, 0.72), (0.02, 0.02, 0.02), iron)
+    box((0.44, 0.0, 0.66), (0.02, 0.02, 0.14), iron)
+    rope = material("Rope", (0.55, 0.45, 0.28), 0.9)
+    box((0.0, 0.0, 0.58), (0.012, 0.012, 0.26), rope)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.05, radius2=0.065, depth=0.09, location=(0.0, 0.0, 0.42))
+    add(bpy.context.object, wood("Bucket", (0.36, 0.22, 0.1), (0.52, 0.35, 0.18)))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.062, minor_radius=0.006, location=(0.0, 0.0, 0.45))
+    add(bpy.context.object, iron)
+    # Toit à deux pans de bardeaux, faîtage le long de x.
+    shingles = [wood(f"Shingle{i}", dark, light, 8.0) for i, (dark, light) in
+                enumerate([((0.3, 0.13, 0.08), (0.46, 0.22, 0.12)), ((0.24, 0.11, 0.07), (0.38, 0.18, 0.1))])]
+    for side in (-1.0, 1.0):
+        for row in range(5):
+            t = (row + 0.5) / 5
+            for i in range(6 + row % 2):
+                x = -0.45 + 0.15 * (i + 0.5 - 0.5 * (row % 2))
+                tile = box((x, side * 0.34 * t, 1.08 - 0.27 * t), (0.14, 0.1, 0.03), shingles[(i + row) % 2])
+                tile.rotation_euler = (math.radians(-44.0 * side), 0.0, rng.uniform(-0.04, 0.04))
+    log((0.0, 0.0, 1.1), "x", 0.9, 0.035, bark, rings)
+
+
 def gemcutter() -> None:
     """Taille du cristal : établi de pierre, meule à manivelle, cristaux bruts, amulette sur un présentoir."""
     rng = random.Random(83)
@@ -1408,7 +1449,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
+    "sawmill": sawmill, "stonecutter": stonecutter, "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,

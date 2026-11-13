@@ -739,6 +739,10 @@ func _initialize() -> void:
 	gauge.update()
 	var village: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_check(village.build_village and village.merchant_scene != null and village.house_scene != null and village.villager_scene != null, "le monde a un village")
+	var well_ok: bool = village.village_decor.values().any(func(scene: PackedScene) -> bool: return scene.resource_path.ends_with("well.tscn"))
+	var well: Node = (load("res://scenes/well.tscn") as PackedScene).instantiate()
+	_check(well_ok and well is StaticBody2D and (well.get_node("Sprite") as Sprite2D).texture != null, "le puits trône au cœur du village")
+	well.free()
 	village.free()
 	gear.unequip(&"bijou")
 	screen.keys_toggle.button_pressed = false

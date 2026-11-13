@@ -237,6 +237,10 @@ cristal, bijou plus fort que l'amulette du marchand (attaque +2, PV max +12).
 Établi de pierre, meule à manivelle et coupe de cristaux, et icône d'amulette
 au serti d'argent, tous rendus avec Blender.
 
+Puits : au cœur du village (case 20,15, dans Main.village_decor), un puits
+de pierres maçonnées au toit de bardeaux, avec treuil, corde et seau, rendu
+avec Blender. Décor bloquant, sans usage pour l'instant.
+
 Lanternes et feu de camp : le village a deux réverbères de bois à
 lanterne de fer et un feu de camp entouré de pierres (Main.village_decor :
 case -> scène). Chacun a deux rendus Blender, éteint et allumé ; la nuit,

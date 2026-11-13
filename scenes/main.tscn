@@ -41,6 +41,7 @@
 [ext_resource type="PackedScene" path="res://scenes/house.tscn" id="house_scene"]
 [ext_resource type="PackedScene" path="res://scenes/lantern.tscn" id="lantern_scene"]
 [ext_resource type="PackedScene" path="res://scenes/campfire.tscn" id="campfire_scene"]
+[ext_resource type="PackedScene" path="res://scenes/well.tscn" id="well_scene"]
 [ext_resource type="PackedScene" path="res://scenes/carrier_altar.tscn" id="carrier_altar"]
 [ext_resource type="PackedScene" path="res://scenes/villager.tscn" id="villager_scene"]
 [ext_resource type="PackedScene" path="res://scenes/road.tscn" id="road_scene"]
@@ -80,7 +81,8 @@ house_scene = ExtResource("house_scene")
 village_decor = Dictionary[Vector2i, PackedScene]({
 Vector2i(16, 13): ExtResource("lantern_scene"),
 Vector2i(20, 12): ExtResource("lantern_scene"),
-Vector2i(18, 15): ExtResource("campfire_scene")
+Vector2i(18, 15): ExtResource("campfire_scene"),
+Vector2i(20, 15): ExtResource("well_scene")
 })
 villager_scene = ExtResource("villager_scene")
 quests = NodePath("Quests")

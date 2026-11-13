@@ -142,3 +142,11 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] S4. Lanternes et feux de camp décoratifs dans le village, allumés la nuit.
 - [x] S5. Taille du cristal : un atelier qui change les cristaux en
       amulette de cristal (bijou rendu avec Blender).
+
+## Suite : un village plus vivant
+
+- [x] T1. Puits de pierre au toit de bardeaux au cœur du village (Blender).
+- [ ] T2. Pont de bois constructible pour franchir l'eau (Blender).
+- [ ] T3. Lucioles la nuit, papillons le jour (petits sprites Blender).
+- [ ] T4. Rives de sable au bord de l'eau (transitions rendues avec Blender).
+- [ ] T5. Champignons lumineux dans la forêt de l'est, qui brillent la nuit.
