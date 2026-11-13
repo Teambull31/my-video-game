@@ -52,6 +52,8 @@ const PERSIST_GROUP := &"persist"
 @export var merchant_cell: Vector2i = Vector2i(18, 13)
 @export var house_scene: PackedScene
 @export var house_cells: Array[Vector2i] = [Vector2i(19, 13), Vector2i(17, 11)]
+## Décor du village (lanternes, feu de camp) : case -> scène, allumé la nuit.
+@export var village_decor: Dictionary[Vector2i, PackedScene] = {}
 ## Un villageois par maison, posé sur la case devant sa porte.
 @export var villager_scene: PackedScene
 ## Distance (pixels) sous laquelle E parle à un villageois.
@@ -249,6 +251,9 @@ func _build_village() -> void:
 		var villager := villager_scene.instantiate() as Node2D
 		villager.position = Iso.cell_center(cell + Vector2i(0, 1))
 		add_child(villager)
+	for cell: Vector2i in village_decor:
+		if _is_free(cell):
+			_place(village_decor[cell].instantiate(), cell)
 
 
 ## Vente (selling vrai) ou achat d'une unité auprès du marchand ouvert.

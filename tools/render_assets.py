@@ -582,6 +582,56 @@ def door() -> None:
     box((0.0, -0.42, 0.765), (0.09, 0.09, 0.02), iron)
 
 
+def lantern(lit: bool) -> None:
+    """Réverbère du village : poteau de bois sur une pierre, potence, lanterne de fer vitrée."""
+    post = wood("LampPost", (0.26, 0.16, 0.08), (0.42, 0.28, 0.14))
+    stone = bumpy(noisy_material("LampStone", (0.32, 0.31, 0.3), (0.5, 0.48, 0.45), 12.0, 3.0), 8.0, 0.4)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.14, depth=0.08, location=(0.0, 0.0, 0.04))
+    bevel(add(bpy.context.object, stone), 0.02)
+    bevel(box((0.0, 0.0, 0.62), (0.08, 0.08, 1.12), post), 0.015)
+    box((0.0, -0.12, 1.12), (0.05, 0.3, 0.05), post)
+    iron = material("LanternIron", (0.1, 0.1, 0.11), 0.45)
+    iron.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.8
+    box((0.0, -0.24, 1.06), (0.01, 0.01, 0.08), iron)
+    glass = glowing("LanternGlass", (1.0, 0.62, 0.22), 2.5 if lit else 0.0)
+    if not lit:
+        glass.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.35, 0.28, 0.18, 1.0)
+    box((0.0, -0.24, 0.94), (0.1, 0.1, 0.14), glass)
+    box((0.0, -0.24, 1.025), (0.13, 0.13, 0.025), iron)
+    box((0.0, -0.24, 0.86), (0.12, 0.12, 0.02), iron)
+    for x, y in [(0.05, 0.05), (0.05, -0.05), (-0.05, 0.05), (-0.05, -0.05)]:
+        box((x, -0.24 + y, 0.94), (0.012, 0.012, 0.15), iron)
+
+
+def campfire(lit: bool) -> None:
+    """Feu de camp : cercle de pierres, bûches en tipi, braises et flammes s'il brûle."""
+    rng = random.Random(61)
+    stone = bumpy(noisy_material("FireStone", (0.28, 0.27, 0.26), (0.48, 0.46, 0.43), 12.0, 4.0), 8.0, 0.4)
+    for i in range(9):
+        a = i * 2 * math.pi / 9
+        blob((0.3 * math.cos(a), 0.3 * math.sin(a), 0.04), (0.08, 0.07, 0.055), stone, rng, 0.3)
+    bark, rings = log_materials()
+    ash = glowing("Embers", (1.0, 0.3, 0.05), 2.0) if lit else material("Ash", (0.09, 0.08, 0.08), 1.0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.2, depth=0.02, location=(0.0, 0.0, 0.01))
+    add(bpy.context.object, ash)
+    for i in range(5):
+        a = i * 2 * math.pi / 5 + 0.3
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.03, depth=0.36,
+                                            location=(0.09 * math.cos(a), 0.09 * math.sin(a), 0.14),
+                                            rotation=(0.45 * math.sin(a), -0.45 * math.cos(a), 0.0))
+        add(bpy.context.object, bark)
+    if not lit:
+        return
+    for i, (h, r, color) in enumerate([(0.42, 0.11, (1.0, 0.35, 0.05)), (0.32, 0.075, (1.0, 0.6, 0.12)), (0.2, 0.045, (1.0, 0.85, 0.4))]):
+        for j in range(3 - i):
+            a = j * 2 * math.pi / 3 + i
+            offset = 0.0 if i == 2 else 0.045
+            bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=r, depth=h,
+                                            location=(offset * math.cos(a), offset * math.sin(a), 0.03 + h / 2))
+            flame = smooth(add(bpy.context.object, glowing(f"Flame{i}", color, 1.4 + 0.6 * i)))
+            flame.rotation_euler = (rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), 0.0)
+
+
 # Créature : (hauteur du saut, avancée, étirement vertical) par image.
 CREATURE_FRAMES = {
     "idle": [(0.0, 0.0, 1.0)],
@@ -1300,6 +1350,8 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "decor/pebbles": decor_pebbles,
     "pine": pine, "crystal": crystal_cluster, "shadow": shadow,
+    "lantern": lambda: lantern(False), "lantern_lit": lambda: lantern(True),
+    "campfire": lambda: campfire(False), "campfire_lit": lambda: campfire(True),
     "fx/bolt": fx_bolt, "fx/heal": fx_heal, "fx/summon": fx_summon,
 }
 

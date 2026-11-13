@@ -231,6 +231,11 @@ Eau animée : 4 images Blender (`water(frame)`) où les rides et les
 teintes glissent sur un petit cercle, avec des reflets clairs sur les
 crêtes ; le sol les joue en boucle à 3 images/s (`Ground.water_fps`).
 
+Lanternes et feu de camp : le village a deux réverbères de bois à
+lanterne de fer et un feu de camp entouré de pierres (Main.village_decor :
+case -> scène). Chacun a deux rendus Blender, éteint et allumé ; la nuit,
+l'image allumée et une lueur orangée (groupe night_lights) s'affichent.
+
 Ombres : chaque personnage (joueur, ennemis, invocations, villageois)
 instancie `scenes/shadow.tscn` sous son sprite. L'ombre douce est rendue
 avec Blender (`shadow()` : boule invisible à la caméra, soleil zénithal
