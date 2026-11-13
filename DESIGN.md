@@ -248,6 +248,14 @@ forêt de l'est, toujours aux mêmes endroits (tirage fixé par terrain_seed).
 Aucun arbre ne repousse sur leur case. La nuit, l'image allumée (lamelles et
 points turquoise) et une lueur bleutée s'affichent. Rendus avec Blender.
 
+Lapins : 6 lapins (Main.rabbit_count) apparaissent sur des cases d'herbe
+libres hors de la forêt. Ils alternent pauses et petits bonds au hasard,
+contournent arbres, eau et bâtiments, et détalent à l'opposé du joueur
+quand il passe à moins de 260 px (Rabbit.flee_radius). Sprite Blender en
+bande de deux images (assis, en plein bond cabré, ombre portée incluse),
+retourné selon la direction. Non sauvegardés : de nouveaux lapins à chaque
+partie.
+
 Papillons et lucioles : la scène ambient.tscn, enfant du joueur, sème autour
 de lui des particules (CPUParticles2D en coordonnées du monde) : 8 papillons
 orangés le jour (groupe day_life) qui battent des ailes (bande de 2 images,

@@ -452,11 +452,52 @@ def bridge(along_y: bool = False) -> None:
             box((x, y, 0.15), (0.05, 0.05, 0.22), post)
         log((0.0, y, 0.25), "x", 0.96, 0.025, bark, rings)
     if along_y:
-        # Quart de tour de toute la scène autour de l'axe vertical ; le soleil reste fixe.
-        for obj in bpy.context.scene.objects:
-            if obj.type == "MESH":
-                obj.location = (Matrix.Rotation(math.pi / 2, 3, "Z") @ obj.location)
-                obj.rotation_euler.z += math.pi / 2
+        move_meshes(Matrix.Rotation(math.pi / 2, 4, "Z"))
+
+
+def move_meshes(transform: Matrix) -> None:
+    """Déplace tous les objets maillés d'un bloc (rotation autour de l'origine…) ; le soleil reste fixe."""
+    bpy.context.view_layer.update()  # sinon matrix_world ignore les échelles et rotations posées juste avant
+    for obj in bpy.context.scene.objects:
+        if obj.type == "MESH":
+            obj.matrix_world = transform @ obj.matrix_world
+
+
+def rabbit(hop: bool) -> None:
+    """Lapin des prés, tourné vers la droite de l'écran : corps rond, grandes oreilles, queue blanche.
+    hop : bond, corps relevé et cabré, pattes arrière tendues."""
+    fur = noisy_material("RabbitFur", (0.36, 0.26, 0.18), (0.58, 0.45, 0.32), 30.0, 3.0)
+    cream = material("RabbitCream", (0.88, 0.84, 0.76), 0.9)
+    ear_in = material("RabbitEarIn", (0.85, 0.55, 0.52), 0.8)
+    dark = material("RabbitEye", (0.02, 0.02, 0.02), 0.2)
+
+    def sphere(location: tuple, scale: tuple, mat: bpy.types.Material, rot_y: float = 0.0) -> None:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, location=location)
+        obj = smooth(add(bpy.context.object, mat))
+        obj.scale, obj.rotation_euler = scale, (0.0, rot_y, 0.0)
+
+    sphere((0.0, 0.0, 0.075), (0.1, 0.065, 0.065), fur)
+    sphere((-0.05, 0.0, 0.07), (0.07, 0.075, 0.07), fur)
+    sphere((0.0, 0.0, 0.05), (0.08, 0.05, 0.04), cream)
+    sphere((0.09, 0.0, 0.125), (0.052, 0.045, 0.045), fur)
+    sphere((0.13, 0.0, 0.115), (0.022, 0.025, 0.02), cream)
+    sphere((0.148, 0.0, 0.122), (0.007, 0.009, 0.006), ear_in)
+    for side in (-1, 1):
+        sphere((0.11, 0.03 * side, 0.135), (0.009, 0.007, 0.009), dark)
+        sphere((0.065, 0.018 * side, 0.205), (0.014, 0.022, 0.06), fur, -0.35)
+        sphere((0.07, 0.024 * side, 0.205), (0.006, 0.014, 0.048), ear_in, -0.35)
+        sphere((0.06, 0.03 * side, 0.015), (0.022, 0.014, 0.014), fur)
+        if hop:
+            sphere((-0.13, 0.04 * side, 0.03), (0.06, 0.016, 0.014), fur, 0.5)
+        else:
+            sphere((-0.04, 0.05 * side, 0.015), (0.05, 0.018, 0.016), fur)
+    sphere((-0.12, 0.0, 0.1), (0.028, 0.03, 0.028), cream)
+    if hop:
+        move_meshes(Matrix.Translation((0.0, 0.0, 0.06)) @ Matrix.Rotation(math.radians(-18.0), 4, "Y"))
+    # Blender +x va vers la droite et le bas de l'écran, +y vers la droite et le haut : +45° = droite pure.
+    move_meshes(Matrix.Rotation(math.radians(45.0), 4, "Z"))
+    bpy.ops.mesh.primitive_circle_add(vertices=32, radius=0.3, fill_type="NGON")
+    bpy.context.object.is_shadow_catcher = True
 
 
 def well() -> None:
@@ -1562,7 +1603,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
     "path": path, "sand_0": lambda: sand(0), "sand_1": lambda: sand(1), "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
-    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "bridge_y": lambda: bridge(True), "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
+    "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "bridge_y": lambda: bridge(True), "rabbit_0": lambda: rabbit(False), "rabbit_1": lambda: rabbit(True), "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
     "decor/flowers": decor_flowers, "glow_mushrooms": lambda: glow_mushrooms(False), "glow_mushrooms_lit": lambda: glow_mushrooms(True), "decor/pebbles": decor_pebbles,

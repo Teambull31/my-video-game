@@ -877,6 +877,19 @@ func _initialize() -> void:
 		main._vacate(Vector2i(Iso.world_to_grid(resource.position).floor()))
 		resource.free()
 	woods.forest_from_x = -1
+	# Lapins : dans les prés à l'ouverture, ils détalent quand le joueur approche.
+	var rabbits: Array[Node] = main.get_children().filter(func(n: Node) -> bool: return n is Rabbit)
+	var rabbits_ok := not rabbits.is_empty()
+	for rabbit: Node in rabbits:
+		rabbits_ok = rabbits_ok and woods.terrain_at(Vector2i(Iso.world_to_grid(rabbit.position).floor())) == Ground.Terrain.GRASS
+	var bunny := rabbits[0] as Rabbit
+	bunny.can_stand = func(_c: Vector2i) -> bool: return true
+	bunny.position = main.player.position + Vector2(60.0, 0.0)
+	for i in 6:
+		bunny._physics_process(0.05)
+	_check(rabbits_ok and bunny.position.x > main.player.position.x + 100.0 and not bunny._sprite.flip_h, "les lapins des prés fuient le joueur")
+	for rabbit: Node in rabbits:
+		rabbit.free()
 	# Marche fluide : 8 images par pas pour le héros et les villageois.
 	var walk_frames: SpriteFrames = load("res://assets/hero_frames.tres")
 	var villager_frames: SpriteFrames = load("res://assets/villager_frames.tres")

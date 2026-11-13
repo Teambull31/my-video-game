@@ -46,6 +46,8 @@ const PERSIST_GROUP := &"persist"
 ## Champignons lumineux posés au sol de la forêt (décor, brillent la nuit).
 @export var glow_mushroom_scene: PackedScene
 @export var glow_mushroom_count: int = 14
+@export var rabbit_scene: PackedScene
+@export var rabbit_count: int = 6
 @export_group("")
 @export_group("Village")
 ## Faux : ni marchand, ni maisons, ni villageois (tests).
@@ -119,6 +121,7 @@ func _ready() -> void:
 	for i in initial_resources:
 		_spawn_resource()
 	_spawn_glow_mushrooms()
+	_spawn_rabbits()
 	# Tirages en trop : une partie tombe sur des cases prises.
 	for i in forest_max * 3:
 		_spawn_forest()
@@ -428,6 +431,26 @@ func _spawn_glow_mushrooms() -> void:
 		mushrooms.position = Iso.cell_center(cell) + Vector2(rng.randf_range(-30.0, 30.0), rng.randf_range(-12.0, 12.0))
 		add_child(mushrooms)
 		_glow_cells[cell] = true
+
+
+## Lapins sur des cases d'herbe libres, hors de la forêt.
+func _spawn_rabbits() -> void:
+	if rabbit_scene == null:
+		return
+	var meadow_end := grid_size.x if ground.forest_from_x < 0 else ground.forest_from_x
+	var spawned := 0
+	for i in rabbit_count * 6:
+		if spawned >= rabbit_count:
+			return
+		var cell := Vector2i(randi_range(0, meadow_end - 1), randi_range(0, grid_size.y - 1))
+		if ground.terrain_at(cell) != Ground.Terrain.GRASS or not _is_free(cell):
+			continue
+		var rabbit := rabbit_scene.instantiate() as Rabbit
+		rabbit.player = player
+		rabbit.can_stand = func(c: Vector2i) -> bool: return is_in_grid(c) and not _occupied.has(c)
+		rabbit.position = Iso.cell_center(cell)
+		add_child(rabbit)
+		spawned += 1
 
 
 func _on_depleted(cell: Vector2i) -> void:
