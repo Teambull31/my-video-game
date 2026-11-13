@@ -890,6 +890,9 @@ func _initialize() -> void:
 		shadows_ok = shadows_ok and shade != null and shade.texture != null and shade.get_index() < body.get_node(^"Sprite").get_index()
 		body.free()
 	_check(shadows_ok, "chaque personnage a une ombre sous ses pieds")
+	# Eau animée : 4 images distinctes jouées en boucle.
+	var waves: Array[Texture2D] = main.ground.water_frames
+	_check(waves.size() == 4 and waves[0] != waves[1] and main.ground.water_fps > 0.0 and main.ground.water_frame < waves.size(), "l'eau est animée")
 	hunt.night_enemy_chance = 0.6
 	var prowler: AiFighter = hunt.night_enemy_scene.instantiate()
 	var brute: AiFighter = hunt.enemy_scene.instantiate()

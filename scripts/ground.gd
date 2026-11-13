@@ -6,7 +6,9 @@ enum Terrain { GRASS, DIRT, WATER }
 
 @export var grass_textures: Array[Texture2D] = []
 @export var dirt_textures: Array[Texture2D] = []
-@export var water_texture: Texture2D
+## Images de l'eau animée, jouées en boucle (rendues par tools/render_assets.py, water_*).
+@export var water_frames: Array[Texture2D] = []
+@export var water_fps: float = 3.0
 ## Petits décors (sans effet sur le jeu) dessinés sur une partie des cases.
 @export var grass_decor: Array[Texture2D] = []
 @export var dirt_decor: Array[Texture2D] = []
@@ -36,6 +38,16 @@ var grid_size: Vector2i:
 		queue_redraw()
 
 var _noise: FastNoiseLite
+var water_frame: int = 0
+
+
+# shortcut: redessine tout le sol à chaque image d'eau (3 fois/s) ; passer l'eau dans
+# son propre nœud si le sol grandit ou si le coût se voit.
+func _process(_delta: float) -> void:
+	var frame := int(Time.get_ticks_msec() / 1000.0 * water_fps) % water_frames.size()
+	if frame != water_frame:
+		water_frame = frame
+		queue_redraw()
 
 
 func terrain_at(cell: Vector2i) -> Terrain:
@@ -56,7 +68,7 @@ func _draw() -> void:
 	for y in grid_size.y:
 		for x in grid_size.x:
 			var cell := Vector2i(x, y)
-			var texture := water_texture
+			var texture := water_frames[water_frame]
 			match terrain_at(cell):
 				Terrain.GRASS:
 					texture = grass_textures[hash(cell) % grass_textures.size()]

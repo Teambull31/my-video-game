@@ -32,6 +32,9 @@
 [ext_resource type="Texture2D" path="res://assets/generated/dirt_0.png" id="dirt_n"]
 [ext_resource type="Texture2D" path="res://assets/generated/dirt_1.png" id="dirt_e"]
 [ext_resource type="Texture2D" path="res://assets/generated/water.png" id="water_tile"]
+[ext_resource type="Texture2D" path="res://assets/generated/water_1.png" id="water_tile_1"]
+[ext_resource type="Texture2D" path="res://assets/generated/water_2.png" id="water_tile_2"]
+[ext_resource type="Texture2D" path="res://assets/generated/water_3.png" id="water_tile_3"]
 [ext_resource type="PackedScene" path="res://scenes/water.tscn" id="water_scene"]
 [ext_resource type="PackedScene" path="res://scenes/merchant.tscn" id="merchant_scene"]
 [ext_resource type="PackedScene" path="res://scenes/house.tscn" id="house_scene"]
@@ -98,7 +101,7 @@ z_index = -2
 script = ExtResource("10")
 grass_textures = Array[Texture2D]([ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
 dirt_textures = Array[Texture2D]([ExtResource("dirt_n"), ExtResource("dirt_e")])
-water_texture = ExtResource("water_tile")
+water_frames = Array[Texture2D]([ExtResource("water_tile"), ExtResource("water_tile_1"), ExtResource("water_tile_2"), ExtResource("water_tile_3")])
 grass_decor = Array[Texture2D]([ExtResource("decor_fern"), ExtResource("decor_mushrooms"), ExtResource("decor_stump"), ExtResource("decor_flowers")])
 dirt_decor = Array[Texture2D]([ExtResource("decor_pebbles"), ExtResource("decor_stump")])
 

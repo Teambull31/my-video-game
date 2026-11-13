@@ -227,6 +227,10 @@ construction.
 Vue isométrique : `scripts/iso.gd` convertit grille et monde. Le monde est
 en pixels natifs des assets (case de 256 × 128), la caméra zoome à 0,5.
 
+Eau animée : 4 images Blender (`water(frame)`) où les rides et les
+teintes glissent sur un petit cercle, avec des reflets clairs sur les
+crêtes ; le sol les joue en boucle à 3 images/s (`Ground.water_fps`).
+
 Ombres : chaque personnage (joueur, ennemis, invocations, villageois)
 instancie `scenes/shadow.tscn` sous son sprite. L'ombre douce est rendue
 avec Blender (`shadow()` : boule invisible à la caméra, soleil zénithal

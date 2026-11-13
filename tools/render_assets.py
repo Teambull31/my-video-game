@@ -212,16 +212,44 @@ def dirt(seed: int) -> None:
             add(bpy.context.object, dry).rotation_euler = (rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), 0.0)
 
 
-def water() -> None:
+# Images de l'eau animée : les rides glissent sur un petit cercle et reviennent au départ.
+WATER_FRAMES = 4
+
+
+def water(frame: int = 0) -> None:
     """Eau : surface lisse et brillante, ondulée par un relief de bruit."""
     mat = noisy_material("Water", (0.05, 0.24, 0.42), (0.16, 0.48, 0.66), 5.0, 2.0)
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     bsdf = nodes["Principled BSDF"]
     bsdf.inputs["Roughness"].default_value = 0.08
     ripples = nodes.new("ShaderNodeTexNoise")
-    ripples.inputs["Scale"].default_value = 14.0
+    ripples.inputs["Scale"].default_value = 7.0
+    coords = nodes.new("ShaderNodeTexCoord")
+    drift = nodes.new("ShaderNodeMapping")
+    turn = frame * math.tau / WATER_FRAMES
+    drift.inputs["Location"].default_value = (0.12 * math.cos(turn), 0.12 * math.sin(turn), 0.0)
+    # Rides étirées en travers : des vaguelettes plutôt que des taches.
+    drift.inputs["Scale"].default_value = (1.0, 3.0, 1.0)
+    links.new(coords.outputs["Object"], drift.inputs["Vector"])
+    links.new(drift.outputs["Vector"], ripples.inputs["Vector"])
+    # Les teintes de fond dérivent aussi, en sens inverse.
+    for node in nodes:
+        if node.bl_idname == "ShaderNodeMapping" and node is not drift:
+            node.inputs["Location"].default_value[0] -= 0.08 * math.cos(turn)
+            node.inputs["Location"].default_value[1] -= 0.08 * math.sin(turn)
+    # Reflets : crêtes claires des rides ajoutées à la couleur.
+    crests = nodes.new("ShaderNodeValToRGB")
+    crests.color_ramp.elements[0].position, crests.color_ramp.elements[1].position = 0.55, 0.75
+    glint = nodes.new("ShaderNodeMix")
+    glint.data_type, glint.blend_type = "RGBA", "ADD"
+    glint.inputs["Factor"].default_value = 0.3
+    base_link = bsdf.inputs["Base Color"].links[0]
+    links.new(base_link.from_socket, glint.inputs["A"])
+    links.new(ripples.outputs["Fac"], crests.inputs["Fac"])
+    links.new(crests.outputs["Color"], glint.inputs["B"])
+    links.new(glint.outputs["Result"], bsdf.inputs["Base Color"])
     bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.25
+    bump.inputs["Strength"].default_value = 0.7
     links.new(ripples.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     slab(mat, (0.06, 0.22, 0.4))
@@ -1266,7 +1294,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
-    "path": path, "water": water, "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
+    "path": path, "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,
