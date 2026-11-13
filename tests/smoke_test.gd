@@ -880,6 +880,16 @@ func _initialize() -> void:
 				decorated += 1 if decor != null else 0
 			decor_ok = decor_ok and decor == soil.decor_at(spot)
 	_check(decor_ok and decorated > land * 0.07 and decorated < land * 0.25, "décors dispersés sur la terre ferme, toujours les mêmes")
+	var shores := 0
+	var shore_ok := not soil.sand_textures.is_empty()
+	for x in 30:
+		for y in 30:
+			var spot := Vector2i(x, y)
+			if soil.is_shore(spot):
+				shores += 1
+				shore_ok = shore_ok and soil.terrain_at(spot) != Ground.Terrain.WATER and soil.decor_at(spot) == null
+				shore_ok = shore_ok and [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(step: Vector2i) -> bool: return soil.terrain_at(spot + step) == Ground.Terrain.WATER)
+	_check(shore_ok and shores > 0, "rives de sable autour de l'eau")
 	# Jour et nuit : teinte du monde, lumières de nuit, horloge, jours qui passent, sauvegarde.
 	var sky: DayNight = main.get_node("DayNight")
 	var lamp: Node2D = (load("res://scenes/house.tscn") as PackedScene).instantiate()

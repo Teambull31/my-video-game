@@ -6,6 +6,8 @@ enum Terrain { GRASS, DIRT, WATER }
 
 @export var grass_textures: Array[Texture2D] = []
 @export var dirt_textures: Array[Texture2D] = []
+## Sable des rives : cases de terre ferme qui touchent l'eau.
+@export var sand_textures: Array[Texture2D] = []
 ## Images de l'eau animée, jouées en boucle (rendues par tools/render_assets.py, water_*).
 @export var water_frames: Array[Texture2D] = []
 @export var water_fps: float = 3.0
@@ -74,6 +76,8 @@ func _draw() -> void:
 					texture = grass_textures[hash(cell) % grass_textures.size()]
 				Terrain.DIRT:
 					texture = dirt_textures[hash(cell) % dirt_textures.size()]
+			if not sand_textures.is_empty() and is_shore(cell):
+				texture = sand_textures[hash(cell) % sand_textures.size()]
 			draw_texture(texture, Iso.cell_center(cell) - texture_origin, forest_tint if is_forest(cell) else Color.WHITE)
 	# Deuxième passe : les décors dépassent un peu de leur case, rien ne doit les couper.
 	for y in grid_size.y:
@@ -81,6 +85,16 @@ func _draw() -> void:
 			var decor := decor_at(Vector2i(x, y))
 			if decor != null:
 				draw_texture(decor, Iso.cell_center(Vector2i(x, y)) - texture_origin, forest_tint if is_forest(Vector2i(x, y)) else Color.WHITE)
+
+
+## Rive : terre ferme à côté d'une case d'eau (haut, bas, gauche ou droite).
+func is_shore(cell: Vector2i) -> bool:
+	if terrain_at(cell) == Terrain.WATER:
+		return false
+	for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if Rect2i(Vector2i.ZERO, grid_size).has_point(cell + step) and terrain_at(cell + step) == Terrain.WATER:
+			return true
+	return false
 
 
 ## Case de la forêt dense de l'est.
@@ -91,7 +105,7 @@ func is_forest(cell: Vector2i) -> bool:
 ## Décor de la case, ou null. Fixé par la position : il ne change pas d'une partie à l'autre.
 func decor_at(cell: Vector2i) -> Texture2D:
 	var roll := hash(cell + Vector2i(7919, 104729))
-	if float(roll % 1000) / 1000.0 >= decor_chance:
+	if float(roll % 1000) / 1000.0 >= decor_chance or is_shore(cell):
 		return null
 	var choices: Array[Texture2D] = []
 	match terrain_at(cell):

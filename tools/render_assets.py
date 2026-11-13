@@ -188,6 +188,29 @@ def grass(seed: int) -> None:
             flower.scale = (0.02, 0.02, 0.01)
 
 
+def sand(seed: int) -> None:
+    """Sable de rive : grain fin, rides laissées par l'eau, coquillages et galets."""
+    mat = bumpy(noisy_material("Sand", (0.66, 0.56, 0.36), (0.84, 0.75, 0.52), 40.0, seed * 2.3), 6.0, 0.25)
+    slab(mat, (0.5, 0.4, 0.24))
+    rng = random.Random(100 + seed)
+    pebble = material("SandPebble", (0.55, 0.53, 0.5))
+    for _ in range(5):
+        blob((rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.0), (rng.uniform(0.025, 0.05),) * 2 + (0.015,), pebble, rng, 0.15)
+    shell = material("Shell", (0.95, 0.88, 0.8), 0.5)
+    for _ in range(2 + seed):
+        bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=0.035, depth=0.02,
+                                        location=(rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), 0.01))
+        smooth(add(bpy.context.object, shell)).scale = (1.0, 0.8, 1.0)
+    reed = material("DryReed", (0.56, 0.5, 0.26))
+    for _ in range(4):
+        cx, cy = rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4)
+        for _ in range(3):
+            h = rng.uniform(0.05, 0.09)
+            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.01, radius2=0.0, depth=h,
+                                            location=(cx + rng.uniform(-0.02, 0.02), cy + rng.uniform(-0.02, 0.02), h / 2.0))
+            add(bpy.context.object, reed).rotation_euler = (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.0)
+
+
 def path() -> None:
     slab(noisy_material("Path", (0.5, 0.4, 0.27), (0.68, 0.58, 0.42), 14.0, 1.0), (0.33, 0.22, 0.12))
     rng = random.Random(7)
@@ -1496,7 +1519,7 @@ ASSETS = _creature_assets("horned", "creature") | _creature_assets("sprout", "sp
     "altar_summon": lambda: altar((0.55, 0.3, 0.95)), "altar_guard": lambda: altar((1.0, 0.7, 0.15)),
     "altar_spirit": lambda: altar((0.25, 0.9, 0.4)), "altar_carrier": lambda: altar((1.0, 0.45, 0.1)),
     "grass_0": lambda: grass(0), "grass_1": lambda: grass(1), "grass_2": lambda: grass(2), "grass_3": lambda: grass(3),
-    "path": path, "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
+    "path": path, "sand_0": lambda: sand(0), "sand_1": lambda: sand(1), "water": water, "water_1": lambda: water(1), "water_2": lambda: water(2), "water_3": lambda: water(3), "dirt_0": lambda: dirt(0), "dirt_1": lambda: dirt(1), "tree": tree, "rock": rock,
     "sawmill": sawmill, "stonecutter": stonecutter, "bridge": bridge, "well": well, "gemcutter": gemcutter, "chest": chest, "workbench": workbench,
     "bed": bed, "field": field, "wall": wall, "door": door, "merchant": merchant, "house": house,
     "decor/fern": decor_fern, "decor/mushrooms": decor_mushrooms, "decor/stump": decor_stump,

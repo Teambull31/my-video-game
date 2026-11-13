@@ -227,6 +227,11 @@ construction.
 Vue isométrique : `scripts/iso.gd` convertit grille et monde. Le monde est
 en pixels natifs des assets (case de 256 × 128), la caméra zoome à 0,5.
 
+Rives de sable : toute case de terre ferme qui touche l'eau (haut, bas,
+gauche ou droite) est dessinée en sable (Ground.is_shore, sand_textures),
+sans décor. Deux tuiles Blender : sable fin à rides, galets, coquillages,
+roseaux secs. Purement visuel : la rive se joue comme l'herbe ou la terre.
+
 Eau animée : 4 images Blender (`water(frame)`) où les rides et les
 teintes glissent sur un petit cercle, avec des reflets clairs sur les
 crêtes ; le sol les joue en boucle à 3 images/s (`Ground.water_fps`).
