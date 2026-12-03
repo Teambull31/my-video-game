@@ -166,3 +166,4 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [ ] V3. Moulin à vent décoratif au village, ailes qui tournent (Blender, plusieurs angles).
 - [ ] V4. Pluie de temps en temps : gouttes Blender, ciel assombri, flaques sur le sol.
 - [ ] V5. Épouvantail (Blender) près des champs, qui éloigne les corbeaux… et les lapins.
+- [ ] V6. Musique d'ambiance originale générée en local avec ACE-Step 1.5 (CLAUDE.md), à la place de la boucle de make_music.py.

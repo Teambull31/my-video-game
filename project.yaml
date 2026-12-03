@@ -1,0 +1,52 @@
+# CCGS project configuration — single source of truth for project settings.
+# Claude Code Game Studios 1.3.0 (MIT, Donchitos/Claude-Code-Game-Studios),
+# adopté dans un projet existant : les règles de CLAUDE.md priment.
+# See .claude/docs/effects-map.md for full schema.
+
+schema_version: 1
+
+framework:
+  version: 1.3.0
+  last_upgraded: 2026-12-03
+
+project:
+  name: "RPG bac à sable"
+  # Jeu jouable, mécaniques de base en place : on enrichit par étapes (TODO.md).
+  stage: Production
+
+engine:
+  name: "Godot"
+  version: "4.7"
+  language: "GDScript"
+  # project.godot : gl_compatibility ; jeu 2D isométrique.
+  rendering: "Compatibility"
+  physics: "Godot Physics 2D"
+  # Code à la racine Godot (scripts/, scenes/, ui/) et non dans src/.
+  code_root: scripts
+  test_root: tests
+
+specialists:
+  code: "godot-gdscript-specialist"
+  shader: "godot-shader-specialist"
+  ui: "godot-specialist"
+  additional: []
+
+naming:
+  classes: PascalCase
+  variables: snake_case
+  constants: SCREAMING_SNAKE
+  signals: past_tense
+  files: snake_case
+  scenes: snake_case
+
+commands:
+  # Pas de gdUnit4 : le projet a son propre test de fumée (sortie « OK », code 0).
+  test: "godot --headless --path . --import && timeout 90 godot --headless --path . --script res://tests/smoke_test.gd"
+  run: "godot --path . --windowed --resolution 1280x720"
+  smoke: "timeout 60 godot --headless --path . --quit-after 120"
+  build: "[TO BE CONFIGURED]"
+
+modes:
+  rigor: minimal
+  # Boucle d'amélioration autonome demandée par l'utilisateur (une étape de TODO.md par tour).
+  automation: autonomous

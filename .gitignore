@@ -2,3 +2,14 @@
 .godot/
 *.translation
 export_presets.cfg
+
+# Claude Code et Claude Code Game Studios : fichiers locaux et éphémères
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/agent-memory/
+.claude/worktrees/
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/*
+!production/session-state/.gitkeep

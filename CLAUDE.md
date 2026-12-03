@@ -50,3 +50,37 @@ projet et lire les erreurs.
   dis-le et propose un découpage.
 - Quand je signale un bug, reproduis-le d'abord, puis corrige la cause,
   pas le symptôme.
+
+## Studio d'agents (Claude Code Game Studios 1.3.0)
+
+Le cadre [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)
+(licence MIT, `.claude/STUDIO-LICENSE`) est installé : 49 agents dans
+`.claude/agents/` (dont `godot-specialist`, `godot-gdscript-specialist`,
+`godot-shader-specialist`, `technical-artist`, `sound-designer`,
+`game-designer`, `qa-tester`), 75 skills dans `.claude/skills/`
+(`/next-step`, `/smoke-check`, `/team-polish`, `/team-audio`, `/ux-review`…),
+réglages dans `project.yaml` (`/project-settings` pour les voir).
+
+- Les règles ci-dessus priment sur celles du studio : une étape de TODO.md
+  par tour, test + MCP + commit local sans pousser, DESIGN.md et TODO.md
+  tenus à jour. Le studio ne remplace pas ces fichiers : `design/` et
+  `production/` ne servent qu'à ses skills.
+- Code dans `scripts/` (`engine.code_root`), tests dans `tests/` ; la
+  commande de test du studio est notre `tests/smoke_test.gd`.
+- Référence Godot 4.7 à jour pour les agents :
+  `docs/engine-reference/godot/` (lire avant d'utiliser une API récente).
+- Les hooks du studio (`.claude/hooks/`) ne sont pas encore branchés dans
+  `.claude/settings.json` : c'est à l'utilisateur de les activer.
+
+@.claude/docs/coordination-rules.md
+
+## Musique générée (ACE-Step 1.5)
+
+ACE-Step 1.5 (licence MIT) est installé hors du dépôt, dans
+`~/Projet/ACE-Step-1.5`, avec PyTorch ROCm dans `.venv-rocm` (GPU AMD
+détecté). Génération en ligne de commande avec un fichier TOML
+(`caption`, `duration`, `instrumental = true`, `audio_format = "wav"`,
+`save_dir`) :
+`.venv-rocm/bin/python cli.py -c config.toml --backend pt`.
+Les morceaux produits vont dans `assets/sounds/`, convertis en WAV 16 bits
+mono : `scripts/music.gd` calcule la boucle avec 2 octets par échantillon.

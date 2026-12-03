@@ -178,6 +178,10 @@ nappe d'accords do, la mineur, fa, sol, basse, mélodie pentatonique tirée
 d'une graine fixe, écho. `scenes/music.tscn` la joue en boucle au menu et
 en jeu ; son volume se règle dans les options (`Settings.music_volume`).
 
+Prévu (V6) : remplacer cette boucle par une musique originale générée en
+local avec ACE-Step 1.5 (modèle MIT, installé hors du dépôt, voir
+CLAUDE.md), convertie en WAV 16 bits mono pour `scripts/music.gd`.
+
 ## Contrôles
 
 | Action | Clavier | Manette |
