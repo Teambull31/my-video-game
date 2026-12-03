@@ -82,5 +82,8 @@ détecté). Génération en ligne de commande avec un fichier TOML
 (`caption`, `duration`, `instrumental = true`, `audio_format = "wav"`,
 `save_dir`) :
 `.venv-rocm/bin/python cli.py -c config.toml --backend pt`.
+Garder `torchao==0.16.0` : la 0.18 casse avec torch 2.9.1+rocm6.4
+(`ScalingType` introuvable). Un morceau de 30 s prend environ 2 min 30
+(RX 7900 GRE) et sort en WAV stéréo 48 kHz 16 bits.
 Les morceaux produits vont dans `assets/sounds/`, convertis en WAV 16 bits
 mono : `scripts/music.gd` calcule la boucle avec 2 octets par échantillon.
