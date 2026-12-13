@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/generated/lantern.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/generated/lantern_lit.png" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shade"]
+[ext_resource type="Texture2D" path="res://assets/illustrations/lantern.png" id="1"]
+
+[sub_resource type="CanvasItemMaterial" id="light"]
+blend_mode = 1
+light_mode = 1
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 40.0
@@ -19,13 +23,18 @@ fill_to = Vector2(1, 0.5)
 
 [node name="Lantern" type="StaticBody2D"]
 
+[node name="Shadow" parent="." instance=ExtResource("shade")]
+scale = Vector2(0.8, 0.8)
+
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("1")
 offset = Vector2(0, -181)
 
 [node name="Lit" type="Sprite2D" parent="." groups=["night_lights"]]
 visible = false
-texture = ExtResource("2")
+material = SubResource("light")
+self_modulate = Color(1, 0.86, 0.52, 0.28)
+texture = ExtResource("1")
 offset = Vector2(0, -181)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -34,7 +43,7 @@ shape = SubResource("shape")
 
 [node name="NightGlow" type="PointLight2D" parent="." groups=["night_lights"]]
 visible = false
-position = Vector2(-24, -150)
+position = Vector2(44, -125)
 color = Color(1, 0.7, 0.35, 1)
 energy = 1.1
 texture = SubResource("glow")

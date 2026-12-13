@@ -167,3 +167,15 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [ ] V4. Pluie de temps en temps : gouttes Blender, ciel assombri, flaques sur le sol.
 - [ ] V5. Épouvantail (Blender) près des champs, qui éloigne les corbeaux… et les lapins.
 - [ ] V6. Musique d'ambiance originale générée en local avec ACE-Step 1.5 (CLAUDE.md), à la place de la boucle de make_music.py.
+
+## Vallée des Veilleurs
+
+- [x] W1. Accueil illustré, choix de classe et avertissement avant de remplacer une sauvegarde.
+- [x] W2. Héros, villageoises, créatures du pré, végétation, marché et maisons redessinés. Rives, lisières et lumière du sol.
+- [x] W3. Interaction à distance, zoom, marqueurs de quête et volet de construction cliquable.
+- [x] W4. Tour par tour par défaut, ordre des tours, aperçus des trajets et des sorts, Brasier, placement du renfort, fuite et bilan de combat.
+- [x] W5. Tests de l’aventure et des commandes tactiques à la souris.
+- [x] W6. Bestiaire animé, constructions et éclairages du village illustrés.
+- [x] W7. Rôdeur mobile, racines annoncées du sylvestre, ligne de vue pour Éclair et décors atténués en combat.
+- [x] W8. Carte interactive de la vallée, itinéraires et raccourcis vers les destinations accessibles.
+- [x] W9. Tests des nouvelles rencontres, de la carte au clavier et à la souris et du trajet après reprise de partie.

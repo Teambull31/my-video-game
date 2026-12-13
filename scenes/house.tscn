@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/generated/house.png" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shade"]
+
+[ext_resource type="Texture2D" path="res://assets/illustrations/house.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/generated/fx/smoke.png" id="2"]
 
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
@@ -27,6 +29,9 @@ point_count = 2
 
 [node name="House" type="StaticBody2D"]
 
+[node name="Shadow" parent="." instance=ExtResource("shade")]
+scale = Vector2(1.8, 1.8)
+
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("1")
 offset = Vector2(0, -181)
@@ -43,7 +48,7 @@ texture = SubResource("glow")
 texture_scale = 4.0
 
 [node name="Smoke" type="CPUParticles2D" parent="."]
-position = Vector2(0, -218)
+position = Vector2(-59, -212)
 amount = 8
 lifetime = 4.0
 preprocess = 4.0

@@ -71,6 +71,13 @@
 [ext_resource type="Script" path="res://scripts/range_overlay.gd" id="overlay"]
 [ext_resource type="PackedScene" path="res://scenes/tamed.tscn" id="tamed"]
 
+[ext_resource type="Script" path="res://scripts/terrain_details.gd" id="fringe"]
+[ext_resource type="Script" path="res://scripts/world_markers.gd" id="markers"]
+[ext_resource type="Shader" path="res://assets/illustrations/sol.gdshader" id="sol"]
+
+[sub_resource type="ShaderMaterial" id="prairie"]
+shader = ExtResource("sol")
+
 [sub_resource type="Gradient" id="day_tint"]
 offsets = PackedFloat32Array(0, 0.2, 0.28, 0.36, 0.7, 0.78, 0.86, 1)
 colors = PackedColorArray(0.32, 0.36, 0.6, 1, 0.38, 0.4, 0.62, 1, 1, 0.78, 0.62, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.72, 0.5, 1, 0.42, 0.42, 0.66, 1, 0.32, 0.36, 0.6, 1)
@@ -118,6 +125,7 @@ wait_time = 20.0
 autostart = true
 
 [node name="Ground" type="Node2D" parent="."]
+material = SubResource("prairie")
 z_index = -2
 script = ExtResource("10")
 grass_textures = Array[Texture2D]([ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
@@ -126,6 +134,10 @@ sand_textures = Array[Texture2D]([ExtResource("sand_0"), ExtResource("sand_1")])
 water_frames = Array[Texture2D]([ExtResource("water_tile"), ExtResource("water_tile_1"), ExtResource("water_tile_2"), ExtResource("water_tile_3")])
 grass_decor = Array[Texture2D]([ExtResource("decor_fern"), ExtResource("decor_mushrooms"), ExtResource("decor_stump"), ExtResource("decor_flowers")])
 dirt_decor = Array[Texture2D]([ExtResource("decor_pebbles"), ExtResource("decor_stump")])
+
+[node name="TerrainDetails" type="Node2D" parent="Ground" node_paths=PackedStringArray("ground")]
+script = ExtResource("fringe")
+ground = NodePath("..")
 
 [node name="RangeOverlay" type="Node2D" parent="."]
 z_index = -1
@@ -231,3 +243,9 @@ script = ExtResource("equipment")
 inventory = NodePath("../Inventory")
 player = NodePath("../Player")
 hud = NodePath("../Hud")
+
+[node name="WorldMarkers" type="Node2D" parent="." node_paths=PackedStringArray("world", "battle")]
+script = ExtResource("markers")
+z_index = 6
+world = NodePath("..")
+battle = NodePath("../Combat/TurnBattle")

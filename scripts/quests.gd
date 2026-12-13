@@ -29,13 +29,13 @@ func _ready() -> void:
 	_show()
 
 
-## Le joueur parle à un villageois.
+## Le joueur parle à une villageoise.
 func talk() -> void:
 	var quest := QUESTS[index]
 	if not active:
 		active = true
 		_stat_start = achievements.stats.get(quest.get("stat", &""), 0)
-		hud.show_toast("Villageois : « %s »" % quest["text"])
+		hud.show_toast("Villageoise : « %s »" % quest["text"])
 	elif _complete(quest):
 		if quest.has("deliver"):
 			var cost: Dictionary[StringName, int] = {}
@@ -47,7 +47,7 @@ func talk() -> void:
 		active = false
 		index = (index + 1) % QUESTS.size()
 	else:
-		hud.show_toast("Villageois : « Alors, ça avance ? »")
+		hud.show_toast("Villageoise : « Alors, ça avance ? »")
 	_show()
 
 
@@ -69,9 +69,9 @@ func _complete(quest: Dictionary) -> bool:
 
 func _show() -> void:
 	if active:
-		hud.show_quest("Quête : %s (%s) — reviens voir un villageois." % [QUESTS[index]["text"], _progress(QUESTS[index])])
+		hud.show_quest("Quête : %s (%s) — reviens voir une villageoise." % [QUESTS[index]["text"], _progress(QUESTS[index])])
 	else:
-		hud.show_quest("Un villageois a une quête pour toi (E près de lui).")
+		hud.show_quest("Une quête t’attend au village.")
 
 
 func save_data() -> Dictionary:

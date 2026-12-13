@@ -17,6 +17,7 @@ func _initialize() -> void:
 	SaveGame.erase()
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
+	main.get_node("Combat").turn_based = false
 	main.initial_resources = 0
 	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
 	main.get_node("Ground").forest_from_x = -1
@@ -472,6 +473,7 @@ func _initialize() -> void:
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
+	main.get_node("Combat").turn_based = false
 	main.initial_resources = 0
 	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
 	main.get_node("Ground").forest_from_x = -1
@@ -493,6 +495,7 @@ func _initialize() -> void:
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
+	main.get_node("Combat").turn_based = false
 	main.initial_resources = 0
 	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
 	main.get_node("Ground").forest_from_x = -1
@@ -506,6 +509,7 @@ func _initialize() -> void:
 	main.free()
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	main.build_village = false
+	main.get_node("Combat").turn_based = false
 	main.initial_resources = 0
 	# Forêt testée à part : ses arbres occuperaient les cases des autres tests.
 	main.get_node("Ground").forest_from_x = -1

@@ -34,35 +34,85 @@ extends Node
 	&"pierre": 0.6, &"maïs": 0.4, &"épée": 0.12, &"plastron": 0.12, &"amulette": 0.08,
 }
 
-var turn_based: bool = false
+@export var turn_based: bool = true
+## Les créatures du pré restent à distance tant qu'on ne les approche pas.
+@export var meadow_cells: Array[Vector2i] = [Vector2i(12, 18), Vector2i(11, 18)]
+@export var meadow_aggro: float = 420.0
+## Délai avant une nouvelle rencontre automatique après la fuite ou la défaite.
+@export var disengage_time := 4.0
 
 ## Point de retour quand le joueur est vaincu.
 var home: Vector2
 
 var _threatened: bool = false
+var _grace := 0.0
 
 
 func _ready() -> void:
 	add_to_group(World.PERSIST_GROUP)
 	home = player.position
+	world.enemy_clicked.connect(_engage)
+	if world.build_village:
+		world.ready.connect(_populate_meadow)
 	spawn_timer.timeout.connect(spawn_enemy)
 	world.home_set.connect(func(spot: Vector2) -> void: home = spot)
 	player.health.died.connect(_on_player_died)
 	turn_battle.state_changed.connect(_show_state)
+	turn_battle.retreated.connect(func() -> void: _grace = disengage_time)
 	turn_battle.capture_handler = try_capture
 	turn_battle.hint.connect(func(text: String) -> void: hud.show_toast(hud.keys(text)))
 	player.attack_missed.connect(func() -> void: hud.show_toast("Aucun ennemi à portée : approche-toi jusqu'à le toucher"))
 	_show_state("")
 
 
-func _physics_process(_delta: float) -> void:
+func _populate_meadow() -> void:
+	var used: Array[Vector2i] = []
+	for anchor: Vector2i in meadow_cells:
+		if used.size() >= max_enemies:
+			return
+		for direction: Vector2i in [Vector2i.ZERO, Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT]:
+			var cell := anchor + direction
+			if used.has(cell) or not world.is_walkable(cell) or Iso.cell_center(cell).distance_to(player.position) <= engage_distance:
+				continue
+			var enemy := _spawn_at(cell)
+			enemy.aggro_range = meadow_aggro
+			used.append(cell)
+			break
+	# Une rencontre accessible à pied depuis le village, à la lisière de la forêt.
+	var edge := world.ground.forest_from_x
+	if edge < 0 or edge >= world.grid_size.x or forest_enemy_scene == null or used.size() >= max_enemies:
+		return
+	for x: int in range(mini(edge + 2, world.grid_size.x - 1), edge - 1, -1):
+		for y: int in world.grid_size.y:
+			var offset := ceili(y / 2.0) * (1 if y % 2 else -1)
+			var cell := Vector2i(x, floori(world.grid_size.y / 2.0) + offset)
+			if not world.is_walkable(cell) or used.has(cell) or Iso.cell_center(cell).distance_to(player.position) <= engage_distance:
+				continue
+			if not world.route_to(cell).is_empty():
+				_spawn_at(cell, forest_enemy_scene).aggro_range = meadow_aggro
+				return
+
+
+func _engage(enemy: Fighter) -> void:
+	if not turn_based:
+		player.attack(enemy)
+		return
+	var delta := Iso.world_to_grid(enemy.position - player.position).abs()
+	if maxf(delta.x, delta.y) <= turn_battle.radius:
+		turn_battle.start()
+	else:
+		player.walk_to(enemy.position)
+
+
+func _physics_process(delta: float) -> void:
+	_grace = maxf(0.0, _grace - delta)
 	var threatened := player.nearest_hostile(alert_distance) != null
 	if threatened != _threatened:
 		_threatened = threatened
 		hud.show_key_hints(&"combat" if threatened else &"explore")
-		if threatened:
+		if threatened and not turn_based:
 			hud.show_toast(hud.keys("Un ennemi approche ! {attack} ou clic sur lui pour frapper"))
-	if turn_based and not turn_battle.active and player.nearest_hostile(engage_distance) != null:
+	if turn_based and _grace <= 0.0 and not turn_battle.active and player.nearest_hostile(engage_distance) != null:
 		turn_battle.start()
 
 
@@ -106,7 +156,7 @@ func load_data(data: Dictionary) -> void:
 
 func _show_state(battle_text: String) -> void:
 	if battle_text.is_empty():
-		battle_text = "Combat : %s ({combat_mode} pour changer)" % ("tour par tour" if turn_based else "temps réel")
+		battle_text = "%s   ·   {combat_mode}" % ("Tactique" if turn_based else "Temps réel")
 		hud.show_key_hints(&"combat" if _threatened else &"explore")
 	else:
 		hud.show_key_hints(&"turn")
@@ -120,7 +170,11 @@ func enemies() -> Array[Node]:
 
 ## Fait apparaître un ennemi sur une case libre du bord de la carte.
 func spawn_enemy() -> void:
-	if enemies().size() >= max_enemies:
+	var foes := enemies()
+	var reserve := world.build_village and night_enemy_scene != null and day_night != null and night_enemy_chance > 0.0 and max_enemies > 1
+	if reserve:
+		reserve = not foes.any(func(foe: AiFighter) -> bool: return foe.tactic == AiFighter.Tactic.SKIRMISH)
+	if foes.size() >= max_enemies or (reserve and not day_night.is_night() and foes.size() >= max_enemies - 1):
 		return
 	var size := world.grid_size
 	var cell := Vector2i(randi_range(0, size.x - 1), randi_range(0, size.y - 1))
@@ -131,10 +185,21 @@ func spawn_enemy() -> void:
 	var spot := Iso.cell_center(cell)
 	if not world.is_walkable(cell) or spot.distance_to(player.position) < safe_distance:
 		return
-	var enemy := pick_enemy_scene(cell).instantiate() as AiFighter
-	enemy.position = spot
+	if reserve and day_night.is_night() and foes.size() == max_enemies - 1:
+		if not world.ground.is_forest(cell):
+			_spawn_at(cell, night_enemy_scene)
+		return
+	_spawn_at(cell)
+
+
+func _spawn_at(cell: Vector2i, scene: PackedScene = null) -> AiFighter:
+	if scene == null:
+		scene = pick_enemy_scene(cell)
+	var enemy := scene.instantiate() as AiFighter
+	enemy.position = Iso.cell_center(cell)
 	enemy.loot = enemy_loot
 	world.add_child(enemy)
+	return enemy
 
 
 ## Ennemi selon la case d'apparition et l'heure : sylvestre en forêt, rôdeur la nuit.
@@ -146,5 +211,8 @@ func pick_enemy_scene(cell: Vector2i = Vector2i(-1, -1)) -> PackedScene:
 
 
 func _on_player_died() -> void:
+	if turn_battle.active:
+		_grace = disengage_time
+	player.stop_walking()
 	player.position = home
 	player.health.restore()

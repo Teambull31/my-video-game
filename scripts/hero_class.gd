@@ -6,7 +6,7 @@ signal changed(id: StringName)
 
 ## Chaque classe : name, description, et ses bonus (absents = aucun effet).
 const CLASSES: Dictionary[StringName, Dictionary] = {
-	&"aventurier": {"name": "Aventurier", "description": "Sans spécialité."},
+	&"aventurier": {"name": "Aventurier", "description": "Polyvalent. Découvre les sorts, les invocations et le combat rapproché."},
 	&"guerrier": {"name": "Guerrier", "description": "PV max +15, attaque +2.", "attack": 2, "hp": 15},
 	&"mage": {"name": "Mage", "description": "Sorts : puissance +3, recharge 30 % plus rapide.", "spell_power": 3, "cooldown_factor": 0.7},
 	&"dompteur": {"name": "Dompteur", "description": "Capture sous 70 % des PV, Renfort dure deux fois plus.", "capture_threshold": 0.7, "summon_factor": 2.0},
@@ -17,7 +17,7 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 @export var combat: Combat
 @export var hud: Hud
 
-# shortcut: la classe se change à tout moment dans les options ; la figer à la création de partie quand le menu principal (P) existera.
+## Le choix initial reste modifiable dans les options hors combat.
 var current: StringName = &"aventurier"
 
 var _base_threshold: float

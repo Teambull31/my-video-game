@@ -10,6 +10,7 @@ enum Team { PLAYER, ENEMY }
 const GROUP := &"fighters"
 
 @export var team: Team = Team.PLAYER
+@export var unit_name := "Héros"
 @export var attack_damage: int = 4
 @export var attack_range: float = 150.0
 @export var attack_cooldown: float = 0.6
@@ -30,6 +31,18 @@ const GROUP := &"fighters"
 @export_group("")
 
 var sector: int = 2
+var in_battle := false:
+	set(value):
+		in_battle = value
+		z_index = 3 if value else 0
+		sprite.material = Palette.unshaded() if value else null
+		sprite.process_mode = Node.PROCESS_MODE_ALWAYS if value else Node.PROCESS_MODE_INHERIT
+		var level := get_node_or_null(^"LevelLabel") as Label
+		if level != null:
+			level.visible = not value
+		var bar := get_node_or_null(^"HealthBar") as CanvasItem
+		if bar != null:
+			bar.queue_redraw()
 
 var _ready_at_msec: int = 0
 var _base_damage: int
@@ -101,6 +114,7 @@ func _on_damaged(amount: int) -> void:
 	if parent == null:
 		return
 	var label := Label.new()
+	label.material = Palette.unshaded()
 	label.name = "DamageNumber"
 	label.text = str(amount)
 	label.add_theme_font_size_override(&"font_size", 40)

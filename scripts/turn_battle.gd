@@ -4,10 +4,13 @@ extends Node
 
 signal state_changed(text: String)
 signal finished
+signal retreated
 ## Conseil au joueur ; les {actions} sont remplacées par leur touche.
 signal hint(text: String)
 ## Un ennemi hors de portée de corps à corps a été cliqué.
 signal target_clicked(target: Fighter)
+signal roots_burst(center: Vector2i)
+signal unit_moved
 signal _turn_ended
 
 const ORTHOGONAL: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
@@ -27,11 +30,20 @@ const MOVE_ACTIONS: Dictionary[StringName, Vector2i] = {
 @export var radius: float = 6.0
 
 var active: bool = false
+var round_number := 0
+var current: Fighter
+var _retreat := false
+var _victories := 0
+var _captures := 0
+var _xp := 0
+var _loot: Dictionary[StringName, int] = {}
 ## Fonction appelée pour capturer une créature ; renvoie vrai si elle est capturée.
 var capture_handler: Callable
 
 var _units: Array[Fighter] = []
 var _cells: Dictionary[Fighter, Vector2i] = {}
+## Chaque sylvestre vise le sol. La marque ne suit ni le lanceur ni sa cible.
+var _roots: Dictionary[Fighter, Vector2i] = {}
 var _moves_left: int = 0
 var _actions_left: int = 0
 var _player_turn: bool = false
@@ -41,17 +53,30 @@ var _busy: bool = false
 
 func _ready() -> void:
 	player.health.died.connect(func() -> void: _player_defeated = true)
+	player.defeated.connect(func(target: Fighter) -> void:
+		if active:
+			_xp += target.xp_reward)
+	world.loot_granted.connect(func(items: Dictionary[StringName, int]) -> void:
+		if active:
+			for id: StringName in items:
+				_loot[id] = _loot.get(id, 0) + items[id])
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"zoom_in") or event.is_action_pressed(&"zoom_out"):
+		var zoom := player.camera.zoom.x + (0.05 if event.is_action_pressed(&"zoom_in") else -0.05)
+		player.camera.zoom = Vector2.ONE * clampf(zoom, 0.3, 0.8)
+		return
 	if not _player_turn or _busy:
 		return
 	if event.is_action_pressed(&"harvest_click"):
-		_click(world.get_global_mouse_position())
+		_click(world.event_position(event))
 	elif event.is_action_pressed(&"attack"):
 		_attack()
 	elif event.is_action_pressed(&"capture"):
 		_capture()
+	elif event.is_action_pressed(&"retreat"):
+		retreat()
 	elif event.is_action_pressed(&"end_turn"):
 		_end_turn()
 	else:
@@ -62,7 +87,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func start() -> void:
+	if active:
+		return
 	active = true
+	player.stop_walking()
+	world.cursor.hide()
+	world.hud.close_windows()
+	round_number = 0
+	_retreat = false
+	_victories = 0
+	_captures = 0
+	_xp = 0
+	_loot.clear()
 	_player_defeated = false
 	get_tree().paused = true
 	_units = [player]
@@ -77,7 +113,7 @@ func start() -> void:
 		_cells[unit] = _free_cell_near(Vector2i(Iso.world_to_grid(unit.position).floor()))
 		unit.position = Iso.cell_center(_cells[unit])
 		# Les animations continuent pendant la pause.
-		unit.sprite.process_mode = Node.PROCESS_MODE_ALWAYS
+		unit.in_battle = true
 		unit.sprite.play("idle_%d" % unit.sector)
 	_run()
 
@@ -99,7 +135,7 @@ func add_unit(unit: Fighter) -> void:
 	unit.health.died.connect(_remove.bind(unit), CONNECT_ONE_SHOT)
 	_cells[unit] = _free_cell_near(Vector2i(Iso.world_to_grid(unit.position).floor()))
 	unit.position = Iso.cell_center(_cells[unit])
-	unit.sprite.process_mode = Node.PROCESS_MODE_ALWAYS
+	unit.in_battle = true
 	unit.sprite.play("idle_%d" % unit.sector)
 
 
@@ -113,32 +149,59 @@ func _run() -> void:
 		var unit := _units[index % _units.size()]
 		_moves_left = move_points
 		_actions_left = action_points
+		current = unit
 		if unit == player:
+			round_number += 1
 			_player_turn = true
 			_report()
 			await _turn_ended
 			_player_turn = false
 		else:
-			state_changed.emit("Tour par tour : tour %s" % ("d'un allié" if unit.team == Fighter.Team.PLAYER else "de l'adversaire"))
+			state_changed.emit(unit.unit_name)
 			await _ai_turn(unit)
 		# Les vaincus sortent de la liste : on repart de la place actuelle de l'unité.
 		index = _units.find(unit) + 1
 	for unit: Fighter in _units:
-		unit.sprite.process_mode = Node.PROCESS_MODE_INHERIT
+		unit.in_battle = false
+		if unit.health.died.is_connected(_remove.bind(unit)):
+			unit.health.died.disconnect(_remove.bind(unit))
+	current = null
+	_roots.clear()
+	_cells.clear()
+	_units.clear()
 	active = false
 	get_tree().paused = false
 	state_changed.emit("")
 	finished.emit()
+	if _retreat:
+		retreated.emit()
+		world.hud.show_toast("Repli   •   Éloigne-toi des ennemis")
+	elif _player_defeated:
+		world.hud.show_toast("Défaite   •   Retour au refuge")
+	elif _victories + _captures > 0:
+		var turns := "1 tour" if round_number == 1 else "%d tours" % round_number
+		var result := "Victoire   •   %s   •   +%d XP" % [turns, _xp]
+		if _captures > 0:
+			result += "   •   1 esprit" if _captures == 1 else "   •   %d esprits" % _captures
+		if not _loot.is_empty():
+			result += "   •   " + world.hud.format_items(_loot)
+		world.hud.show_toast(result)
 
 
 func _over() -> bool:
-	return _player_defeated or not _units.any(
+	return _retreat or _player_defeated or not _units.any(
 		func(unit: Fighter) -> bool: return unit.team == Fighter.Team.ENEMY)
 
 
 func _remove(unit: Fighter) -> void:
+	if unit.team == Fighter.Team.ENEMY:
+		if unit is AiFighter and unit.no_loot:
+			_captures += 1
+		else:
+			_victories += 1
 	_units.erase(unit)
 	_cells.erase(unit)
+	_roots.erase(unit)
 
 
 func _report() -> void:
@@ -146,8 +209,19 @@ func _report() -> void:
 		% [_moves_left, _actions_left, attack_cost])
 
 
+func retreat() -> void:
+	if not can_act(0):
+		return
+	if _adjacent_hostile(player) != null:
+		hint.emit("Éloigne-toi du corps à corps pour fuir")
+		return
+	_retreat = true
+	_end_turn()
+
+
 func _end_turn() -> void:
-	_turn_ended.emit()
+	if can_act(0):
+		_turn_ended.emit()
 
 
 func _move_player(direction: Vector2i) -> void:
@@ -180,25 +254,79 @@ func player_cell() -> Vector2i:
 	return _cells[player]
 
 
-## Clic : ennemi voisin = frapper, ennemi lointain = sort, case atteignable = s'y rendre.
-func _click(world_position: Vector2) -> void:
+func units() -> Array[Fighter]:
+	return _units
+
+
+func remaining() -> Vector2i:
+	return Vector2i(_actions_left, _moves_left)
+
+
+func unit_at(cell: Vector2i) -> Fighter:
+	return _cells.find_key(cell)
+
+
+## Parcours entre les centres des cases. On peut frôler un angle, mais pas
+## tirer en diagonale entre deux obstacles qui se touchent.
+func has_sight(origin: Vector2i, goal: Vector2i) -> bool:
+	var distance := (goal - origin).abs()
+	var step := (goal - origin).sign()
+	var cell := origin
+	while cell != goal:
+		var done := (cell - origin).abs()
+		var x := (2 * done.x + 1) * distance.y
+		var y := (2 * done.y + 1) * distance.x
+		if x == y and _opaque(cell + Vector2i(step.x, 0)) and _opaque(cell + Vector2i(0, step.y)):
+			return false
+		if x <= y:
+			cell.x += step.x
+		if x >= y:
+			cell.y += step.y
+		if cell != goal and _opaque(cell):
+			return false
+	return true
+
+
+func _opaque(cell: Vector2i) -> bool:
+	return is_cell_taken(cell) or (not world.is_walkable(cell) and not world._is_open_water(cell))
+
+
+## Le centre du losange reste cliquable, même derrière une autre créature.
+func pointed_cell(point: Vector2) -> Vector2i:
+	var cell := Vector2i(Iso.world_to_grid(point).floor())
+	if is_cell_taken(cell) or Iso.cell_center(cell).distance_to(point) < 24.0:
+		return cell
+	var best := 58.0
 	for unit: Fighter in _units:
-		# Le buste est à mi-hauteur du sprite, au-dessus des pieds.
-		if unit.team != player.team and world_position.distance_to(unit.position + Vector2(0.0, -90.0)) <= 110.0:
-			if _distance(player, unit) == 1:
-				_attack(unit)
-			else:
-				target_clicked.emit(unit)
-			return
-	var cell := Vector2i(Iso.world_to_grid(world_position).floor())
-	var parents := reachable()
-	if not parents.has(cell):
-		hint.emit("Case trop loin : tu ne peux aller que sur les cases bleues")
-		return
+		var distance := point.distance_to(unit.position + Vector2.UP * 78.0)
+		if distance < best:
+			best = distance
+			cell = _cells[unit]
+	return cell
+
+
+func path_to(cell: Vector2i, parents: Dictionary[Vector2i, Vector2i]) -> Array[Vector2i]:
 	var path: Array[Vector2i] = []
-	while cell != _cells[player]:
-		path.push_front(cell)
-		cell = parents[cell]
+	if parents.has(cell):
+		while cell != _cells[player]:
+			path.push_front(cell)
+			cell = parents[cell]
+	return path
+
+
+func _click(world_position: Vector2) -> void:
+	var cell := pointed_cell(world_position)
+	var unit := unit_at(cell)
+	if unit != null and unit.team != player.team:
+		if _distance(player, unit) == 1:
+			_attack(unit)
+		else:
+			target_clicked.emit(unit)
+		return
+	var path := path_to(cell, reachable())
+	if path.is_empty():
+		hint.emit("Choisis une case bleue ou un adversaire")
+		return
 	for step: Vector2i in path:
 		_moves_left -= 1
 		await _step(player, step)
@@ -234,20 +362,96 @@ func _after_player_action() -> void:
 
 
 func _ai_turn(unit: Fighter) -> void:
+	var tactic := (unit as AiFighter).tactic if unit is AiFighter else AiFighter.Tactic.MELEE
+	if tactic == AiFighter.Tactic.ROOTS:
+		if _roots.has(unit):
+			_burst(unit)
+			await get_tree().create_timer(step_duration * 3.0).timeout
+			return
+		_moves_left = 2
+	elif tactic == AiFighter.Tactic.SKIRMISH:
+		_moves_left = 4
 	while not _over():
 		var target := _nearest_hostile(unit)
-		if _distance(unit, target) == 1:
+		if tactic == AiFighter.Tactic.ROOTS and _distance(unit, target) <= 4:
+			_roots[unit] = _cells[target]
+			unit.sector = Iso.sector((target.position - unit.position) * Vector2(1.0, 2.0))
+			unit.sprite.play("pickup_%d" % unit.sector)
+			state_changed.emit("Racines")
+			await get_tree().create_timer(step_duration * 2.0).timeout
+			return
+		elif _distance(unit, target) == 1:
 			if _actions_left < attack_cost:
 				return
 			_actions_left -= attack_cost
 			unit.strike(target)
 			await get_tree().create_timer(step_duration * 2.0).timeout
+			if tactic == AiFighter.Tactic.SKIRMISH:
+				await _withdraw(unit)
+				return
 		else:
+			if _moves_left <= 0:
+				return
 			var cell := _step_toward(unit, _cells[target])
-			if _moves_left <= 0 or cell == _cells[unit]:
+			if cell == _cells[unit]:
 				return
 			_moves_left -= 1
 			await _step(unit, cell)
+
+
+func root_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for center: Vector2i in _roots.values():
+		for offset: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var cell := center + offset
+			if world.is_in_grid(cell) and not cells.has(cell):
+				cells.append(cell)
+	return cells
+
+
+func danger_at(cell: Vector2i) -> int:
+	var damage := 0
+	for caster: Fighter in _roots:
+		if _manhattan(_roots[caster], cell) <= 1:
+			damage += caster.attack_damage * 2
+	return damage
+
+
+func _burst(caster: Fighter) -> void:
+	var center := _roots[caster]
+	_roots.erase(caster)
+	roots_burst.emit(center)
+	# Une cible vaincue est immédiatement retirée de la liste des combattants.
+	for target: Fighter in _units.duplicate():
+		if target.team != caster.team and _manhattan(_cells[target], center) <= 1:
+			caster.strike(target, caster.attack_damage * 2)
+			if _player_defeated:
+				break
+	state_changed.emit("Racines")
+
+
+## Le rôdeur utilise au plus deux des PM restants pour s'écarter de tous ses adversaires.
+func _withdraw(unit: Fighter) -> void:
+	for i: int in mini(_moves_left, 2):
+		if _over():
+			return
+		var destination := _cells[unit]
+		var best := _distance(unit, _nearest_hostile(unit))
+		for step: Vector2i in ORTHOGONAL:
+			var cell := _cells[unit] + step
+			if not _can_enter(unit, cell):
+				continue
+			var distance := 999
+			for other: Fighter in _units:
+				if other.team != unit.team:
+					distance = mini(distance, _manhattan(cell, _cells[other]))
+			if distance > best:
+				best = distance
+				destination = cell
+		if destination == _cells[unit]:
+			return
+		_moves_left -= 1
+		await _step(unit, destination)
 
 
 func _step(unit: Fighter, cell: Vector2i) -> void:
@@ -263,20 +467,48 @@ func _step(unit: Fighter, cell: Vector2i) -> void:
 	await tween.finished
 	unit.sprite.play("idle_%d" % unit.sector)
 	_busy = false
+	unit_moved.emit()
 
 
-## Prochaine case vers la cible : celle du plus court chemin si elle est libre et
-## voisine par un côté, sinon la case voisine libre qui rapproche le plus.
+func _can_enter(unit: Fighter, cell: Vector2i) -> bool:
+	if not _is_free(cell):
+		return false
+	var building := world.building_at(cell)
+	return unit.team == Fighter.Team.PLAYER or building == null or building.open_to_all
+
+
+## Recherche orthogonale qui tient compte des combattants et contourne les murs.
 func _step_toward(unit: Fighter, goal: Vector2i) -> Vector2i:
-	var best := _cells[unit]
-	var next := world.next_cell(best, goal, unit.team == Fighter.Team.PLAYER)
-	if _manhattan(next, best) == 1 and _is_free(next):
-		return next
-	for direction: Vector2i in ORTHOGONAL:
-		var cell := _cells[unit] + direction
-		if _is_free(cell) and _manhattan(cell, goal) < _manhattan(best, goal):
-			best = cell
-	return best
+	var origin := _cells[unit]
+	var queue: Array[Vector2i] = [origin]
+	var first: Dictionary[Vector2i, Vector2i] = {origin: origin}
+	var i := 0
+	while i < queue.size():
+		var here := queue[i]
+		i += 1
+		for direction: Vector2i in ORTHOGONAL:
+			var cell := here + direction
+			if cell == goal:
+				return first[here]
+			if first.has(cell) or not _can_enter(unit, cell):
+				continue
+			first[cell] = cell if here == origin else first[here]
+			queue.append(cell)
+	return origin
+
+
+## La case centrale de l'explosion ne repousse pas. Les obstacles arrêtent le recul.
+func push_from(unit: Fighter, center: Vector2i) -> void:
+	if not _cells.has(unit):
+		return
+	var direction := _cells[unit] - center
+	var destination := _cells[unit] + direction
+	if absi(direction.x) + absi(direction.y) != 1 or not _can_enter(unit, destination):
+		return
+	_cells[unit] = destination
+	unit.position = Iso.cell_center(destination)
+	unit.sprite.position = -Iso.grid_to_world(direction)
+	create_tween().tween_property(unit.sprite, "position", Vector2.ZERO, step_duration).set_trans(Tween.TRANS_QUAD)
 
 
 func _nearest_hostile(unit: Fighter) -> Fighter:

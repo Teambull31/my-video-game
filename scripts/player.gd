@@ -22,6 +22,7 @@ var facing: Vector2i = Iso.GRID_DIRS[2]
 var _acting: bool = false
 var _walk_target: Vector2
 var _walking: bool = false
+var route: Array[Vector2i] = []
 
 
 func _ready() -> void:
@@ -45,7 +46,7 @@ func shake() -> void:
 func _physics_process(_delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if input != Vector2.ZERO:
-		_walking = false
+		stop_walking()
 	elif _walking:
 		input = _walk_input()
 	var moving := input != Vector2.ZERO
@@ -58,7 +59,7 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 	# Bloqué contre un obstacle : on abandonne la destination.
 	if _walking and get_real_velocity().length() < speed * 0.05:
-		_walking = false
+		stop_walking()
 	if not _acting:
 		sprite.play("%s_%d" % ["run" if moving else "idle", sector])
 
@@ -83,12 +84,24 @@ func attack(target: Fighter) -> void:
 
 ## Marche vers le point en contournant les obstacles (clic).
 func walk_to(point: Vector2) -> void:
+	route.clear()
 	_walk_target = point
+	_walking = true
+
+
+## Le trajet de la carte passe par le centre des cases pour négocier les angles.
+func follow_path(path: Array[Vector2i]) -> void:
+	stop_walking()
+	if path.size() < 2:
+		return
+	route = path.duplicate()
+	_walk_target = Iso.cell_center(route.back())
 	_walking = true
 
 
 func stop_walking() -> void:
 	_walking = false
+	route.clear()
 
 
 func is_walking() -> bool:
@@ -98,9 +111,20 @@ func is_walking() -> bool:
 ## Direction à suivre vers la destination, au même format que les touches.
 func _walk_input() -> Vector2:
 	var world := get_parent() as World
+	if not route.is_empty():
+		if position.distance_to(Iso.cell_center(route.front())) <= arrive_distance:
+			route.pop_front()
+		if route.is_empty() or not world.is_walkable(route.front()):
+			stop_walking()
+			return Vector2.ZERO
+		return ((Iso.cell_center(route.front()) - position) * Vector2(1.0, 2.0)).normalized()
 	var waypoint := world.next_waypoint(position, _walk_target, true) if world != null else _walk_target
 	var blocked := world != null and waypoint == _walk_target and not world.is_walkable(Vector2i(Iso.world_to_grid(_walk_target).floor()))
-	if blocked or position.distance_to(_walk_target) <= arrive_distance:
+	# Le chemin partiel s'arrête dès l'entrée dans la dernière case. Rejoindre
+	# son centre permet de se mettre à portée même en arrivant par une arête.
+	if blocked:
+		waypoint = Iso.cell_center(Vector2i(Iso.world_to_grid(position).floor()))
+	if position.distance_to(waypoint if blocked else _walk_target) <= arrive_distance:
 		_walking = false
 		return Vector2.ZERO
 	return ((waypoint - position) * Vector2(1.0, 2.0)).normalized()

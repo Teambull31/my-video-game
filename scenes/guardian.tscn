@@ -2,7 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shadow"]
 [ext_resource type="Script" path="res://scripts/ai_fighter.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/golem_frames.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/illustrated_sprite.gd" id="drawing"]
+[ext_resource type="Texture2D" path="res://assets/illustrations/bestiaire.png" id="2"]
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
 
@@ -14,6 +15,7 @@ radius = 24.0
 [node name="Guardian" type="CharacterBody2D" node_paths=PackedStringArray("health", "sprite", "progression")]
 collision_layer = 2
 script = ExtResource("1")
+unit_name = "Golem"
 team = 0
 health = NodePath("Health")
 sprite = NodePath("Sprite")
@@ -26,10 +28,10 @@ aggro_range = 700.0
 [node name="Shadow" parent="." instance=ExtResource("shadow")]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-modulate = Color(1, 0.92, 0.75, 1)
-sprite_frames = ExtResource("2")
-animation = &"idle_2"
-offset = Vector2(0, -181)
+script = ExtResource("drawing")
+actor = 5
+sheet = ExtResource("2")
+offset = Vector2(0, -78)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
@@ -40,7 +42,7 @@ max_hp = 25
 regen_per_second = 1.0
 
 [node name="HealthBar" type="Node2D" parent="." node_paths=PackedStringArray("health")]
-position = Vector2(0, -150)
+position = Vector2(0, -170)
 script = ExtResource("4")
 health = NodePath("../Health")
 
@@ -49,7 +51,9 @@ offset_left = -60.0
 offset_top = -215.0
 offset_right = 60.0
 offset_bottom = -175.0
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_outline_color = Color(0.07, 0.14, 0.14, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
 [node name="Progression" type="Node" parent="." node_paths=PackedStringArray("label")]

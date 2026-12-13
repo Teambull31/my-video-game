@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shade"]
+
 [ext_resource type="Script" path="res://scripts/resource_node.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/generated/tree.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrations/tree.png" id="2"]
 
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
 points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
@@ -12,6 +14,9 @@ resource_id = &"bois"
 hits_required = 3
 yield_amount = 2
 chip_color = Color(0.3, 0.55, 0.15, 1)
+
+[node name="Shadow" parent="." instance=ExtResource("shade")]
+scale = Vector2(2.2, 2.2)
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2")

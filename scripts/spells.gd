@@ -5,9 +5,9 @@ extends Node
 
 signal cast_done(index: int)
 
-enum Kind { BOLT, HEAL, SUMMON }
+enum Kind { BOLT, HEAL, SUMMON, BLAST }
 
-const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3"]
+const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3", &"spell_4"]
 
 @export var world: World
 @export var player: Player
@@ -18,7 +18,8 @@ const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3"]
 @export var spells: Array[Dictionary] = [
 	{"name": "Éclair", "kind": Kind.BOLT, "power": 6, "range": 4, "cooldown": 2.0, "cost": 3},
 	{"name": "Soin", "kind": Kind.HEAL, "power": 8, "range": 0, "cooldown": 6.0, "cost": 3},
-	{"name": "Renfort", "kind": Kind.SUMMON, "power": 0, "range": 0, "cooldown": 30.0, "cost": 4},
+	{"name": "Renfort", "kind": Kind.SUMMON, "power": 0, "range": 2, "cooldown": 30.0, "cost": 4},
+	{"name": "Brasier", "kind": Kind.BLAST, "power": 4, "range": 4, "cooldown": 5.0, "cost": 3},
 ]
 ## Dégâts ou soins en plus par niveau du joueur.
 @export var power_per_level: int = 1
@@ -36,47 +37,190 @@ var cooldown_factor: float = 1.0
 @export var effect_duration: float = 0.6
 @export_group("")
 
-var _ready_at_msec: Array[int] = [0, 0, 0]
+const NONE := Vector2i(-1000, -1000)
+var _ready_at_msec: Array[int] = [0, 0, 0, 0]
+var selected := -1
+var _parents: Dictionary[Vector2i, Vector2i] = {}
+var _hover := NONE
 
 
 func _ready() -> void:
 	turn_battle.target_clicked.connect(func(target: Fighter) -> void: cast(0, target))
-	turn_battle.state_changed.connect(func(_text: String) -> void: _show_range())
+	turn_battle.state_changed.connect(_refresh)
+	hud.deck.spell_requested.connect(select)
+	hud.deck.command.connect(_command)
+	overlay.battle = turn_battle
+	turn_battle.roots_burst.connect(overlay.burst)
+	turn_battle.unit_moved.connect(overlay.queue_redraw)
 
 
-## Pendant le tour du joueur : cases de déplacement et portée du premier sort.
+func _command(action: StringName) -> void:
+	if not turn_battle.can_act(0):
+		return
+	if action == &"end_turn":
+		turn_battle._end_turn()
+	elif action == &"retreat":
+		turn_battle.retreat()
+	elif action == &"capture":
+		turn_battle._capture()
+
+
+func _refresh(_text: String) -> void:
+	selected = -1
+	_show_range()
+	hud.show_turn(turn_battle)
+
+
+func select(index: int) -> void:
+	if not turn_battle.active or index == Kind.HEAL:
+		cast(index)
+		return
+	if index >= 0 and not turn_battle.can_act(spells[index]["cost"]):
+		hud.show_toast("Action indisponible")
+		return
+	selected = index if index != selected else -1
+	_show_range()
+
+
 func _show_range() -> void:
 	var moves: Array[Vector2i] = []
 	var attacks: Array[Vector2i] = []
-	if turn_battle.active and turn_battle.can_act(0):
-		moves.assign(turn_battle.reachable().keys())
-		var reach: int = spells[0]["range"]
+	_hover = Vector2i(-1, -1)
+	_parents.clear()
+	if turn_battle.can_act(0):
+		if selected < 0:
+			_parents = turn_battle.reachable()
+			moves.assign(_parents.keys())
+		var spell := spells[maxi(0, selected)]
+		var reach: int = spell["range"] if turn_battle.can_act(spell["cost"]) else 0
 		for x: int in range(-reach, reach + 1):
 			for y: int in range(-reach, reach + 1):
 				var cell := turn_battle.player_cell() + Vector2i(x, y)
-				if absi(x) + absi(y) <= reach and world.is_in_grid(cell):
-					attacks.append(cell)
-	overlay.show_cells(moves, attacks)
+				if absi(x) + absi(y) > reach or not world.is_in_grid(cell):
+					continue
+				if selected == Kind.SUMMON and (not world.is_walkable(cell) or turn_battle.is_cell_taken(cell)):
+					continue
+				if spell["kind"] == Kind.BOLT and not turn_battle.has_sight(turn_battle.player_cell(), cell):
+					continue
+				attacks.append(cell)
+	overlay.show_cells(moves, attacks, selected)
+
+
+func _power(index: int) -> int:
+	return spells[index]["power"] + power_per_level * (player.progression.level - 1) + power_bonus
+
+
+func _detail(index: int) -> String:
+	var power := _power(index)
+	var effects := ["%d dégâts" % power, "+%d PV" % power, "Invoque un allié",
+		"%d dégâts en croix" % power + (", repousse les cibles autour du centre" if turn_battle.active else "")]
+	if turn_battle.active and index == Kind.BOLT:
+		effects[index] += " en ligne de vue"
+	var reach: int = spells[index]["range"]
+	return "%s   •   %s%s" % [spells[index]["name"], effects[index], "   •   Portée %d" % reach if reach > 0 else ""]
 
 
 func _process(_delta: float) -> void:
-	var parts: PackedStringArray = []
-	for index: int in spells.size():
-		var wait := (_ready_at_msec[index] - Time.get_ticks_msec()) / 1000.0
-		var state := "%d PA" % spells[index]["cost"] if turn_battle.active else ("prêt" if wait <= 0.0 else "%d s" % ceili(wait))
-		parts.append("{%s} %s (%s)" % [ACTIONS[index], spells[index]["name"], state])
-	hud.show_spells(hud.keys("Sorts : " + "   ".join(parts)))
+	for i: int in spells.size():
+		var wait := ceili((_ready_at_msec[i] - Time.get_ticks_msec()) / 1000.0)
+		var enabled := turn_battle.can_act(spells[i]["cost"]) if turn_battle.active else wait <= 0
+		var cost := "%d PA" % spells[i]["cost"] if turn_battle.active else ("%d s" % wait if wait > 0 else "")
+		hud.deck.update_spell(i, selected == i, enabled, cost, _detail(i))
+	if turn_battle.active:
+		_update_hover()
+
+
+func _update_hover() -> void:
+	var cell := NONE
+	if turn_battle.can_act(0) and get_viewport().gui_get_hovered_control() == null:
+		cell = turn_battle.pointed_cell(world.get_global_mouse_position())
+	if cell == _hover:
+		return
+	_hover = cell
+	var path := turn_battle.path_to(cell, _parents)
+	var tip := _detail(selected) if selected >= 0 else ""
+	var unit := turn_battle.unit_at(cell)
+	var direct_shot := selected == Kind.BOLT or (selected < 0 and unit != null and unit.team != player.team)
+	if direct_shot and cell != NONE and _blocked(cell):
+		tip = "Ligne de vue bloquée   •   Déplace-toi ou utilise Brasier"
+	elif cell != NONE and selected >= 0 and not overlay.attack_cells.has(cell):
+		tip = "Hors de portée   •   Clic droit pour annuler"
+	elif selected == Kind.BLAST and cell != NONE:
+		var count := _targets(cell).size()
+		tip += "   •   1 cible" if count == 1 else "   •   %d cibles" % count
+	elif unit != null and unit.team == Fighter.Team.ENEMY:
+		var melee := _steps_to(unit) == 1 and selected < 0
+		var damage := player.attack_damage if melee else _power(0)
+		tip = "%s   •   %d / %d PV   •   " % [unit.unit_name, unit.health.hp, unit.health.max_hp]
+		if selected == Kind.SUMMON or not overlay.attack_cells.has(cell):
+			tip += "Cible indisponible"
+		else:
+			tip += "%s   −%d PV" % ["Frappe" if melee else "Éclair", damage]
+	elif not path.is_empty():
+		tip = "Déplacement   •   %d PM" % path.size()
+		if turn_battle.danger_at(cell) > 0:
+			tip += "   •   Racines   −%d PV si tu restes ici" % turn_battle.danger_at(cell)
+	hud.show_context(tip)
+	overlay.preview(cell, path)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	for index: int in ACTIONS.size():
 		if event.is_action_pressed(ACTIONS[index]):
-			cast(index)
+			if event is InputEventJoypadMotion or selected == index:
+				cast(index)
+			else:
+				select(index)
+			get_viewport().set_input_as_handled()
+			return
+	if selected < 0:
+		return
+	if event.is_action_pressed(&"cancel_target") or event.is_action_pressed(&"options"):
+		select(-1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"harvest_click"):
+		get_viewport().set_input_as_handled()
+		aim(turn_battle.pointed_cell(world.event_position(event)))
+
+
+func aim(cell: Vector2i) -> bool:
+	if selected == Kind.BOLT and _blocked(cell):
+		hud.show_toast("Ligne de vue bloquée. Essaie Brasier ou change de case.")
+		return false
+	if selected < 0 or not overlay.attack_cells.has(cell):
+		hud.show_toast("Choisis une case dans la zone du sort")
+		return false
+	var unit := turn_battle.unit_at(cell)
+	if selected == Kind.BOLT and (unit == null or unit.team == player.team):
+		hud.show_toast("Vise un ennemi")
+		return false
+	return cast(selected, unit, cell)
+
+
+func _blocked(cell: Vector2i) -> bool:
+	if not turn_battle.active:
+		return false
+	var origin := turn_battle.player_cell()
+	var offset := (cell - origin).abs()
+	return offset.x + offset.y <= int(spells[Kind.BOLT]["range"]) and not turn_battle.has_sight(origin, cell)
+
+
+func _targets(center: Vector2i) -> Array[Fighter]:
+	var targets: Array[Fighter] = []
+	for unit: Fighter in get_tree().get_nodes_in_group(Fighter.GROUP):
+		if unit.team == player.team or unit.health.hp <= 0:
+			continue
+		if turn_battle.active and not turn_battle.units().has(unit):
+			continue
+		var delta := (_cell(unit) - center).abs()
+		if delta.x + delta.y <= 1:
+			targets.append(unit)
+	return targets
 
 
 ## Lance le sort s'il est disponible. Renvoie vrai s'il a eu un effet.
 ## Sans cible donnée, le sort d'attaque vise l'ennemi le plus proche.
-func cast(index: int, target: Fighter = null) -> bool:
+func cast(index: int, target: Fighter = null, cell := NONE) -> bool:
 	var spell := spells[index]
 	if turn_battle.active:
 		if not turn_battle.can_act(spell["cost"]):
@@ -85,18 +229,40 @@ func cast(index: int, target: Fighter = null) -> bool:
 	elif Time.get_ticks_msec() < _ready_at_msec[index]:
 		hud.show_toast("%s : pas encore prêt" % spell["name"])
 		return false
-	var power: int = spell["power"] + power_per_level * (player.progression.level - 1) + power_bonus
+	var power := _power(index)
 	match spell["kind"]:
 		Kind.BOLT:
 			if target == null:
-				target = _nearest_hostile(spell["range"])
-			elif _steps_to(target) > spell["range"]:
+				target = _nearest_hostile(spell["range"], true)
+			elif target.team == player.team or target.health.hp <= 0 or _steps_to(target) > spell["range"] or (turn_battle.active and not turn_battle.units().has(target)):
 				target = null
+			elif _blocked(_cell(target)):
+				hud.show_toast("Ligne de vue bloquée. Essaie Brasier ou change de case.")
+				return false
 			if target == null:
-				hud.show_toast("%s : aucun ennemi à moins de %d cases" % [spell["name"], spell["range"]])
+				hud.show_toast("Aucune cible visible à %d cases ou moins" % spell["range"])
 				return false
 			_effect(bolt_texture, target.position)
 			player.strike(target, power)
+		Kind.BLAST:
+			if cell == NONE:
+				target = _nearest_hostile(spell["range"])
+				if target != null:
+					cell = _cell(target)
+			var delta := (cell - _cell(player)).abs()
+			var targets := _targets(cell)
+			if delta.x + delta.y > int(spell["range"]) or targets.is_empty():
+				hud.show_toast("Aucun ennemi dans la zone")
+				return false
+			var flame := AtlasTexture.new()
+			flame.atlas = ActionBar.ICONS
+			flame.region = Rect2(384, 0, 128, 128)
+			for foe: Fighter in targets:
+				var fx := _effect(flame, foe.position)
+				fx.offset.y = -62.0
+				player.strike(foe, power)
+				if turn_battle.active and foe.health.hp > 0:
+					turn_battle.push_from(foe, cell)
 		Kind.HEAL:
 			if player.health.hp >= player.health.max_hp:
 				hud.show_toast("%s : tes PV sont déjà au maximum" % spell["name"])
@@ -104,8 +270,14 @@ func cast(index: int, target: Fighter = null) -> bool:
 			player.health.heal(power)
 			_effect(heal_texture, player.position)
 		Kind.SUMMON:
+			if cell == NONE:
+				cell = _free_cell_near_player()
+			var delta := (cell - _cell(player)).abs()
+			if not world.is_walkable(cell) or turn_battle.is_cell_taken(cell) or delta.x + delta.y > int(spell["range"]):
+				hud.show_toast("Il faut une case libre à portée")
+				return false
 			var ally := summon_scene.instantiate() as AiFighter
-			ally.position = Iso.cell_center(_free_cell_near_player())
+			ally.position = Iso.cell_center(cell)
 			world.add_child(ally)
 			_effect(summon_texture, ally.position)
 			# Minuteur de jeu : il s'arrête pendant un combat au tour par tour.
@@ -115,11 +287,11 @@ func cast(index: int, target: Fighter = null) -> bool:
 						ally.queue_free())
 			if turn_battle.active:
 				turn_battle.add_unit(ally)
+	hud.show_toast(spell["name"] + " !")
 	if turn_battle.active:
 		turn_battle.spend(spell["cost"])
 	else:
 		_ready_at_msec[index] = Time.get_ticks_msec() + int(spell["cooldown"] * cooldown_factor * 1000.0)
-	hud.show_toast(spell["name"] + " !")
 	Sfx.play(&"spell")
 	cast_done.emit(index)
 	return true
@@ -136,11 +308,15 @@ func _steps_to(other: Fighter) -> int:
 
 
 ## Ennemi vivant le plus proche, à range cases au plus (distance en pas de grille).
-func _nearest_hostile(max_cells: int) -> Fighter:
+func _nearest_hostile(max_cells: int, require_sight := false) -> Fighter:
 	var nearest: Fighter = null
 	var best := max_cells
 	for other: Fighter in get_tree().get_nodes_in_group(Fighter.GROUP):
+		if turn_battle.active and not turn_battle.units().has(other):
+			continue
 		if other.team != player.team and other.health.hp > 0 and _steps_to(other) <= best:
+			if require_sight and _blocked(_cell(other)):
+				continue
 			best = _steps_to(other)
 			nearest = other
 	return nearest
@@ -151,7 +327,7 @@ func _free_cell_near_player() -> Vector2i:
 	for direction: Vector2i in TurnBattle.ORTHOGONAL:
 		if world.is_walkable(origin + direction) and not turn_battle.is_cell_taken(origin + direction):
 			return origin + direction
-	return origin
+	return NONE
 
 
 ## Effet de sort au pied de la cible : apparaît en grandissant puis s'efface.

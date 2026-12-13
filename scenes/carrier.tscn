@@ -2,7 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shadow"]
 [ext_resource type="Script" path="res://scripts/carrier.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/sprout_frames.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/illustrated_sprite.gd" id="drawing"]
+[ext_resource type="Texture2D" path="res://assets/illustrations/bestiaire.png" id="2"]
 [ext_resource type="Script" path="res://scripts/progression.gd" id="9"]
 
 [node name="Carrier" type="Node2D" node_paths=PackedStringArray("sprite", "progression")]
@@ -13,17 +14,21 @@ progression = NodePath("Progression")
 [node name="Shadow" parent="." instance=ExtResource("shadow")]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-modulate = Color(1, 0.7, 0.4, 1)
-sprite_frames = ExtResource("2")
-animation = &"idle_2"
-offset = Vector2(0, -181)
+modulate = Color(1.8, 1.08, 0.46, 1)
+scale = Vector2(0.82, 0.82)
+script = ExtResource("drawing")
+actor = 6
+sheet = ExtResource("2")
+offset = Vector2(0, -78)
 
 [node name="LevelLabel" type="Label" parent="."]
 offset_left = -60.0
-offset_top = -215.0
+offset_top = -174.0
 offset_right = 60.0
-offset_bottom = -175.0
-theme_override_font_sizes/font_size = 28
+offset_bottom = -134.0
+theme_override_colors/font_outline_color = Color(0.07, 0.14, 0.14, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
 [node name="Progression" type="Node" parent="." node_paths=PackedStringArray("label")]

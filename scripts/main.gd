@@ -2,8 +2,10 @@ class_name World
 extends Node2D
 ## Monde : grille isométrique, récolte et construction.
 
+signal enemy_clicked(enemy: Fighter)
 ## Un lit devient le point de retour du joueur.
 signal home_set(spot: Vector2)
+signal loot_granted(items: Dictionary[StringName, int])
 signal resource_harvested
 signal building_built(building: Building)
 signal materials_delivered(amount: int)
@@ -76,6 +78,7 @@ const PERSIST_GROUP := &"persist"
 @export var respawn_timer: Timer
 @export var autosave_timer: Timer
 
+var _destination: Node2D
 var _occupied: Dictionary[Vector2i, Node2D] = {}
 var _resource_count: int = 0
 var _forest_count: int = 0
@@ -102,6 +105,11 @@ func _ready() -> void:
 		_build_village()
 	inventory.changed.connect(hud.show_inventory)
 	hud.trade_requested.connect(_trade)
+	hud.build_selected.connect(func(index: int) -> void:
+		_build_index = index
+		_show_build())
+	hud.place_requested.connect(_build)
+	hud.interact_requested.connect(_interact)
 	respawn_timer.timeout.connect(_spawn_resource)
 	autosave_timer.timeout.connect(save_state)
 	_load_state()
@@ -132,9 +140,36 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	cursor.position = Iso.cell_center(player.target_cell())
+	cursor.visible = hud.build_bar.get_parent().visible
+	hud.show_region(ground.is_forest(Vector2i(Iso.world_to_grid(player.position).floor())))
+
+
+func describe_target(target: Node2D) -> void:
+	var tip := ""
+	if target is ResourceNode:
+		var resource := target as ResourceNode
+		tip = "Récolter  •  %s   %d/%d" % [resource.resource_id, resource._hits, resource.hits_required]
+	elif target is Merchant:
+		tip = "Ouvrir la boutique"
+	elif target is Villager:
+		tip = "Parler à la villageoise"
+	elif target is Fighter:
+		tip = "%s  •  %d PV  •  Clic pour engager" % [target.unit_name, target.health.hp]
+		if target is AiFighter and $Combat.turn_based:
+			tip += "  •  " + target.tactic_summary()
+	elif target is Building:
+		tip = "Utiliser  •  " + (target as Building).display_name
+	hud.show_context(tip)
 
 
 func _physics_process(_delta: float) -> void:
+	if is_instance_valid(_destination):
+		if not player.is_walking() or Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") != Vector2.ZERO:
+			_destination = null
+		elif _in_reach(_destination):
+			_use(_destination)
+		elif _destination is Villager:
+			player.walk_to(_destination.position)
 	# Garde le joueur sur la carte.
 	var margin := Vector2(player_clearance, player_clearance)
 	var grid_position := Iso.world_to_grid(player.position)
@@ -145,12 +180,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact"):
 		_interact()
 	elif event.is_action_pressed(&"harvest_click"):
-		_click(get_global_mouse_position())
+		_click(event_position(event))
 	elif event.is_action_pressed(&"demolish"):
 		_demolish()
 	elif event.is_action_pressed(&"build"):
 		_build()
 	elif event.is_action_pressed(&"build_next"):
+		hud.show_builds(true)
 		_build_index = (_build_index + 1) % buildable_scenes.size()
 		_show_build()
 	elif event.is_action_pressed(&"reset_save"):
@@ -230,8 +266,22 @@ func _load_building(entry: Variant) -> void:
 
 
 func _interact() -> void:
+	if hud.shop_panel.visible:
+		hud.close_windows()
+		return
 	var cell := player.target_cell()
 	var target: Node2D = _occupied.get(cell)
+	if target == null:
+		target = _villager_near()
+	if target != null:
+		_use(target)
+
+
+func _use(target: Node2D) -> void:
+	_destination = null
+	player.stop_walking()
+	if target.position != player.position:
+		player.face(Iso.sector((target.position - player.position) * Vector2(1.0, 2.0)))
 	if target is ResourceNode:
 		_harvest(target as ResourceNode)
 	elif target is Chest:
@@ -244,7 +294,7 @@ func _interact() -> void:
 		_upgrade_tool(target as Workbench)
 	elif target is Building and (target as Building).is_bed:
 		home_set.emit(target.position)
-	elif target == null and _villager_near() != null:
+	elif target is Villager:
 		quests.talk()
 
 
@@ -264,7 +314,8 @@ func _build_village() -> void:
 			continue
 		_place(house_scene.instantiate(), cell)
 		var villager := villager_scene.instantiate() as Node2D
-		villager.position = Iso.cell_center(cell + Vector2i(0, 1))
+		var porch := cell + Vector2i(-1, 1)
+		villager.position = Iso.cell_center(porch if is_walkable(porch) else cell + Vector2i(0, 1))
 		add_child(villager)
 	for cell: Vector2i in village_decor:
 		if _is_free(cell):
@@ -286,31 +337,67 @@ func _harvest(resource: ResourceNode) -> void:
 	if gained > 0:
 		inventory.add(resource.resource_id, gained)
 		player.progression.add_xp(xp_per_harvest)
+		hud.show_toast("+%d %s    +%d XP" % [gained, resource.resource_id, xp_per_harvest])
 		resource_harvested.emit()
 
 
-## Attaque l'ennemi cliqué, récolte la ressource cliquée si elle est à portée,
-## sinon marche vers le point cliqué.
-func _click(world_position: Vector2) -> void:
+func event_position(event: InputEvent) -> Vector2:
+	if event is InputEventMouseButton:
+		return get_canvas_transform().affine_inverse() * event.position
+	return get_global_mouse_position()
+
+
+## La détection sert à la fois au survol et au clic.
+func interactable_at(point: Vector2) -> Node2D:
+	var cell := Vector2i(Iso.world_to_grid(point).floor())
+	var direct: Node2D = _occupied.get(cell)
+	if _occupied.get(merchant_cell) is Merchant and point.distance_to(Iso.cell_center(merchant_cell) + Vector2.UP * 246.0) < 30.0:
+		return _occupied[merchant_cell]
+	if direct is Merchant and direct.position.distance_to(point) <= 48.0:
+		return direct
+	var closest: Node2D
+	var best := click_enemy_radius
 	for fighter: Fighter in get_tree().get_nodes_in_group(Fighter.GROUP):
-		# Le buste est à mi-hauteur du sprite, au-dessus des pieds.
-		if fighter.team == Fighter.Team.ENEMY and world_position.distance_to(fighter.position + Vector2(0.0, -90.0)) <= click_enemy_radius:
-			player.attack(fighter)
-			return
-	var cell := Vector2i(Iso.world_to_grid(world_position).floor())
-	# Un sprite dépasse d'une case vers le haut : cliquer dessus tombe sur la case de derrière.
-	for candidate: Vector2i in [cell, cell + Vector2i.ONE]:
-		var resource := _occupied.get(candidate) as ResourceNode
-		if resource == null:
-			continue
-		var offset := Iso.world_to_grid(resource.position) - Iso.world_to_grid(player.position)
-		if offset.length() > click_reach:
-			player.walk_to(resource.position)
-			return
-		player.face(Iso.sector((resource.position - player.position) * Vector2(1.0, 2.0)))
-		_harvest(resource)
-		return
-	if is_in_grid(cell):
+		var distance := point.distance_to(fighter.position + Vector2.UP * 75.0)
+		if fighter.team == Fighter.Team.ENEMY and fighter.health.hp > 0 and distance < best:
+			best = distance
+			closest = fighter
+	for npc: Node2D in get_tree().get_nodes_in_group(&"villagers"):
+		if point.distance_to(npc.position + Vector2.UP * 182.0) < 30.0:
+			return npc
+		var distance := point.distance_to(npc.position + Vector2.UP * 70.0)
+		if distance < minf(best, 75.0):
+			best = distance
+			closest = npc
+	if closest != null:
+		return closest
+	for candidate: Vector2i in [cell, cell + Vector2i.ONE, cell + Vector2i.ONE * 2]:
+		var node: Node2D = _occupied.get(candidate)
+		if node is ResourceNode or node is Merchant or node is Workbench or node is Chest or (node is Building and node.is_bed):
+			var sprite := node.get_node_or_null(^"Sprite") as Sprite2D
+			if candidate == cell or point.distance_to(node.position + Vector2.UP * 128.0) < 30.0 or (sprite != null and sprite.is_pixel_opaque(sprite.to_local(point))):
+				return node
+	return null
+
+
+func _in_reach(target: Node2D) -> bool:
+	if target is ResourceNode:
+		return Iso.world_to_grid(target.position - player.position).length() <= click_reach
+	return player.position.distance_to(target.position) <= talk_distance
+
+
+func _click(world_position: Vector2) -> void:
+	_destination = null
+	var target := interactable_at(world_position)
+	if target is Fighter:
+		enemy_clicked.emit(target)
+	elif target != null:
+		if _in_reach(target):
+			_use(target)
+		else:
+			_destination = target
+			player.walk_to(target.position)
+	elif is_in_grid(Vector2i(Iso.world_to_grid(world_position).floor())):
 		player.walk_to(world_position)
 
 
@@ -350,7 +437,12 @@ func _demolish() -> void:
 func _build() -> void:
 	var cell := player.target_cell()
 	var building := buildable_scenes[_build_index].instantiate() as Building
-	if not (_is_open_water(cell) if building.on_water else _is_free(cell)) or not inventory.spend(building.cost):
+	if not (_is_open_water(cell) if building.on_water else _is_free(cell)):
+		hud.show_toast("Choisis une case d’eau libre" if building.on_water else "Case occupée")
+		building.free()
+		return
+	if not inventory.spend(building.cost):
+		hud.show_toast("Matériaux requis  •  " + hud.format_items(building.cost))
 		building.free()
 		return
 	if building is AxisBuilding:
@@ -502,6 +594,19 @@ func _refresh_paths(cell: Vector2i) -> void:
 	_ally_paths.set_point_solid(cell, _occupied.has(cell) and not (building != null and building.walkable))
 
 
+## Le plan de la vallée et les rencontres utilisent les mêmes obstacles que le joueur.
+func route_to(goal: Vector2i) -> Array[Vector2i]:
+	var start := Vector2i(Iso.world_to_grid(player.position).floor())
+	if not is_in_grid(start) or not is_in_grid(goal):
+		return []
+	return _ally_paths.get_id_path(start, goal)
+
+
+func travel_to(route: Array[Vector2i]) -> void:
+	_destination = null
+	player.follow_path(route)
+
+
 ## Prochaine case du plus court chemin, ou la case de départ s'il n'y en a pas.
 ## Si l'arrivée est bloquée (ressource, bâtiment), le chemin mène au plus près.
 func next_cell(start: Vector2i, goal: Vector2i, through_doors: bool) -> Vector2i:
@@ -524,6 +629,7 @@ func next_waypoint(from: Vector2, to: Vector2, through_doors: bool) -> Vector2:
 func grant_loot(items: Dictionary[StringName, int]) -> void:
 	for id: StringName in items:
 		inventory.add(id, items[id])
+	loot_granted.emit(items)
 	hud.show_toast("Butin : " + hud.format_items(items))
 
 

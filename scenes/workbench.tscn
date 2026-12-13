@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shade"]
 [ext_resource type="Script" path="res://scripts/workbench.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/generated/workbench.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrations/workbench.png" id="2"]
 
 [sub_resource type="ConvexPolygonShape2D" id="shape"]
 points = PackedVector2Array(-100, 0, 0, -50, 100, 0, 0, 50)
@@ -14,6 +15,9 @@ cost = Dictionary[StringName, int]({
 &"bois": 6,
 &"pierre": 4
 })
+
+[node name="Shadow" parent="." instance=ExtResource("shade")]
+scale = Vector2(1.35, 1.35)
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2")

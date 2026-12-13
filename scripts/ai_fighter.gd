@@ -3,6 +3,9 @@ extends Fighter
 ## Combattant autonome : poursuit et frappe l'adversaire le plus proche.
 ## Sert aux ennemis et aux invocations gardiennes.
 
+enum Tactic { MELEE, SKIRMISH, ROOTS }
+
+@export var tactic := Tactic.MELEE
 @export var speed: float = 200.0
 @export var aggro_range: float = 800.0
 ## Butin lâché quand il est vaincu : objet -> chance de 0 à 1.
@@ -12,6 +15,15 @@ extends Fighter
 var home: Vector2 = Vector2.INF
 ## Vrai quand il quitte le terrain sans être vaincu (capture).
 var no_loot: bool = false
+
+
+func tactic_summary() -> String:
+	match tactic:
+		Tactic.ROOTS:
+			return "Racines en croix  •  %d dégâts au tour suivant" % (attack_damage * 2)
+		Tactic.SKIRMISH:
+			return "4 PM  •  Frappe à %d puis recule" % attack_damage
+	return "Corps à corps  •  %d dégâts par frappe" % attack_damage
 
 
 func _ready() -> void:

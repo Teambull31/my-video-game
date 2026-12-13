@@ -77,6 +77,12 @@ combat_mode={
 , Object(InputEventJoypadButton,"device":-1,"button_index":4)
 ]
 }
+retreat={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":71)
+, Object(InputEventJoypadButton,"device":-1,"button_index":10)
+]
+}
 end_turn={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194309)
@@ -88,6 +94,10 @@ achievements={
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194306)
 , Object(InputEventJoypadButton,"device":-1,"button_index":9)
 ]
+}
+travel_map={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":77)]
 }
 inventory={
 "deadzone": 0.5,
@@ -124,6 +134,26 @@ spell_3={
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":51)
 , Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":1.0)
 ]
+}
+spell_4={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":52)
+, Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":1.0)
+]
+}
+cancel_target={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"device":-1,"button_index":2)
+, Object(InputEventJoypadButton,"device":-1,"button_index":1)
+]
+}
+zoom_in={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"device":-1,"button_index":4)]
+}
+zoom_out={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"device":-1,"button_index":5)]
 }
 harvest_click={
 "deadzone": 0.5,

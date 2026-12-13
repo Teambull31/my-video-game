@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/generated/title.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrations/vallee.png" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/main.tscn" id="3"]
 
 [ext_resource type="PackedScene" path="res://scenes/music.tscn" id="music"]
@@ -11,16 +11,16 @@ content_margin_left = 24.0
 content_margin_top = 18.0
 content_margin_right = 24.0
 content_margin_bottom = 18.0
-bg_color = Color(0.08, 0.06, 0.04, 0.78)
+bg_color = Color(0.04, 0.12, 0.14, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.72, 0.56, 0.3, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+border_color = Color(0.96, 0.76, 0.4, 0.95)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
 
 [node name="MainMenu" type="Control" node_paths=PackedStringArray("continue_button", "new_button", "quit_button", "slot_choice")]
 layout_mode = 3
@@ -50,23 +50,24 @@ layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 40.0
-offset_top = -150.0
-offset_right = 360.0
-offset_bottom = 150.0
+offset_left = 55.0
+offset_top = -178.0
+offset_right = 395.0
+offset_bottom = 178.0
 grow_vertical = 2
 theme_override_styles/panel = SubResource("panel")
 
 [node name="Box" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 theme_override_constants/separation = 12
+alignment = 1
 
 [node name="Title" type="Label" parent="Panel/Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 34
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 39
 text = "Terres d'Esprit"
 horizontal_alignment = 1
 
@@ -74,7 +75,7 @@ horizontal_alignment = 1
 modulate = Color(1, 1, 1, 0.75)
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Récolte, bâtis, invoque, restaure le monde."
+text = "LA VALLÉE DES VEILLEURS"
 horizontal_alignment = 1
 
 [node name="Slot" type="OptionButton" parent="Panel/Box"]
@@ -95,3 +96,43 @@ text = "Nouvelle partie"
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Quitter"
+
+[node name="Creation" type="VBoxContainer" parent="Panel/Box"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Prompt" type="Label" parent="Panel/Box/Creation"]
+layout_mode = 2
+text = "Choisis ta classe"
+horizontal_alignment = 1
+
+[node name="Class" type="OptionButton" parent="Panel/Box/Creation"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 42)
+
+[node name="Description" type="Label" parent="Panel/Box/Creation"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 48)
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Warning" type="Label" parent="Panel/Box/Creation"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 0)
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.75, 0.42, 1)
+horizontal_alignment = 1
+
+[node name="Play" type="Button" parent="Panel/Box/Creation"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 42)
+text = "Partir à l’aventure"
+
+[node name="Back" type="Button" parent="Panel/Box/Creation"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 38)
+text = "Retour"

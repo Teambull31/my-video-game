@@ -12,7 +12,7 @@ signal tier_changed(tier: int)
 @export var thresholds: Array[int] = [40, 150, 400, 1000]
 @export var tier_names: Array[String] = ["Désolé", "Renaissant", "Verdoyant", "Florissant", "Luxuriant"]
 ## Teinte du sol au palier 0 ; elle tend vers le blanc (couleurs pleines) au dernier.
-@export var barren_tint: Color = Color(0.72, 0.68, 0.6)
+@export var barren_tint: Color = Color(0.88, 0.92, 0.86)
 @export var resources_per_tier: int = 15
 @export var achievements: Achievements
 @export var world: World

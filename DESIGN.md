@@ -1,4 +1,4 @@
-# DESIGN — RPG bac à sable (titre provisoire)
+# Terres d’Esprit — La vallée des Veilleurs
 
 ## Concept
 
@@ -12,6 +12,12 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
 
 ## Mécaniques
 
+- **Carte de la vallée**. M met le monde en pause hors combat et affiche la
+  grille isométrique. Les raccourcis comparent les chemins accessibles avec
+  la grille A* du joueur. Un clic sur la carte ou une destination lance la
+  marche. Pour le marchand et les cristaux, le chemin s’arrête sur une case
+  voisine libre. Une direction manuelle, un nouveau clic au sol ou le début
+  d’un combat annule le trajet.
 - **Récolte** : frapper une ressource (arbre, rocher) plusieurs fois pour
   obtenir des matériaux. Les ressources repoussent.
 - **Construction** : poser des bâtiments sur la grille isométrique contre des
@@ -38,10 +44,10 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   1 brique, le champ donne du maïs. Planches et briques servent à la porte,
   au lit et à l'autel du gardien. Le maïs est mangé seul sous la moitié
   des PV (+5 PV).
-- **Combat** : deux modes, T bascule de l'un à l'autre hors combat.
+- **Combat** : le tour par tour est activé pour les nouvelles parties. T change de mode hors combat. Le mode est sauvegardé.
   - Temps réel, dans le monde, les gardiens se battent seuls.
-  - Tour par tour : un ennemi proche met le monde en pause. Chaque
-    combattant joue à son tour avec 3 PM et 6 PA ; une attaque coûte 3 PA et
+  - Tour par tour : un ennemi proche met le monde en pause. Le héros
+    reçoit 3 PM et 6 PA par tour. Une attaque coûte 3 PA et
     touche une case voisine. En tour par tour, les touches de direction
     suivent les axes de la grille.
 - **Sauvegarde** : automatique, dans `user://save.json`. Inventaire, outil,
@@ -51,30 +57,41 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   amélioration d'outil et victoire ; +1 dégât et +5 PV par niveau.
   Invocation récolteuse (max 10) : XP par matériau livré ; plus rapide et
   porte plus. Gardien (max 10) : XP par victoire. 
-- **Aide des touches** : panneau en bas à gauche, selon la situation
+- **Aide des touches** : bandeau au-dessus de la barre d’actions, selon la situation
   (exploration, ennemi proche, tour par tour), avec les touches réelles du
   clavier lues dans l'Input Map. Masquable dans les options (Échap), choix
-  sauvegardé. Clic sur un ennemi : frapper s'il est à portée, sinon
+  sauvegardé. En temps réel, cliquer sur un ennemi pour le frapper s'il est à portée, sinon
   s'approcher. Une attaque sans cible à portée affiche un conseil.
 - **Équipement** (`scripts/equipment.gd`) : trois emplacements (arme,
   armure, bijou). Épée : attaque +3. Plastron : PV max +10. Amulette :
   attaque +1, PV max +5. Dans le sac (I), cliquer une pièce l'équipe,
   cliquer un emplacement la retire. Sauvegardé.
-- **Lisibilité du tour par tour** : pendant le tour du joueur, les cases
-  atteignables sont en bleu et la portée de l'Éclair en rouge
-  (`scripts/range_overlay.gd`). Clic sur une case bleue : s'y rendre. Clic
-  sur un ennemi : le frapper s'il est voisin, sinon lui lancer l'Éclair.
+- **Tour par tour**. Un clic sur une créature à proximité engage son groupe.
+  Les portraits indiquent l’ordre des tours. Le survol des cases bleues
+  montre le trajet et le coût en PM. Un clic sur l’ennemi déclenche une
+  frappe au contact ou un Éclair à distance. Les adversaires contournent les
+  obstacles en quatre directions. On peut fuir hors du corps à corps. La
+  fuite ou la défaite suspend l’engagement automatique pendant quatre secondes.
+  Le bilan de victoire indique le nombre de tours, les XP, les captures et le butin.
+  - Le diablotin peut frapper deux fois au contact. Le rôdeur a 4 PM,
+    frappe une fois et utilise au plus deux des PM restants pour s’éloigner.
+  - Le sylvestre dispose de 2 PM. À quatre cases ou moins de sa cible, il
+    annonce une attaque en croix. Les racines jaillissent à son prochain tour
+    et retirent 10 PV aux adversaires présents dans la zone. La marque reste
+    au sol quand le lanceur est repoussé. Sa défaite ou sa capture l’annule.
+  - Le décor proche des combattants devient translucide. Les personnages
+    extérieurs au combat s’effacent et la grille reste éclairée de nuit.
 - **Butin** : un ennemi vaincu lâche, selon `Combat.enemy_loot`, pierre
   (60 %), maïs (40 %), épée (12 %), plastron (12 %), amulette (8 %). Le
   butin va droit dans le sac. Une créature capturée ne lâche rien.
-- **Sorts** (`scripts/spells.gd`, touches 1, 2, 3) : Éclair (6 dégâts à 4
-  cases, 2 s ou 3 PA), Soin (8 PV, 6 s ou 3 PA), Renfort (créature alliée
-  pendant 25 s, 30 s ou 4 PA). Puissance +1 par niveau. L'état des sorts
-  s'affiche dans le panneau d'état. La cible est l'ennemi le plus proche.
-  Chaque sort pose un effet rendu avec Blender (`fx_bolt`, `fx_heal`,
-  `fx_summon` dans `assets/generated/fx/`) : éclair en zigzag sur la
-  cible, anneau vert et feuilles de lumière sous le joueur, cercle runique
-  violet sous le renfort. Mélange additif, il grandit puis s'efface en 0,6 s.
+- **Sorts**. Les icônes affichent le coût en PA ou le délai de recharge.
+  Éclair inflige 6 dégâts à 4 cases (2 s ou 3 PA). En mode tactique, les
+  obstacles pleins et les combattants interceptent la ligne de vue. L’eau
+  laisse passer le tir. Brasier peut passer au-dessus des obstacles. Soin rend 8 PV (6 s ou
+  3 PA). Renfort place un allié pour 25 s de temps d’exploration (30 s ou
+  4 PA). Brasier inflige 4 dégâts en croix à 4 cases (5 s ou 3 PA).
+  En combat tactique, il repousse les ennemis des branches d’une case si
+  elle est libre. Les dégâts et soins gagnent un point par niveau.
 - **Capture** : un ennemi dont les PV sont à la moitié ou moins se capture
   (C, 3 pierre ; 3 PA au tour par tour). Il donne un « esprit ». L'« Autel
   de l'esprit » (1 esprit, 4 pierre) invoque la créature, qui combat pour
@@ -92,9 +109,9 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   modèle `pine`) et, une fois sur 8, un cristal turquoise (`crystal`, 6 coups,
   1 « cristal », ressource rare) que le marchand paie 12 pièces. Rien
   d'autre n'y pousse ; la forêt repousse au rythme des autres ressources.
-- **Barre de construction** : une case par bâtiment, avec sa vignette
+- **Volet de construction** : une case par bâtiment, avec sa vignette
   (bas du sprite, `Hud.thumbnail_region`), son nom et son coût ; la case
-  choisie est dorée, celles qu'on ne peut pas payer sont rougies.
+  choisie est dorée, celles qu'on ne peut pas payer sont atténuées.
 - **Sac** : fenêtre de 20 cases (I), une case par sorte d'objet, fiche au
   survol. Catalogue dans `scripts/items.gd`. Icônes 128 × 128 rendues avec
   Blender (`ICONS` dans `tools/render_assets.py`, `assets/generated/icons/`).
@@ -109,8 +126,7 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   caméra. Réglages en `@export` dans `fighter.gd` et `player.gd` ; les
   tweens tournent aussi pendant la pause du tour par tour. Chaque coup de
   récolte projette des éclats (`chip_color` de la ressource).
-- **Classes** (`scripts/hero_class.gd`) : choisies dans les options
-  (Échap), sauvegardées. Aventurier : sans spécialité (défaut). Guerrier :
+- **Classes** (`scripts/hero_class.gd`) : choisies à la création et modifiables dans les options (Échap). Aventurier : sans spécialité (défaut). Guerrier :
   PV max +15, attaque +2. Mage : sorts +3 de puissance, recharge 30 % plus
   rapide. Dompteur : capture sous 70 % des PV, Renfort deux fois plus
   long. Les bonus s'ajoutent à ceux de l'équipement (`Fighter.set_bonus`
@@ -146,21 +162,18 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   orangés). De 19 h à 5 h, les lumières du groupe `night_lights`
   (fenêtre des chaumières, lanterne du porche) s'allument. Horloge dans le
   panneau d'état ; heure et jour sauvegardés. Le temps s'arrête pendant le
-  tour par tour. La nuit, 60 % des ennemis qui apparaissent sont des
-  rôdeurs épineux (`scenes/night_enemy.tscn`, modèle `spiky` : sombre,
-  échine d'épines, yeux ambrés lumineux) : 11 PV, 4 dégâts, plus rapides.
-  Sur les bords de la forêt de l'est n'apparaissent que des sylvestres
-  (`scenes/forest_enemy.tscn`, modèle `mossy` : écorce brune, dos de mousse,
-  bois en branches feuillues, yeux verts lumineux) : 22 PV, 5 dégâts,
-  lents (150), 12 XP.
+  tour par tour. En dehors de la forêt, la nuit, les apparitions ont
+  60 % de chances de donner un rôdeur épineux (11 PV, 4 dégâts). Lorsqu’il
+  n’y en a aucun, la dernière place lui est réservée. Les sylvestres
+  (22 PV, 5 dégâts de base, 12 XP) apparaissent en forêt. Une première
+  rencontre est prévue sur une case accessible près de sa lisière.
 - **Défaite** : PV à zéro = retour à la maison. Pas de game over définitif.
 
 ## Menu principal
 
-`ui/main_menu.tscn` (scène de départ) : titre provisoire « Terres
-d'Esprit », boutons Continuer (grisé sans sauvegarde), Nouvelle partie
-(efface la sauvegarde), Quitter. Fond : `assets/generated/title.png`,
-composé par `tools/make_title.py` à partir des sprites rendus. Trois
+`ui/main_menu.tscn` propose de continuer, commencer une partie ou quitter.
+La création affiche les bonus de chaque classe et signale tout emplacement occupé avant le lancement.
+Le menu utilise l’illustration `assets/illustrations/vallee.png`. Trois
 emplacements de sauvegarde (liste avec niveau et nombre de bâtiments) :
 l'emplacement 1 reste `user://save.json`, les autres `save_2.json`,
 `save_3.json`. Les tests utilisent `user://test_save*`.
@@ -188,7 +201,13 @@ CLAUDE.md), convertie en WAV 16 bits mono pour `scripts/music.gd`.
 |---|---|---|
 | Se déplacer | ZQSD / flèches | Stick gauche / croix |
 | Récolter / utiliser l'atelier | E | A |
-| Récolter une ressource à portée | Clic gauche | — |
+| Marcher, récolter, parler ou ouvrir la boutique | Clic gauche | — |
+| Zoom | Molette | — |
+| Éclair, Soin, Renfort, Brasier | 1 à 4 | Stick droit |
+| Annuler la visée | Clic droit ou Échap | B |
+| Fuir hors du corps à corps | G | RB |
+| Capture | C | RT |
+| Sac | I | LB |
 | Démolir | X | B |
 | Attaquer | F | Y |
 | Changer de mode de combat | T | Back |
@@ -300,23 +319,25 @@ avant) : lignes droites, angles, T et croix se raccordent seuls. Main
 relie la clôture et ses voisines à la pose et à la démolition. Seule, elle
 reste droite selon x.
 
-Puits : au cœur du village (case 20,15, dans Main.village_decor), un puits
-de pierres maçonnées au toit de bardeaux, avec treuil, corde et seau, rendu
-avec Blender. Décor bloquant, sans usage pour l'instant.
-
-Lanternes et feu de camp : le village a deux réverbères de bois à
-lanterne de fer et un feu de camp entouré de pierres (Main.village_decor :
-case -> scène). Chacun a deux rendus Blender, éteint et allumé ; la nuit,
-l'image allumée et une lueur orangée (groupe night_lights) s'affichent.
+Le puits de pierre du village, en [20, 15], reste un décor bloquant.
+Les deux lanternes et le feu de camp ont des illustrations en couleur.
+La nuit, une passe additive et des lumières orangées renforcent leur éclat.
 
 Ombres : chaque personnage (joueur, ennemis, invocations, villageois)
 instancie `scenes/shadow.tscn` sous son sprite. L'ombre douce est rendue
 avec Blender (`shadow()` : boule invisible à la caméra, soleil zénithal
 large, disque « attrape-ombre ») et reste au sol pendant les bonds.
 
-Assets : packs Kenney CC0, voir `assets/kenney/LICENSE.md`. Les
-`SpriteFrames` des personnages sont générés par
-`tools/make_sprite_frames.py`.
+Les illustrations originales d’ImageGen sont dans `assets/illustrations/`.
+Le héros, les villageoises, les ennemis et les invocations utilisent
+les poses de `scripts/illustrated_sprite.gd`. Les quatre lignes de
+`bestiaire.png` représentent le rôdeur, le sylvestre, le golem et la pousse.
+Les ateliers, autels, meubles, ressources, murs et portes partagent leurs
+illustrations entre les scènes et les vignettes de construction. Le shader
+`sol.gdshader` et les bordures de `scripts/terrain_details.gd` complètent
+le terrain. Les anciens rendus Blender de ces éléments restent disponibles.
+
+### Ressources Blender et historique des modèles
 
 Décors originaux : modèles 3D rendus en sprites isométriques par
 `tools/render_assets.py` (Blender), dans `assets/generated/` : herbe (4
@@ -335,11 +356,9 @@ cernes, torchis, mousse au pied. Porte : porche ouvert (poteaux,
 linteaux, seuil de planches, lanterne). Créature à cornes en 8
 directions (repos, bonds, attaque : 72 images dans
 `assets/generated/creature/`), assemblée par
-`tools/make_creature_frames.py` ; elle sert aux ennemis (teinte rouge) et
-aux créatures capturées (teinte verte). Peau mouchetée au reflet
-velouté, yeux brillants, cornes grenues ; golem en pierre grenue. Le
-joueur est un aventurier
-original (tunique verte, ceinture, bottes, sac à dos, hachette), articulé
+`tools/make_creature_frames.py` ; elle servait aux créatures capturées (teinte verte). Peau mouchetée au reflet
+velouté, yeux brillants, cornes grenues ; golem en pierre grenue. L’ancien modèle du
+joueur est un aventurier (tunique verte, ceinture, bottes, sac à dos, hachette), articulé
 aux hanches et aux épaules (`hero()`, `HERO_FRAMES`) : repos, marche en
 8 images par pas (jambes et bras en cosinus, rebond à chaque appui, 0,4 s
 par cycle ; aussi pour les villageois), coup

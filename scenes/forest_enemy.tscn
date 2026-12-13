@@ -2,7 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/shadow.tscn" id="shadow"]
 [ext_resource type="Script" path="res://scripts/ai_fighter.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/mossy_frames.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/illustrated_sprite.gd" id="drawing"]
+[ext_resource type="Texture2D" path="res://assets/illustrations/bestiaire.png" id="2"]
 [ext_resource type="Script" path="res://scripts/health.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/health_bar.gd" id="4"]
 
@@ -13,7 +14,9 @@ radius = 24.0
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1")
+unit_name = "Sylvestre"
 team = 1
+tactic = 2
 xp_reward = 12
 health = NodePath("Health")
 sprite = NodePath("Sprite")
@@ -24,10 +27,10 @@ speed = 150.0
 [node name="Shadow" parent="." instance=ExtResource("shadow")]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-scale = Vector2(1.0, 1.0)
-sprite_frames = ExtResource("2")
-animation = &"idle_2"
-offset = Vector2(0, -181)
+script = ExtResource("drawing")
+actor = 4
+sheet = ExtResource("2")
+offset = Vector2(0, -78)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
@@ -37,7 +40,7 @@ script = ExtResource("3")
 max_hp = 22
 
 [node name="HealthBar" type="Node2D" parent="." node_paths=PackedStringArray("health")]
-position = Vector2(0, -150)
+position = Vector2(0, -170)
 script = ExtResource("4")
 health = NodePath("../Health")
 fill_color = Color(0.9, 0.25, 0.2, 1)

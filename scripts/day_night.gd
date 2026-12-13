@@ -17,7 +17,7 @@ const DAY_LIFE := &"day_life"
 @export var hud: Hud
 
 ## Heure, en fraction du jour (0 = minuit, 0,5 = midi).
-var time: float = 0.3
+var time: float = 0.38
 var day: int = 1
 
 
