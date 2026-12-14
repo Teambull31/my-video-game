@@ -141,6 +141,10 @@ spell_4={
 , Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":1.0)
 ]
 }
+spell_5={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":53)]
+}
 cancel_target={
 "deadzone": 0.5,
 "events": [Object(InputEventMouseButton,"device":-1,"button_index":2)

@@ -5,9 +5,9 @@ extends Node
 
 signal cast_done(index: int)
 
-enum Kind { BOLT, HEAL, SUMMON, BLAST }
+enum Kind { BOLT, HEAL, SUMMON, BLAST, SPECIAL }
 
-const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3", &"spell_4"]
+const ACTIONS: Array[StringName] = [&"spell_1", &"spell_2", &"spell_3", &"spell_4", &"spell_5"]
 
 @export var world: World
 @export var player: Player
@@ -40,11 +40,14 @@ var cooldown_factor: float = 1.0
 const NONE := Vector2i(-1000, -1000)
 var _ready_at_msec: Array[int] = [0, 0, 0, 0]
 var selected := -1
+var special := ClassSkill.new()
 var _parents: Dictionary[Vector2i, Vector2i] = {}
 var _hover := NONE
 
 
 func _ready() -> void:
+	special.battle = turn_battle
+	turn_battle.finished.connect(special.reset)
 	turn_battle.target_clicked.connect(func(target: Fighter) -> void: cast(0, target))
 	turn_battle.state_changed.connect(_refresh)
 	hud.deck.spell_requested.connect(select)
@@ -69,9 +72,17 @@ func _refresh(_text: String) -> void:
 	selected = -1
 	_show_range()
 	hud.show_turn(turn_battle)
+	_update_slots()
 
 
 func select(index: int) -> void:
+	if index == Kind.SPECIAL:
+		if not special.available():
+			hud.show_toast("Capacité de classe indisponible" if turn_battle.active else "Capacité réservée au combat tactique")
+			return
+		selected = -1 if selected == index else index
+		_show_range()
+		return
 	if not turn_battle.active or index == Kind.HEAL:
 		cast(index)
 		return
@@ -83,10 +94,14 @@ func select(index: int) -> void:
 
 
 func _show_range() -> void:
+	_clear_forecast()
 	var moves: Array[Vector2i] = []
 	var attacks: Array[Vector2i] = []
 	_hover = Vector2i(-1, -1)
 	_parents.clear()
+	if selected == Kind.SPECIAL:
+		overlay.show_cells(moves, special.candidates(), selected)
+		return
 	if turn_battle.can_act(0):
 		if selected < 0:
 			_parents = turn_battle.reachable()
@@ -121,13 +136,27 @@ func _detail(index: int) -> String:
 
 
 func _process(_delta: float) -> void:
+	_update_slots()
+	if turn_battle.active:
+		_update_hover()
+
+
+func _update_slots() -> void:
 	for i: int in spells.size():
 		var wait := ceili((_ready_at_msec[i] - Time.get_ticks_msec()) / 1000.0)
 		var enabled := turn_battle.can_act(spells[i]["cost"]) if turn_battle.active else wait <= 0
 		var cost := "%d PA" % spells[i]["cost"] if turn_battle.active else ("%d s" % wait if wait > 0 else "")
 		hud.deck.update_spell(i, selected == i, enabled, cost, _detail(i))
 	if turn_battle.active:
-		_update_hover()
+		var label := special.lock_label()
+		if label.is_empty():
+			label = "%d PA" % special.data["cost"]
+		hud.deck.update_spell(Kind.SPECIAL, selected == Kind.SPECIAL, special.available(), label, special.description())
+
+
+func _clear_forecast() -> void:
+	for unit: Fighter in turn_battle.units():
+		unit.expected_damage = 0
 
 
 func _update_hover() -> void:
@@ -137,6 +166,21 @@ func _update_hover() -> void:
 	if cell == _hover:
 		return
 	_hover = cell
+	_preview(cell)
+
+
+func _preview(cell: Vector2i) -> void:
+	_clear_forecast()
+	if selected == Kind.SPECIAL:
+		var points: Array[Vector2i] = []
+		if overlay.attack_cells.has(cell):
+			points = special.preview(cell)
+			var damage := special.hits(points, _power(Kind.BOLT))
+			for foe: Fighter in damage:
+				foe.expected_damage = damage[foe]
+		hud.show_context(special.tip(cell, _power(Kind.BOLT)))
+		overlay.preview(cell, [], points)
+		return
 	var path := turn_battle.path_to(cell, _parents)
 	var tip := _detail(selected) if selected >= 0 else ""
 	var unit := turn_battle.unit_at(cell)
@@ -146,7 +190,10 @@ func _update_hover() -> void:
 	elif cell != NONE and selected >= 0 and not overlay.attack_cells.has(cell):
 		tip = "Hors de portée   •   Clic droit pour annuler"
 	elif selected == Kind.BLAST and cell != NONE:
-		var count := _targets(cell).size()
+		var group := _targets(cell)
+		for foe: Fighter in group:
+			foe.expected_damage = _power(Kind.BLAST)
+		var count := group.size()
 		tip += "   •   1 cible" if count == 1 else "   •   %d cibles" % count
 	elif unit != null and unit.team == Fighter.Team.ENEMY:
 		var melee := _steps_to(unit) == 1 and selected < 0
@@ -155,6 +202,7 @@ func _update_hover() -> void:
 		if selected == Kind.SUMMON or not overlay.attack_cells.has(cell):
 			tip += "Cible indisponible"
 		else:
+			unit.expected_damage = damage
 			tip += "%s   −%d PV" % ["Frappe" if melee else "Éclair", damage]
 	elif not path.is_empty():
 		tip = "Déplacement   •   %d PM" % path.size()
@@ -167,7 +215,9 @@ func _update_hover() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	for index: int in ACTIONS.size():
 		if event.is_action_pressed(ACTIONS[index]):
-			if event is InputEventJoypadMotion or selected == index:
+			if index == Kind.SPECIAL:
+				select(index)
+			elif event is InputEventJoypadMotion or selected == index:
 				cast(index)
 			else:
 				select(index)
@@ -184,6 +234,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func aim(cell: Vector2i) -> bool:
+	if selected == Kind.SPECIAL:
+		return cast(Kind.SPECIAL, null, cell)
 	if selected == Kind.BOLT and _blocked(cell):
 		hud.show_toast("Ligne de vue bloquée. Essaie Brasier ou change de case.")
 		return false
@@ -221,6 +273,14 @@ func _targets(center: Vector2i) -> Array[Fighter]:
 ## Lance le sort s'il est disponible. Renvoie vrai s'il a eu un effet.
 ## Sans cible donnée, le sort d'attaque vise l'ennemi le plus proche.
 func cast(index: int, target: Fighter = null, cell := NONE) -> bool:
+	if index == Kind.SPECIAL:
+		if not special.cast(cell, _power(Kind.BOLT)):
+			if turn_battle.active:
+				hud.show_toast(special.tip(cell, _power(Kind.BOLT)) if special.available() else "Capacité de classe indisponible")
+			return false
+		Sfx.play(&"spell")
+		cast_done.emit(index)
+		return true
 	var spell := spells[index]
 	if turn_battle.active:
 		if not turn_battle.can_act(spell["cost"]):

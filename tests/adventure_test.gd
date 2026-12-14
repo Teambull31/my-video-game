@@ -46,7 +46,10 @@ func _run() -> void:
 	await process_frame
 	menu.select_slot(1)
 	menu.new_button.pressed.emit()
-	menu.classes.select(2)
+	await process_frame
+	await process_frame
+	await _click(menu.classes.get_child(2))
+	_check(menu.classes.selected == 2 and menu.creation.get_node("Prompt").text.contains("Arc stellaire"), "choix de la carte Mage")
 	seed(133)
 	menu.creation.get_node("Play").pressed.emit()
 	await scene_changed

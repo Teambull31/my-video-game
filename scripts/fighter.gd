@@ -31,9 +31,19 @@ const GROUP := &"fighters"
 @export_group("")
 
 var sector: int = 2
+var expected_damage := 0:
+	set(value):
+		if value == expected_damage:
+			return
+		expected_damage = value
+		var bar := get_node_or_null(^"HealthBar") as CanvasItem
+		if bar != null:
+			bar.queue_redraw()
+
 var in_battle := false:
 	set(value):
 		in_battle = value
+		expected_damage = 0
 		z_index = 3 if value else 0
 		sprite.material = Palette.unshaded() if value else null
 		sprite.process_mode = Node.PROCESS_MODE_ALWAYS if value else Node.PROCESS_MODE_INHERIT

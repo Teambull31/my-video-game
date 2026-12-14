@@ -254,6 +254,26 @@ func player_cell() -> Vector2i:
 	return _cells[player]
 
 
+func cell_of(fighter: Fighter) -> Vector2i:
+	return _cells[fighter]
+
+
+## Résolution immédiate de la case. Le mouvement visuel n'utilise aucun PM.
+func relocate_player(cell: Vector2i, leap: bool) -> void:
+	if cell == player_cell():
+		return
+	var delta := player.position - Iso.cell_center(cell)
+	player.face(Iso.sector(-delta * Vector2(1.0, 2.0)))
+	_cells[player] = cell
+	player.position = Iso.cell_center(cell)
+	var tween := player.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_method(func(t: float) -> void:
+		player.sprite.position = delta * (1.0 - t)
+		if leap:
+			player.sprite.position.y -= 4.0 * t * (1.0 - t) * 114.0
+	, 0.0, 1.0, 0.28 if leap else 0.16)
+
+
 func units() -> Array[Fighter]:
 	return _units
 

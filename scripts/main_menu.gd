@@ -12,7 +12,7 @@ extends Control
 static var slot: int = 0
 
 @onready var creation: VBoxContainer = $Panel/Box/Creation
-@onready var classes: OptionButton = $Panel/Box/Creation/Class
+@onready var classes: ClassPicker = $Panel/Box/Creation/Class
 
 
 func _ready() -> void:
@@ -32,11 +32,7 @@ func _ready() -> void:
 	select_slot(slot)
 	continue_button.pressed.connect(start.bind(false))
 	new_button.pressed.connect(_show_creation.bind(true))
-	for id: StringName in HeroClass.CLASSES:
-		classes.add_item(HeroClass.CLASSES[id]["name"])
-		classes.set_item_metadata(classes.item_count - 1, id)
 	classes.item_selected.connect(_describe)
-	Palette.button(classes)
 	Palette.button(creation.get_node("Play"), true)
 	Palette.button(creation.get_node("Back"))
 	creation.get_node("Back").pressed.connect(_show_creation.bind(false))
@@ -50,18 +46,29 @@ func _show_creation(shown: bool) -> void:
 	for control: Control in [slot_choice, continue_button, new_button, quit_button]:
 		control.visible = not shown
 	creation.visible = shown
+	$Panel/Box/Title.text = "Choisis ta classe" if shown else "Terres d'Esprit"
+	$Panel/Box/Subtitle.visible = not shown
+	$Background.modulate = Color("707e85") if shown else Color.WHITE
 	if shown:
 		_describe(classes.selected)
 		creation.get_node("Warning").text = "Emplacement %d libre" % (slot + 1) if continue_button.disabled else "Cette partie remplacera la sauvegarde %d." % (slot + 1)
-		classes.grab_focus()
+		classes.focus_selection()
 	else:
 		new_button.grab_focus()
-	$Panel.set_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 55)
+	_layout.call_deferred()
+
+
+func _layout() -> void:
+	if creation.visible:
+		$Panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	else:
+		$Panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 55)
 
 
 func _describe(index: int) -> void:
-	var id: StringName = classes.get_item_metadata(index)
-	creation.get_node("Description").text = HeroClass.CLASSES[id]["description"]
+	var data: Dictionary = HeroClass.CLASSES.values()[index]
+	creation.get_node("Prompt").text = "%s    •    %d PA    •    %d cases" % [data["skill"], data["cost"], data["range"]]
+	creation.get_node("Description").text = data["effect"] + "\n" + data["description"]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,7 +89,7 @@ func start(new_game: bool) -> void:
 	var game := game_scene.instantiate() as World
 	if new_game:
 		var hero_class := game.get_node("HeroClass") as HeroClass
-		hero_class.current = classes.get_item_metadata(classes.selected)
+		hero_class.current = HeroClass.CLASSES.keys()[classes.selected]
 	prepare(new_game)
 	get_tree().change_scene_to_node(game)
 

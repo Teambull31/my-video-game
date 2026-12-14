@@ -8,6 +8,7 @@ var battle: TurnBattle
 var move_cells: Array[Vector2i] = []
 var attack_cells: Array[Vector2i] = []
 var _path: Array[Vector2i] = []
+var _skill_path: Array[Vector2i] = []
 var _hover := Spells.NONE
 var _selected := -1
 var _faded: Dictionary[Node2D, Color] = {}
@@ -75,9 +76,10 @@ func _clear_view() -> void:
 				break
 
 
-func preview(cell: Vector2i, path: Array[Vector2i]) -> void:
+func preview(cell: Vector2i, path: Array[Vector2i], skill_path: Array[Vector2i] = []) -> void:
 	_hover = cell
 	_path = path
+	_skill_path = skill_path
 	queue_redraw()
 
 
@@ -92,7 +94,10 @@ func _draw() -> void:
 				_draw_cell(cell, Color("152f3850"), Color("fff3bf63"))
 	for cell: Vector2i in attack_cells:
 		if _selected >= 0:
-			_draw_cell(cell, Color("9661dd91") if _selected == Spells.Kind.SUMMON else attack_color, Color("ffe6bfad"))
+			var color := Color("9661dd91") if _selected == Spells.Kind.SUMMON else attack_color
+			if _selected == Spells.Kind.SPECIAL:
+				color = Color("eeb338af")
+			_draw_cell(cell, color, Color("ffe6bfad"))
 	for cell: Vector2i in move_cells:
 		_draw_cell(cell, move_color, Color("93e8ff"))
 	for cell: Vector2i in battle.root_cells():
@@ -114,6 +119,12 @@ func _draw() -> void:
 			continue
 		_draw_cell(cell, Color("38e8cbb1"), Color("aeffdc"))
 		draw_circle(Iso.cell_center(cell), 10, Color.WHITE)
+	for i: int in range(1, _skill_path.size()):
+		var a := Iso.cell_center(_skill_path[i - 1])
+		var b := Iso.cell_center(_skill_path[i])
+		draw_line(a, b, Palette.INK, 10.0, true)
+		draw_dashed_line(a, b, Palette.GOLD, 6, 16, true, true)
+		_ring(_skill_path[i], Palette.GOLD)
 	if battle.world.is_in_grid(_hover):
 		if _selected == Spells.Kind.BLAST and attack_cells.has(_hover):
 			for step: Vector2i in TurnBattle.ORTHOGONAL:

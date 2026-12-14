@@ -87,10 +87,6 @@ func _ready() -> void:
 	deck.command.connect(_command)
 	travel_map.world = get_parent() as World
 	add_child(travel_map)
-	var portrait := AtlasTexture.new()
-	portrait.atlas = preload("res://assets/illustrations/aventure.png")
-	portrait.region = Rect2(36, 10, 124, 124)
-	$Status/Profile/Portrait.texture = portrait
 	$Status/Profile/Box/HealthRow/Value.add_theme_font_size_override(&"font_size", 13)
 	$Status/Profile/Box/XpRow/Value.add_theme_font_size_override(&"font_size", 13)
 	for path: String in ["HealthRow/Name", "XpRow/Name"]:
@@ -138,7 +134,9 @@ func keys(text: String) -> String:
 				var code := key.physical_keycode
 				if code == KEY_NONE:
 					code = key.keycode
-				elif DisplayServer.get_name() != "headless":
+				# Sur AZERTY la première rangée produit des noms comme « Ampersand ».
+				# Les raccourcis physiques de sorts restent sur les touches numérotées.
+				elif DisplayServer.get_name() != "headless" and (code < KEY_0 or code > KEY_9):
 					code = DisplayServer.keyboard_get_keycode_from_physical(code)
 				var label := OS.get_keycode_string(code if code != KEY_NONE else key.physical_keycode)
 				names[String(action)] = key_names.get(label, label)
@@ -447,9 +445,11 @@ func show_equipment(equipped: Dictionary[StringName, StringName], attack: int) -
 
 func show_class(id: StringName) -> void:
 	_class_name = HeroClass.CLASSES[id]["name"]
+	$Status/Profile/Portrait.texture = HeroClass.portrait(id)
+	deck.set_class(id)
 	$Status/Profile/Box/Identity.text = "%s    •    Niv. %d" % [_class_name, _level]
 	class_choice.select(HeroClass.CLASSES.keys().find(id))
-	class_label.text = HeroClass.CLASSES[id]["description"]
+	class_label.text = "%s\n%s en combat tactique" % [HeroClass.CLASSES[id]["description"], HeroClass.CLASSES[id]["skill"]]
 
 
 func show_objective(text: String) -> void:

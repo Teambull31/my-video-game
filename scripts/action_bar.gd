@@ -5,7 +5,7 @@ signal spell_requested(index: int)
 signal command(action: StringName)
 
 const ICONS := preload("res://assets/illustrations/sorts.png")
-const COLORS := [Color("245c80"), Color("316842"), Color("654385"), Color("984727")]
+const COLORS := [Color("245c80"), Color("316842"), Color("654385"), Color("984727"), Palette.JADE]
 
 var _row := HBoxContainer.new()
 var _explore := HBoxContainer.new()
@@ -51,6 +51,7 @@ func _ready() -> void:
 	_badge(_pm, Color("40834b"))
 	for index: int in COLORS.size():
 		_add_spell(index)
+	_slots.back().hide()
 	_row.add_child(_tools)
 	_action(_tools, "Action", &"interact")
 	_action(_tools, "Bâtir", &"build_next")
@@ -96,10 +97,11 @@ func _add_spell(index: int) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(68, 64)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var icon := AtlasTexture.new()
-	icon.atlas = ICONS
-	icon.region = Rect2(index * 128, 0, 128, 128)
-	button.icon = icon
+	if index != Spells.Kind.SPECIAL:
+		var icon := AtlasTexture.new()
+		icon.atlas = ICONS
+		icon.region = Rect2(index * 128, 0, 128, 128)
+		button.icon = icon
 	button.expand_icon = true
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var fill: Color = COLORS[index]
@@ -118,6 +120,15 @@ func _add_spell(index: int) -> void:
 	cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cost.position = Vector2(0, 42)
 	_costs.append(cost)
+
+
+func set_class(id: StringName) -> void:
+	var button := _slots[Spells.Kind.SPECIAL]
+	button.icon = HeroClass.portrait(id)
+	var fill: Color = HeroClass.CLASSES[id]["color"]
+	button.add_theme_stylebox_override(&"normal", Palette.box(fill.darkened(0.32), Palette.GOLD))
+	button.add_theme_stylebox_override(&"hover", Palette.box(fill, Palette.IVORY))
+	button.add_theme_stylebox_override(&"pressed", Palette.box(fill, Palette.GOLD, 10, 4))
 
 
 func _caption(parent: Button) -> Label:
@@ -144,6 +155,7 @@ func show_items(items: Dictionary[StringName, int]) -> void:
 
 
 func show_turn(battle: TurnBattle) -> void:
+	_slots[Spells.Kind.SPECIAL].visible = battle.active
 	_turn.visible = battle.active
 	_finish.visible = battle.active
 	_explore.visible = not battle.active

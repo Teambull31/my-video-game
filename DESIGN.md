@@ -126,11 +126,18 @@ Bac à sable sans fin. La progression est bornée par un niveau maximum
   caméra. Réglages en `@export` dans `fighter.gd` et `player.gd` ; les
   tweens tournent aussi pendant la pause du tour par tour. Chaque coup de
   récolte projette des éclats (`chip_color` de la ressource).
-- **Classes** (`scripts/hero_class.gd`) : choisies à la création et modifiables dans les options (Échap). Aventurier : sans spécialité (défaut). Guerrier :
-  PV max +15, attaque +2. Mage : sorts +3 de puissance, recharge 30 % plus
-  rapide. Dompteur : capture sous 70 % des PV, Renfort deux fois plus
-  long. Les bonus s'ajoutent à ceux de l'équipement (`Fighter.set_bonus`
-  par source). Changement libre pour l'instant.
+- **Classes**. Le choix du héros détermine son apparence et sa capacité
+  tactique. Les options permettent d’en changer hors combat. Les identifiants
+  de sauvegarde sont conservés. Le guerrier gagne 15 PV et 2 points d’attaque,
+  le mage 3 points de puissance et une recharge accélérée en temps réel.
+  Le dompteur capture dès 70 % des PV et double la durée de Renfort.
+  Ces bonus s’ajoutent à l’équipement.
+- **Capacité de classe**. La touche 5 donne accès au bond de l’aventurier,
+  à la percée du guerrier, à l’éclair à rebond du mage ou au golem du
+  dompteur. La relance et le golem sont propres au combat en cours.
+  La prévision et la résolution de ces capacités partagent les mêmes
+  fonctions de ciblage et de dégâts dans `scripts/class_skill.gd`.
+  L’aperçu des PV couvre aussi la frappe, Éclair et Brasier.
 - **Marchand** (`scripts/merchant.gd`, `scenes/merchant.tscn`) : étal posé
   au lancement sur la case `World.merchant_cell` (18, 13), indestructible.
   E dessus ouvre la boutique (E ou Échap la ferme). Il achète bois 1,
@@ -329,6 +336,8 @@ avec Blender (`shadow()` : boule invisible à la caméra, soleil zénithal
 large, disque « attrape-ombre ») et reste au sol pendant les bonds.
 
 Les illustrations originales d’ImageGen sont dans `assets/illustrations/`.
+Les [feuilles des classes](docs/illustrations-classes.md) fournissent les poses
+de l’écran de création, le portrait du HUD et les animations en jeu.
 Le héros, les villageoises, les ennemis et les invocations utilisent
 les poses de `scripts/illustrated_sprite.gd`. Les quatre lignes de
 `bestiaire.png` représentent le rôdeur, le sylvestre, le golem et la pousse.

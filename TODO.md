@@ -179,3 +179,6 @@ uniquement : aucun nom, personnage, carte ou visuel d'un jeu existant.
 - [x] W7. Rôdeur mobile, racines annoncées du sylvestre, ligne de vue pour Éclair et décors atténués en combat.
 - [x] W8. Carte interactive de la vallée, itinéraires et raccourcis vers les destinations accessibles.
 - [x] W9. Tests des nouvelles rencontres, de la carte au clavier et à la souris et du trajet après reprise de partie.
+- [x] W10. Sélection illustrée des quatre classes, portraits et animations distinctes.
+- [x] W11. Capacités de classe, relance par tour et prévisualisation des PV de toutes les cibles.
+- [x] W12. Tests des classes à la souris et au clavier, raccourcis lisibles sur AZERTY.

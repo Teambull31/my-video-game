@@ -26,6 +26,14 @@ func _draw() -> void:
 	if tactical:
 		var font := ThemeDB.fallback_font
 		var number := str(health.hp)
-		var at := Vector2(-45, -16)
-		draw_string_outline(font, at, number, HORIZONTAL_ALIGNMENT_CENTER, 90, 26, 8, Palette.INK)
-		draw_string(font, at, number, HORIZONTAL_ALIGNMENT_CENTER, 90, 26, Palette.IVORY)
+		var ink := Palette.IVORY
+		if fighter.expected_damage > 0:
+			var remaining := maxi(0, health.hp - fighter.expected_damage)
+			var start := size.x * remaining / health.max_hp
+			var loss := size.x * (health.hp - remaining) / health.max_hp
+			ink = Palette.GOLD if remaining > 0 else Color("ff9c91")
+			draw_rect(Rect2(origin + Vector2(start, 0), Vector2(loss, size.y)), ink)
+			number += " → %d" % remaining
+		var at := Vector2(-84, -16)
+		draw_string_outline(font, at, number, HORIZONTAL_ALIGNMENT_CENTER, 168, 26, 8, Palette.INK)
+		draw_string(font, at, number, HORIZONTAL_ALIGNMENT_CENTER, 168, 26, ink)

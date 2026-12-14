@@ -79,6 +79,8 @@ func _run() -> void:
 	var fire := deck._slots[Spells.Kind.BLAST]
 	await _click(fire.get_global_rect().get_center())
 	_check(magic.selected == Spells.Kind.BLAST and magic.overlay.move_cells.is_empty() and magic.overlay.attack_cells.has(b), "Brasier passe par-dessus une cible")
+	magic._preview(a)
+	_check(first.expected_damage == 4 and second.expected_damage == 4 and third.expected_damage == 4, "aperçu des dégâts en croix")
 	await _click(_screen(origin + Vector2i(0, 3)))
 	_check(battle.remaining() == Vector2i(6, 3) and battle.player_cell() == origin, "une zone vide ne dépense rien")
 	await _click(_screen(a), MOUSE_BUTTON_RIGHT)

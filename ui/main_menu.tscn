@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/class_picker.gd" id="cards"]
 [ext_resource type="Texture2D" path="res://assets/illustrations/vallee.png" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/main.tscn" id="3"]
 
@@ -100,20 +101,21 @@ text = "Quitter"
 [node name="Creation" type="VBoxContainer" parent="Panel/Box"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Prompt" type="Label" parent="Panel/Box/Creation"]
 layout_mode = 2
-text = "Choisis ta classe"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.84, 0.46, 1)
 horizontal_alignment = 1
 
-[node name="Class" type="OptionButton" parent="Panel/Box/Creation"]
+[node name="Class" type="HBoxContainer" parent="Panel/Box/Creation"]
 layout_mode = 2
-custom_minimum_size = Vector2(280, 42)
+script = ExtResource("cards")
 
 [node name="Description" type="Label" parent="Panel/Box/Creation"]
 layout_mode = 2
-custom_minimum_size = Vector2(280, 48)
+custom_minimum_size = Vector2(790, 26)
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
@@ -129,10 +131,12 @@ horizontal_alignment = 1
 
 [node name="Play" type="Button" parent="Panel/Box/Creation"]
 layout_mode = 2
+size_flags_horizontal = 4
 custom_minimum_size = Vector2(280, 42)
 text = "Partir à l’aventure"
 
 [node name="Back" type="Button" parent="Panel/Box/Creation"]
 layout_mode = 2
-custom_minimum_size = Vector2(280, 38)
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(280, 30)
 text = "Retour"

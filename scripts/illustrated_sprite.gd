@@ -9,6 +9,13 @@ const HERO_ROW := [1, 0, 0, 0, 1, 2, 3, 2]
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	animation_changed.connect(_face)
+	frame_changed.connect(_face)
+	use_sheet(sheet)
+
+
+func use_sheet(texture_sheet: Texture2D) -> void:
+	sheet = texture_sheet
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	var poses: Array[AtlasTexture] = []
@@ -35,8 +42,6 @@ func _ready() -> void:
 				_sequence(frames, poses, "idle_%d" % d, [4 if d == 2 else 6], 1)
 				_sequence(frames, poses, "run_%d" % d, [5, 6, 7, 6], 8)
 	sprite_frames = frames
-	animation_changed.connect(_face)
-	frame_changed.connect(_face)
 	play(&"idle_2")
 
 
